@@ -1,0 +1,52 @@
+{
+  "contract_version": "prediction-v1.0.0",
+  "prediction_id": "EXAMPLE-PRD001",
+  "observation_id": "EXAMPLE-OBS001",
+  "participant_id": "EXAMPLE-P001",
+  "feature_set_id": "EXAMPLE-FSET001",
+  "feature_schema_id": "c4-demo-features",
+  "feature_schema_version": "1.0.0",
+  "window_start": "2026-01-01T00:00:00+05:30",
+  "window_end": "2026-02-01T00:00:00+05:30",
+  "prediction_cutoff": "2026-02-01T00:00:00+05:30",
+  "prediction_generated_at": "2026-02-01T00:04:00+05:30",
+  "prediction_status": "generated",
+  "prediction_origin": "simulated",
+  "execution_mode": "standalone",
+  "target_schema_id": "c4-demo-targets",
+  "target_schema_version": "1.0.0",
+  "scores": [
+    {
+      "target_id": "DEMO-TARGET001",
+      "target_name": "overall_risk_score",
+      "score_semantics": "normalized_score",
+      "value": 0.65,
+      "calibration_status": "not_applicable",
+      "uncertainty": {
+        "status": "not_estimated",
+        "method": null,
+        "lower_bound": null,
+        "upper_bound": null,
+        "confidence_level": null
+      }
+    }
+  ],
+  "model_information": {
+    "provider_id": "c4-contract-fixture",
+    "source_component": "C4",
+    "model_id": "synthetic-prediction-fixture",
+    "model_version": "fixture-v1.0.0",
+    "is_trained_model": false,
+    "preprocessing_version": null
+  },
+  "input_information": {
+    "total_feature_count": 6,
+    "available_feature_count": 5,
+    "missing_feature_count": 1,
+    "feature_availability_mask": [1, 1, 1, 0, 1, 1],
+    "available_modalities": ["text", "image", "behavior"]
+  },
+  "failure_reason": null,
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}
