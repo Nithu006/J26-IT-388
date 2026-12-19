@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DS04 Behavioral Feature Window",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "window_id",
+    "participant_id",
+    "window_start",
+    "window_end",
+    "window_type",
+    "timezone",
+    "source_platforms",
+    "source_observation_ids",
+    "features",
+    "data_quality",
+    "feature_version",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "properties": {
+    "window_id": {
+      "type": "string",
+      "pattern": "^WIN[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_type": {
+      "enum": ["calendar_month", "weekly", "rolling_30_days"]
+    },
+    "timezone": {
+      "const": "Asia/Colombo"
+    },
+    "source_platforms": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "enum": ["facebook", "whatsapp", "instagram", "other"]
+      }
+    },
+    "source_observation_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^OBS[0-9]{3,}$"
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "post_count",
+        "active_days",
+        "posts_per_day",
+        "late_night_post_count",
+        "late_night_post_ratio",
+        "interaction_count",
+        "interactions_per_day"
+      ],
+      "properties": {
+        "post_count": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "active_days": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "posts_per_day": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "late_night_post_count": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "late_night_post_ratio": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "interaction_count": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "interactions_per_day": {
+          "type": ["number", "null"],
+          "minimum": 0
+        }
+      }
+    },
+    "data_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_days",
+        "covered_days",
+        "missing_days",
+        "coverage_ratio",
+        "coverage_status",
+        "aggregation_origin"
+      ],
+      "properties": {
+        "expected_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "covered_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "coverage_status": {
+          "enum": ["complete", "partial", "unavailable"]
+        },
+        "aggregation_origin": {
+          "enum": ["simulated_aggregate", "observed_events"]
+        }
+      }
+    },
+    "feature_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_origin": {
+      "enum": ["synthetic", "approved_real"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  }
+}
