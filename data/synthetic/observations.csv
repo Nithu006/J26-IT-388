@@ -1,0 +1,13 @@
+observation_id,participant_id,source_platform,input_type,content_language,content_created_at,submitted_at,content_time_status,processing_status,privacy_status,data_origin
+OBS001,P001,facebook,text,si,2026-01-10T10:00:00+05:30,2026-01-10T12:00:00+05:30,known,pending,synthetic,synthetic
+OBS002,P001,whatsapp,screenshot,si,2026-01-15T08:30:00+05:30,2026-01-17T14:00:00+05:30,known,pending,synthetic,synthetic
+OBS003,P001,instagram,text,en,2026-02-12T18:00:00+05:30,2026-02-12T19:00:00+05:30,known,pending,synthetic,synthetic
+OBS004,P001,facebook,activity_record,und,2026-03-20T12:00:00+05:30,2026-03-21T10:00:00+05:30,known,pending,synthetic,synthetic
+OBS005,P002,whatsapp,text,ta,2026-01-12T09:00:00+05:30,2026-01-12T10:00:00+05:30,known,pending,synthetic,synthetic
+OBS006,P002,facebook,screenshot,ta,2026-02-18T15:00:00+05:30,2026-02-19T09:00:00+05:30,known,pending,synthetic,synthetic
+OBS007,P003,instagram,text,en,2026-01-20T14:00:00+05:30,2026-01-20T15:00:00+05:30,known,pending,synthetic,synthetic
+OBS008,P003,whatsapp,screenshot,en,,2026-03-10T11:00:00+05:30,unknown,pending,synthetic,synthetic
+OBS009,P004,facebook,text,si,2026-02-05T08:00:00+05:30,2026-02-05T09:00:00+05:30,known,pending,synthetic,synthetic
+OBS010,P004,instagram,image,und,2026-03-15T16:00:00+05:30,2026-03-15T17:00:00+05:30,known,pending,synthetic,synthetic
+OBS011,P005,whatsapp,text,ta,2026-02-10T10:00:00+05:30,2026-02-10T11:00:00+05:30,known,pending,synthetic,synthetic
+OBS012,P006,facebook,text,en,2026-03-12T13:00:00+05:30,2026-03-12T14:00:00+05:30,known,pending,synthetic,synthetic
