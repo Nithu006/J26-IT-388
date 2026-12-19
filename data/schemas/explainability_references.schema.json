@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DS07 Explainability Reference Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "explanation_id",
+    "prediction_id",
+    "participant_id",
+    "fusion_id",
+    "window_id",
+    "explanation_status",
+    "target_information",
+    "evidence_references",
+    "attribution_information",
+    "temporal_explanation",
+    "human_readable_explanation",
+    "explanation_quality",
+    "provenance",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "$defs": {
+    "nullable_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "modality_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "source_dataset",
+        "source_record_id",
+        "source_pointer",
+        "usage_verified"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "source_dataset": {
+          "enum": ["DS02", "DS03", "DS04"]
+        },
+        "source_record_id": {
+          "type": "string",
+          "pattern": "^FUS[0-9]{3,}$"
+        },
+        "source_pointer": {
+          "type": "string",
+          "pattern": "^/modalities/(text|image|behavior)$"
+        },
+        "usage_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "attribution_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "feature_reference",
+        "method",
+        "attribution_value",
+        "output_space",
+        "reference_configuration_id"
+      ],
+      "properties": {
+        "modality": {
+          "enum": ["text", "image", "behavior", "fusion"]
+        },
+        "feature_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribution_value": {
+          "type": "number"
+        },
+        "output_space": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reference_configuration_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "explanation_id": {
+      "type": "string",
+      "pattern": "^EXP[0-9]{3,}$"
+    },
+    "prediction_id": {
+      "type": "string",
+      "pattern": "^PRD[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "fusion_id": {
+      "type": "string",
+      "pattern": "^FUS[0-9]{3,}$"
+    },
+    "window_id": {
+      "type": "string",
+      "pattern": "^WIN[0-9]{3,}$"
+    },
+    "explanation_status": {
+      "enum": [
+        "reference_only",
+        "attribution_available",
+        "prediction_unavailable",
+        "failed"
+      ]
+    },
+    "target_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_name",
+        "target_score",
+        "prediction_origin",
+        "score_definition_version"
+      ],
+      "properties": {
+        "target_name": {
+          "enum": [
+            "overall_risk_score",
+            "stress_signal_score",
+            "anxiety_signal_score",
+            "low_mood_signal_score",
+            "social_withdrawal_signal_score",
+            "sleep_disturbance_signal_score"
+          ]
+        },
+        "target_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "prediction_origin": {
+          "enum": ["simulated", "component3_model"]
+        },
+        "score_definition_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence_references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "image", "behavior", "reference_level"],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/modality_reference"
+        },
+        "image": {
+          "$ref": "#/$defs/modality_reference"
+        },
+        "behavior": {
+          "$ref": "#/$defs/modality_reference"
+        },
+        "reference_level": {
+          "const": "fusion_modality"
+        }
+      }
+    },
+    "attribution_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "status",
+        "method",
+        "items",
+        "is_actual_model_attribution"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "not_computed",
+            "prediction_unavailable",
+            "computed",
+            "failed"
+          ]
+        },
+        "method": {
+          "type": ["string", "null"]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribution_item"
+          }
+        },
+        "is_actual_model_attribution": {
+          "type": "boolean"
+        }
+      }
+    },
+    "temporal_explanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison_status",
+        "previous_prediction_id",
+        "previous_score",
+        "current_score",
+        "score_change",
+        "elapsed_days",
+        "change_direction",
+        "comparison_type"
+      ],
+      "properties": {
+        "comparison_status": {
+          "enum": [
+            "available",
+            "no_previous_prediction",
+            "current_prediction_unavailable",
+            "incompatible_scores"
+          ]
+        },
+        "previous_prediction_id": {
+          "type": ["string", "null"],
+          "pattern": "^PRD[0-9]{3,}$"
+        },
+        "previous_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "current_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "score_change": {
+          "type": ["number", "null"],
+          "minimum": -1,
+          "maximum": 1
+        },
+        "elapsed_days": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "change_direction": {
+          "enum": ["increase", "decrease", "unchanged", "unavailable"]
+        },
+        "comparison_type": {
+          "const": "descriptive_score_comparison"
+        }
+      }
+    },
+    "human_readable_explanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "en",
+        "si",
+        "ta",
+        "generation_method",
+        "translation_reviewed",
+        "is_causal_explanation"
+      ],
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "si": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ta": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation_method": {
+          "const": "deterministic_template"
+        },
+        "translation_reviewed": {
+          "type": "boolean"
+        },
+        "is_causal_explanation": {
+          "const": false
+        }
+      }
+    },
+    "explanation_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference_validation_status",
+        "faithfulness_score",
+        "stability_score",
+        "human_review_status",
+        "expert_review_status"
+      ],
+      "properties": {
+        "reference_validation_status": {
+          "enum": ["pending", "passed", "failed"]
+        },
+        "faithfulness_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "stability_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "human_review_status": {
+          "enum": ["pending", "reviewed"]
+        },
+        "expert_review_status": {
+          "enum": ["pending", "reviewed"]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "source_datasets",
+        "model_name",
+        "model_version",
+        "explanation_origin",
+        "is_trained_model",
+        "is_model_explanation"
+      ],
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_datasets": {
+          "const": ["DS05", "DS06"]
+        },
+        "model_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation_origin": {
+          "enum": ["synthetic_reference", "model_based"]
+        },
+        "is_trained_model": {
+          "type": "boolean"
+        },
+        "is_model_explanation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "data_origin": {
+      "enum": ["synthetic", "approved_real"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "attribution_information": {
+            "properties": {
+              "available": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attribution_information": {
+            "properties": {
+              "method": {
+                "type": "null"
+              },
+              "items": {
+                "maxItems": 0
+              },
+              "is_actual_model_attribution": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "attribution_information": {
+            "properties": {
+              "status": {
+                "const": "computed"
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "minItems": 1
+              },
+              "is_actual_model_attribution": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "explanation_status": {
+            "const": "prediction_unavailable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target_information": {
+            "properties": {
+              "target_score": {
+                "type": "null"
+              }
+            }
+          },
+          "attribution_information": {
+            "properties": {
+              "available": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
