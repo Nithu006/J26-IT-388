@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DS06 Longitudinal Prediction Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prediction_id",
+    "participant_id",
+    "fusion_id",
+    "window_id",
+    "window_start",
+    "window_end",
+    "prediction_cutoff",
+    "prediction_generated_at",
+    "prediction_status",
+    "scores",
+    "uncertainty",
+    "input_information",
+    "model_information",
+    "longitudinal_information",
+    "data_quality",
+    "provenance",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "$defs": {
+    "score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "modality_mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "image", "behavior"],
+      "properties": {
+        "text": { "type": "integer", "enum": [0, 1] },
+        "image": { "type": "integer", "enum": [0, 1] },
+        "behavior": { "type": "integer", "enum": [0, 1] }
+      }
+    }
+  },
+  "properties": {
+    "prediction_id": {
+      "type": "string",
+      "pattern": "^PRD[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "fusion_id": {
+      "type": "string",
+      "pattern": "^FUS[0-9]{3,}$"
+    },
+    "window_id": {
+      "type": "string",
+      "pattern": "^WIN[0-9]{3,}$"
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "prediction_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "prediction_generated_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "prediction_status": {
+      "enum": ["generated", "insufficient_input", "failed", "not_generated"]
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall_risk_score",
+        "stress_signal_score",
+        "anxiety_signal_score",
+        "low_mood_signal_score",
+        "social_withdrawal_signal_score",
+        "sleep_disturbance_signal_score"
+      ],
+      "properties": {
+        "overall_risk_score": {
+          "$ref": "#/$defs/score"
+        },
+        "stress_signal_score": {
+          "$ref": "#/$defs/score"
+        },
+        "anxiety_signal_score": {
+          "$ref": "#/$defs/score"
+        },
+        "low_mood_signal_score": {
+          "$ref": "#/$defs/score"
+        },
+        "social_withdrawal_signal_score": {
+          "$ref": "#/$defs/score"
+        },
+        "sleep_disturbance_signal_score": {
+          "$ref": "#/$defs/score"
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "uncertainty_score", "method", "is_calibrated"],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "uncertainty_score": {
+          "$ref": "#/$defs/score"
+        },
+        "method": {
+          "enum": ["simulated", "model_estimated", "not_available"]
+        },
+        "is_calibrated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "input_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available_modality_mask",
+        "used_modality_mask",
+        "modality_usage_verified"
+      ],
+      "properties": {
+        "available_modality_mask": {
+          "$ref": "#/$defs/modality_mask"
+        },
+        "used_modality_mask": {
+          "oneOf": [{ "$ref": "#/$defs/modality_mask" }, { "type": "null" }]
+        },
+        "modality_usage_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "model_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_name",
+        "model_version",
+        "prediction_origin",
+        "score_definition_version",
+        "is_trained_model"
+      ],
+      "properties": {
+        "model_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prediction_origin": {
+          "enum": ["simulated", "component3_model"]
+        },
+        "score_definition_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "is_trained_model": {
+          "type": "boolean"
+        }
+      }
+    },
+    "longitudinal_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence_index",
+        "previous_window_record_id",
+        "previous_valid_prediction_id",
+        "days_since_previous_valid_prediction",
+        "is_first_window"
+      ],
+      "properties": {
+        "sequence_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_window_record_id": {
+          "type": ["string", "null"],
+          "pattern": "^PRD[0-9]{3,}$"
+        },
+        "previous_valid_prediction_id": {
+          "type": ["string", "null"],
+          "pattern": "^PRD[0-9]{3,}$"
+        },
+        "days_since_previous_valid_prediction": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "is_first_window": {
+          "type": "boolean"
+        }
+      }
+    },
+    "data_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available_modality_count",
+        "availability_status",
+        "behavior_coverage_ratio",
+        "has_simulated_behavior",
+        "feature_availability_verified"
+      ],
+      "properties": {
+        "available_modality_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "availability_status": {
+          "enum": ["complete", "partial", "unavailable"]
+        },
+        "behavior_coverage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "has_simulated_behavior": {
+          "type": "boolean"
+        },
+        "feature_availability_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "source_dataset",
+        "scenario_id",
+        "scenario_name",
+        "timestamp_basis"
+      ],
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_dataset": {
+          "const": "DS05"
+        },
+        "scenario_id": {
+          "type": ["string", "null"]
+        },
+        "scenario_name": {
+          "type": ["string", "null"]
+        },
+        "timestamp_basis": {
+          "enum": ["simulated", "observed_execution_time"]
+        }
+      }
+    },
+    "data_origin": {
+      "enum": ["synthetic", "approved_real"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "prediction_status": {
+            "const": "generated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "prediction_generated_at": {
+            "type": "string"
+          },
+          "scores": {
+            "properties": {
+              "overall_risk_score": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "prediction_generated_at": {
+            "type": "null"
+          },
+          "scores": {
+            "properties": {
+              "overall_risk_score": { "type": "null" },
+              "stress_signal_score": { "type": "null" },
+              "anxiety_signal_score": { "type": "null" },
+              "low_mood_signal_score": { "type": "null" },
+              "social_withdrawal_signal_score": { "type": "null" },
+              "sleep_disturbance_signal_score": { "type": "null" }
+            }
+          },
+          "uncertainty": {
+            "properties": {
+              "available": { "const": false }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "uncertainty": {
+            "properties": {
+              "available": { "const": false }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "uncertainty": {
+            "properties": {
+              "uncertainty_score": { "type": "null" },
+              "method": { "const": "not_available" },
+              "is_calibrated": { "const": false }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "uncertainty": {
+            "properties": {
+              "uncertainty_score": { "type": "number" },
+              "method": {
+                "enum": ["simulated", "model_estimated"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
