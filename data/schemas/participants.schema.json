@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Participant Registry",
+  "description": "Provisional shared research participant record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "participant_id",
+    "preferred_language",
+    "consent_status",
+    "consent_version",
+    "consent_recorded_at",
+    "enrolled_at",
+    "participant_status",
+    "data_origin"
+  ],
+  "properties": {
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "preferred_language": {
+      "type": "string",
+      "enum": ["si", "ta", "en"]
+    },
+    "consent_status": {
+      "type": "string",
+      "enum": ["granted", "pending", "withdrawn"]
+    },
+    "consent_version": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "consent_recorded_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "enrolled_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "participant_status": {
+      "type": "string",
+      "enum": ["active", "inactive", "withdrawn"]
+    },
+    "data_origin": {
+      "type": "string",
+      "enum": ["synthetic", "approved_real"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "consent_status": {
+            "const": "granted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "consent_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "consent_recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  ]
+}
