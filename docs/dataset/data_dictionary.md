@@ -1,0 +1,4119 @@
+---
+
+# Dataset Dictionary Update - Step 8
+
+## Document Update Information
+
+- Latest Document Version: 0.6.0
+- Current Phase: Phase 1.1 - Dataset Preparation
+- Current Implementation: Step 8
+- Dataset Added: DS06
+- Implementation Status: Pending local validation
+- Integration Status: Provisional
+- Data Origin: Synthetic
+
+This update supersedes earlier document status,
+dataset inventory and current validation command
+entries where applicable.
+
+Previous dataset definitions remain unchanged.
+
+## Updated Dataset Architecture
+
+| Dataset ID | Dataset Name | Responsibility |
+|---|---|---|
+| DS01 | Participant Registry | Shared |
+| DS01-B | Common Observation Registry | Shared |
+| DS02 | Multilingual Text Dataset | Component 1 / Shared |
+| DS03 | Screenshot and Visual Image Dataset | Component 1 / Component 3 |
+| DS04 | Behavioral and Temporal Feature Dataset | Component 2 |
+| DS05 | Multimodal Fusion Dataset | Component 3 / Component 4 |
+| DS06 | Longitudinal Prediction Dataset | Component 4 |
+| DS07 | Explainability Reference Dataset | Component 3 / Component 4 |
+| DS08 | Explanation Evaluation Dataset | Component 4 |
+| DS09 | Decision Support Evaluation Dataset | Component 4 |
+| DS10 | Synthetic Development Dataset | Component 4 |
+
+## Additional Identifier Standards
+
+| Identifier | Example | Description |
+|---|---|---|
+| prediction_id | PRD001 | Unique longitudinal prediction record identifier |
+| scenario_id | SCN001 | Unique synthetic temporal scenario identifier |
+
+Current synthetic identifier mapping:
+
+WIN001 -> FUS001 -> PRD001
+
+The mapping is specific to the current
+one-record-per-window development contract.
+
+Future model integrations may require multiple
+prediction records for the same fusion window.
+
+---
+
+# DS06 - Longitudinal Prediction Dataset
+
+## Dataset Information
+
+- Dataset ID: DS06
+- Dataset Name: Longitudinal Prediction Dataset
+- File: data/synthetic/longitudinal_predictions.jsonl
+- Schema: data/schemas/longitudinal_predictions.schema.json
+- Format: JSON Lines
+- Primary Key: prediction_id
+- Foreign Keys: participant_id, fusion_id, window_id
+- Self-referencing Keys: previous_window_record_id, previous_valid_prediction_id
+- Source Dataset: DS05
+- Contract Version: longitudinal-v0.1.0
+- Score Definition Version: provisional-signals-v0.1.0
+- Current Data Origin: Synthetic
+- Integration Status: Provisional
+
+## Purpose
+
+DS06 maintains participant-specific chronological
+prediction records for longitudinal analysis.
+
+It provides the dataset foundation for personalized
+baseline estimation, adaptive scoring, temporal
+change detection, explainability and decision support.
+
+## Unit of Analysis
+
+One participant within one defined fusion window.
+
+The current implementation uses monthly windows.
+
+All fusion windows are retained, including windows
+without numerical predictions.
+
+## Main Field Definitions
+
+| Field                    | Type             | Description                                      |
+| ------------------------ | ---------------- | ------------------------------------------------ |
+| prediction_id            | string           | Unique longitudinal prediction record identifier |
+| participant_id           | string           | DS01 participant reference                       |
+| fusion_id                | string           | DS05 fusion record reference                     |
+| window_id                | string           | DS04 temporal window reference                   |
+| window_start             | datetime         | Inclusive temporal window start                  |
+| window_end               | datetime         | Exclusive temporal window end                    |
+| prediction_cutoff        | datetime         | Latest permitted input cutoff                    |
+| prediction_generated_at  | datetime or null | Prediction generation timestamp                  |
+| prediction_status        | string           | Prediction availability or execution status      |
+| scores                   | object           | Numerical prediction indicator values            |
+| uncertainty              | object           | Prediction uncertainty metadata                  |
+| input_information        | object           | Available and used modality information          |
+| model_information        | object           | Model and score definition provenance            |
+| longitudinal_information | object           | Historical sequence and prediction references    |
+| data_quality             | object           | Input availability and coverage metadata         |
+| provenance               | object           | Contract and synthetic scenario information      |
+| data_origin              | string           | Synthetic or approved real data                  |
+| is_clinical_assessment   | boolean          | Always false                                     |
+
+## Prediction Status Values
+
+| Value              | Description                                      |
+| ------------------ | ------------------------------------------------ |
+| generated          | Numerical prediction output available            |
+| insufficient_input | Prediction unavailable due to insufficient input |
+| failed             | Prediction processing failed                     |
+| not_generated      | Prediction has not been generated                |
+
+The initial generator produces generated and
+insufficient_input statuses only.
+
+## Prediction Score Fields
+
+| Field                          | Type           | Range | Description                                |
+| ------------------------------ | -------------- | ----- | ------------------------------------------ |
+| overall_risk_score             | number or null | 0-1   | Overall model-estimated risk-related score |
+| stress_signal_score            | number or null | 0-1   | Stress-related signal score                |
+| anxiety_signal_score           | number or null | 0-1   | Anxiety-related signal score               |
+| low_mood_signal_score          | number or null | 0-1   | Low-mood-related signal score              |
+| social_withdrawal_signal_score | number or null | 0-1   | Social withdrawal-related signal score     |
+| sleep_disturbance_signal_score | number or null | 0-1   | Sleep disturbance-related signal score     |
+
+The current score definitions are provisional.
+
+All unavailable prediction scores must be null.
+
+Zero must not be used as a replacement for
+missing prediction values.
+
+The scores do not represent clinical diagnoses
+or validated psychological measurements.
+
+## Uncertainty Fields
+
+| Field             | Type           | Description                           |
+| ----------------- | -------------- | ------------------------------------- |
+| available         | boolean        | Indicates uncertainty availability    |
+| uncertainty_score | number or null | Normalized uncertainty value          |
+| method            | string         | Uncertainty generation method         |
+| is_calibrated     | boolean        | Indicates verified calibration status |
+
+### Uncertainty Method Values
+
+| Value           | Description                                     |
+| --------------- | ----------------------------------------------- |
+| simulated       | Artificial development uncertainty              |
+| model_estimated | Uncertainty produced by a model-specific method |
+| not_available   | No uncertainty estimate available               |
+
+The initial uncertainty values are simulated
+and uncalibrated.
+
+They must not be interpreted as statistical
+confidence or clinical reliability.
+
+## Input Information Fields
+
+| Field                   | Type           | Description                                      |
+| ----------------------- | -------------- | ------------------------------------------------ |
+| available_modality_mask | object         | Available text, image and behavior modalities    |
+| used_modality_mask      | object or null | Modalities actually used by the prediction model |
+| modality_usage_verified | boolean        | Actual model modality usage verification status  |
+
+Each modality mask contains:
+
+| Field    | Type    | Description                           |
+| -------- | ------- | ------------------------------------- |
+| text     | integer | Text modality indicator: 0 or 1       |
+| image    | integer | Image modality indicator: 0 or 1      |
+| behavior | integer | Behavioral modality indicator: 0 or 1 |
+
+Available modalities must not be confused with
+actual model usage or model contribution.
+
+The initial used_modality_mask is null.
+
+The synthetic generator does not perform actual
+multimodal inference.
+
+## Model Information Fields
+
+| Field                    | Type    | Description                                           |
+| ------------------------ | ------- | ----------------------------------------------------- |
+| model_name               | string  | Model or generator identifier                         |
+| model_version            | string  | Model or generator version                            |
+| prediction_origin        | string  | Simulated or Component 3 model output                 |
+| score_definition_version | string  | Version of prediction score definitions               |
+| is_trained_model         | boolean | Indicates whether a trained model produced the output |
+
+### Current Model Metadata
+
+| Field                    | Value                          |
+| ------------------------ | ------------------------------ |
+| model_name               | synthetic_trajectory_generator |
+| model_version            | simulator-v0.1.0               |
+| prediction_origin        | simulated                      |
+| score_definition_version | provisional-signals-v0.1.0     |
+| is_trained_model         | false                          |
+
+### Prediction Origin Values
+
+| Value            | Description                          |
+| ---------------- | ------------------------------------ |
+| simulated        | Artificial prediction fixture        |
+| component3_model | Actual Component 3 prediction output |
+
+The current dataset supports synthetic development
+records only.
+
+## Longitudinal Information Fields
+
+| Field                                | Type           | Description                                       |
+| ------------------------------------ | -------------- | ------------------------------------------------- |
+| sequence_index                       | integer        | Chronological position within participant history |
+| previous_window_record_id            | string or null | Immediately preceding longitudinal window record  |
+| previous_valid_prediction_id         | string or null | Most recent earlier generated prediction          |
+| days_since_previous_valid_prediction | number or null | Elapsed days between prediction cutoff timestamps |
+| is_first_window                      | boolean        | Indicates the first participant window            |
+
+Historical references must belong to the same
+participant.
+
+Previous window references may identify records
+without generated predictions.
+
+Previous valid prediction references must identify
+earlier records with generated predictions.
+
+The first participant window has null historical
+references and null elapsed prediction time.
+
+## Data Quality Fields
+
+| Field                         | Type    | Description                                     |
+| ----------------------------- | ------- | ----------------------------------------------- |
+| available_modality_count      | integer | Number of available modality groups             |
+| availability_status           | string  | Complete, partial or unavailable                |
+| behavior_coverage_ratio       | number  | Behavioral data coverage ratio                  |
+| has_simulated_behavior        | boolean | Simulated behavioral data indicator             |
+| feature_availability_verified | boolean | Actual feature availability verification status |
+
+These fields are inherited from DS05.
+
+Modality availability and coverage do not establish
+clinical validity or prediction accuracy.
+
+## Provenance Fields
+
+| Field            | Type           | Description                                     |
+| ---------------- | -------------- | ----------------------------------------------- |
+| contract_version | string         | Longitudinal dataset contract version           |
+| source_dataset   | string         | Source dataset identifier: DS05                 |
+| scenario_id      | string or null | Synthetic scenario identifier                   |
+| scenario_name    | string or null | Synthetic scenario description                  |
+| timestamp_basis  | string         | Simulated or observed execution timestamp basis |
+
+## Synthetic Scenario Definitions
+
+| Scenario ID | Participant | Scenario Name                    |
+| ----------- | ----------- | -------------------------------- |
+| SCN001      | P001        | gradual_increase                 |
+| SCN002      | P002        | gradual_decrease                 |
+| SCN003      | P003        | stable_low                       |
+| SCN004      | P004        | sudden_increase_and_recovery     |
+| SCN005      | P005        | fluctuating_with_missing_windows |
+| SCN006      | P006        | persistent_elevated              |
+
+Scenario metadata is intended for software testing.
+
+It must not be used as clinical ground truth
+or as a predictive input feature.
+
+## Temporal Alignment Rules
+
+Prediction records inherit their temporal window
+boundaries and prediction cutoff from DS05.
+
+Participant histories must be chronologically ordered.
+
+Current monthly windows must be contiguous
+and non-overlapping.
+
+Prediction generation timestamps must not precede
+their prediction cutoff.
+
+Current prediction generation timestamps are simulated.
+
+Actual feature availability and model execution
+timestamps require future integration.
+
+## Missing Prediction Rules
+
+A fusion record without available modalities
+must retain a longitudinal record.
+
+The initial status is insufficient_input.
+
+All prediction scores remain null.
+
+Uncertainty remains unavailable.
+
+No generation timestamp is assigned.
+
+Missing prediction windows must not be interpreted
+as zero risk or confirmed absence of mental health
+signals.
+
+## Expected Dataset Summary
+
+| Metric                           | Expected Count |
+| -------------------------------- | -------------- |
+| Participants                     | 6              |
+| Windows per participant          | 12             |
+| Total longitudinal records       | 72             |
+| Generated synthetic predictions  | 70             |
+| Insufficient-input records       | 2              |
+| Prediction score fields          | 6              |
+| Synthetic scenarios              | 6              |
+| Actual trained-model predictions | 0              |
+| Clinical ground-truth labels     | 0              |
+
+Expected counts depend on the validated DS05 dataset.
+
+## Integration with Component 3
+
+Component 3 will eventually provide actual model
+prediction outputs.
+
+Future integration must preserve:
+
+- Prediction identifiers
+- Fusion references
+- Actual prediction scores
+- Supported prediction indicators
+- Actual used modalities
+- Model versions
+- Score definition versions
+- Actual generation timestamps
+- Available uncertainty estimates
+
+The synthetic generator must not be represented
+as the actual Component 3 prediction model.
+
+## Integration with Component 4
+
+DS06 provides historical prediction records for:
+
+- Personalized baseline estimation
+- Adaptive scoring
+- Temporal smoothing
+- Change-point detection
+- Missing prediction handling
+- Longitudinal explainability
+- Decision support
+
+These algorithms are not implemented by DS06 itself.
+
+DS07 explanation records will reference DS06
+prediction identifiers.
+
+## Prediction Comparability
+
+Longitudinal score comparisons require compatible
+model versions and score definitions.
+
+Model changes must be distinguished from actual
+changes in participant-level prediction patterns.
+
+Future implementations must define model migration,
+recalibration and historical score comparability rules.
+
+## Dataset Limitations
+
+The current dataset contains artificial score
+trajectories rather than actual model predictions.
+
+The scores are not calculated from source text,
+image or behavioral evidence.
+
+Individual indicator scores are generated using
+predefined artificial offsets.
+
+Uncertainty values are simulated and uncalibrated.
+
+The dataset cannot establish clinical validity
+or real-world predictive performance.
+
+The current interface requires confirmation from
+Component 3 and domain experts.
+
+---
+
+## Updated Dataset Inventory
+
+| Dataset ID | Dataset Content                        | Expected Records |
+| ---------- | -------------------------------------- | ---------------- |
+| DS01       | Participant registry                   | 6                |
+| DS01-B     | Observation registry                   | 12               |
+| DS02       | Multilingual text samples              | 7                |
+| DS03       | Screenshot and visual images           | 4                |
+| DS04       | Behavioral feature windows             | 72               |
+| DS05       | Multimodal fusion records              | 72               |
+| DS06       | Longitudinal prediction records        | 72               |
+| DS07       | Explainability reference records       | Pending          |
+| DS08       | Explanation evaluation records         | Pending          |
+| DS09       | Decision support evaluation records    | Pending          |
+| DS10       | Expanded synthetic development records | Pending          |
+
+Actual record counts must be confirmed through
+local dataset generation and validation.
+
+## Current Complete Validation Command
+
+python scripts/dataset/validate_longitudinal.py
+
+This command validates:
+
+- DS01
+- DS01-B
+- DS02
+- DS03
+- DS04
+- DS05
+- DS06
+
+## DS06 Generation Command
+
+python scripts/dataset/generate_longitudinal_predictions.py
+
+## DS06 Validation Command
+
+python scripts/dataset/validate_longitudinal.py
+
+## Document Version History Update
+
+| Version | Description                                                                                                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.6.0   | Added longitudinal prediction dataset, synthetic temporal scenarios, historical prediction references, missing prediction handling, uncertainty metadata and model provenance |
+
+## Step 8 Completion Record
+
+- Schema creation: Pending confirmation
+- Dataset generation: Pending confirmation
+- Cumulative validation: Pending confirmation
+- Negative validation tests: Pending confirmation
+- Documentation update: Prepared
+- Actual Component 3 integration: Pending
+- Expert approval of prediction targets: Pending
+
+---
+
+---
+
+# Dataset Dictionary Update - Step 9
+
+## Document Update Information
+
+- Latest Document Version: 0.7.0
+- Current Phase: Phase 1.1 - Dataset Preparation
+- Current Implementation: Step 9
+- Dataset Added: DS07
+- Implementation Status: Pending local validation
+- Integration Status: Provisional
+- Data Origin: Synthetic
+
+This update supersedes earlier document status,
+dataset inventory and current validation command
+entries where applicable.
+
+Previous dataset definitions remain unchanged.
+
+## Updated Dataset Architecture
+
+| Dataset ID | Dataset Name                            | Responsibility            |
+| ---------- | --------------------------------------- | ------------------------- |
+| DS01       | Participant Registry                    | Shared                    |
+| DS01-B     | Common Observation Registry             | Shared                    |
+| DS02       | Multilingual Text Dataset               | Component 1 / Shared      |
+| DS03       | Screenshot and Visual Image Dataset     | Component 1 / Component 3 |
+| DS04       | Behavioral and Temporal Feature Dataset | Component 2               |
+| DS05       | Multimodal Fusion Dataset               | Component 3 / Component 4 |
+| DS06       | Longitudinal Prediction Dataset         | Component 4               |
+| DS07       | Explainability Reference Dataset        | Component 3 / Component 4 |
+| DS08       | Explanation Evaluation Dataset          | Component 4               |
+| DS09       | Decision Support Evaluation Dataset     | Component 4               |
+| DS10       | Synthetic Development Dataset           | Component 4               |
+
+## Additional Identifier Standards
+
+| Identifier     | Example | Description                             |
+| -------------- | ------- | --------------------------------------- |
+| explanation_id | EXP001  | Unique explanation reference identifier |
+
+Current synthetic identifier mapping:
+
+WIN001 -> FUS001 -> PRD001 -> EXP001
+
+The current mapping supports one explanation
+reference per prediction record.
+
+Future implementations may support multiple
+explanation methods, targets and versions.
+
+---
+
+# DS07 - Explainability Reference Dataset
+
+## Dataset Information
+
+- Dataset ID: DS07
+- Dataset Name: Explainability Reference Dataset
+- File: data/synthetic/explainability_references.jsonl
+- Schema: data/schemas/explainability_references.schema.json
+- Format: JSON Lines
+- Primary Key: explanation_id
+- Foreign Keys: prediction_id, participant_id, fusion_id, window_id
+- Direct Source Datasets: DS05, DS06
+- Contract Version: explainability-v0.1.0
+- Current Data Origin: Synthetic
+- Integration Status: Provisional
+
+## Purpose
+
+DS07 establishes traceable relationships between
+predictions, available evidence, model attribution
+results and human-readable explanations.
+
+It supports multimodal explainability,
+longitudinal explainability and future
+counselor-facing decision support.
+
+## Unit of Analysis
+
+One explanation reference associated with one
+longitudinal prediction record.
+
+The current implementation retains explanation
+records for both available and unavailable
+predictions.
+
+## Main Field Definitions
+
+| Field                      | Type    | Description                                |
+| -------------------------- | ------- | ------------------------------------------ |
+| explanation_id             | string  | Unique explanation reference identifier    |
+| prediction_id              | string  | DS06 prediction reference                  |
+| participant_id             | string  | DS01 participant reference                 |
+| fusion_id                  | string  | DS05 fusion reference                      |
+| window_id                  | string  | DS04 temporal window reference             |
+| explanation_status         | string  | Explanation availability status            |
+| target_information         | object  | Prediction output being explained          |
+| evidence_references        | object  | Available source modality references       |
+| attribution_information    | object  | Model attribution availability and results |
+| temporal_explanation       | object  | Historical numerical comparison            |
+| human_readable_explanation | object  | Multilingual descriptions                  |
+| explanation_quality        | object  | Evaluation and review metadata             |
+| provenance                 | object  | Model and explanation origin metadata      |
+| data_origin                | string  | Synthetic or approved real data            |
+| is_clinical_assessment     | boolean | Always false                               |
+
+## Explanation Status Values
+
+| Value                  | Description                                                  |
+| ---------------------- | ------------------------------------------------------------ |
+| reference_only         | Source references available without actual model attribution |
+| attribution_available  | Actual model attribution results available                   |
+| prediction_unavailable | No numerical prediction available to explain                 |
+| failed                 | Explanation generation failed                                |
+
+The initial generator produces reference_only
+and prediction_unavailable statuses.
+
+## Target Information Fields
+
+| Field                    | Type           | Description                                   |
+| ------------------------ | -------------- | --------------------------------------------- |
+| target_name              | string         | Specific prediction indicator being explained |
+| target_score             | number or null | Corresponding DS06 prediction score           |
+| prediction_origin        | string         | Simulated or Component 3 model output         |
+| score_definition_version | string         | Prediction score definition version           |
+
+The initial target is overall_risk_score.
+
+Target values must match the corresponding
+DS06 prediction record.
+
+## Evidence Reference Fields
+
+| Field           | Type   | Description                   |
+| --------------- | ------ | ----------------------------- |
+| text            | object | Text modality reference       |
+| image           | object | Image modality reference      |
+| behavior        | object | Behavioral modality reference |
+| reference_level | string | Current reference granularity |
+
+The current reference level is fusion_modality.
+
+Each modality reference contains:
+
+| Field            | Type    | Description                                 |
+| ---------------- | ------- | ------------------------------------------- |
+| available        | boolean | Modality availability inherited from DS05   |
+| source_dataset   | string  | Upstream modality dataset identifier        |
+| source_record_id | string  | DS05 fusion record containing the reference |
+| source_pointer   | string  | JSON Pointer to the modality section        |
+| usage_verified   | boolean | Actual model usage verification status      |
+
+## Modality Source Mapping
+
+| Modality | Upstream Dataset | JSON Pointer         |
+| -------- | ---------------- | -------------------- |
+| text     | DS02             | /modalities/text     |
+| image    | DS03             | /modalities/image    |
+| behavior | DS04             | /modalities/behavior |
+
+The source_record_id field contains a DS05
+fusion identifier.
+
+The source_dataset field identifies the upstream
+dataset associated with the modality.
+
+Modality availability does not establish actual
+model usage or predictive influence.
+
+## Attribution Information Fields
+
+| Field                       | Type           | Description                        |
+| --------------------------- | -------------- | ---------------------------------- |
+| available                   | boolean        | Actual attribution availability    |
+| status                      | string         | Attribution computation status     |
+| method                      | string or null | Selected attribution method        |
+| items                       | array          | Individual attribution results     |
+| is_actual_model_attribution | boolean        | Actual model attribution indicator |
+
+## Attribution Status Values
+
+| Value                  | Description                             |
+| ---------------------- | --------------------------------------- |
+| not_computed           | Attribution has not been computed       |
+| prediction_unavailable | No prediction available for attribution |
+| computed               | Attribution computation completed       |
+| failed                 | Attribution computation failed          |
+
+## Attribution Item Fields
+
+| Field                      | Type   | Description                                                  |
+| -------------------------- | ------ | ------------------------------------------------------------ |
+| modality                   | string | Text, image, behavior or fusion                              |
+| feature_reference          | string | Reference to the attributed model input                      |
+| method                     | string | Attribution computation method                               |
+| attribution_value          | number | Method-dependent attribution value                           |
+| output_space               | string | Model output space used by the method                        |
+| reference_configuration_id | string | Baseline, background or perturbation configuration reference |
+
+Attribution values are method-dependent.
+
+They are not automatically normalized to 0-1.
+
+Different attribution methods and output spaces
+must not be directly compared without justification.
+
+The current synthetic dataset contains no
+attribution items.
+
+## Temporal Explanation Fields
+
+| Field                  | Type           | Description                         |
+| ---------------------- | -------------- | ----------------------------------- |
+| comparison_status      | string         | Historical comparison availability  |
+| previous_prediction_id | string or null | Previous valid prediction reference |
+| previous_score         | number or null | Previous prediction target score    |
+| current_score          | number or null | Current prediction target score     |
+| score_change           | number or null | Current score minus previous score  |
+| elapsed_days           | number or null | Time between prediction cutoffs     |
+| change_direction       | string         | Numerical direction of score change |
+| comparison_type        | string         | Type of temporal comparison         |
+
+## Temporal Comparison Status Values
+
+| Value                          | Description                                   |
+| ------------------------------ | --------------------------------------------- |
+| available                      | Compatible numerical comparison available     |
+| no_previous_prediction         | No earlier valid prediction available         |
+| current_prediction_unavailable | Current prediction has no numerical score     |
+| incompatible_scores            | Historical scores are not directly comparable |
+
+## Change Direction Values
+
+| Value       | Description                        |
+| ----------- | ---------------------------------- |
+| increase    | Numerical score change is positive |
+| decrease    | Numerical score change is negative |
+| unchanged   | Numerical score change equals zero |
+| unavailable | No valid numerical comparison      |
+
+The current comparison type is
+descriptive_score_comparison.
+
+Temporal descriptions do not establish causality,
+clinical deterioration or clinical improvement.
+
+## Human-Readable Explanation Fields
+
+| Field                 | Type    | Description                        |
+| --------------------- | ------- | ---------------------------------- |
+| en                    | string  | English explanation                |
+| si                    | string  | Sinhala explanation                |
+| ta                    | string  | Tamil explanation                  |
+| generation_method     | string  | Explanation text generation method |
+| translation_reviewed  | boolean | Human translation review status    |
+| is_causal_explanation | boolean | Causal explanation indicator       |
+
+The current generation method is
+deterministic_template.
+
+Translation review remains false.
+
+Descriptions summarize prediction values and
+historical numerical comparisons.
+
+They do not claim actual model influence.
+
+## Explanation Quality Fields
+
+| Field                       | Type           | Description                            |
+| --------------------------- | -------------- | -------------------------------------- |
+| reference_validation_status | string         | Stored reference validation status     |
+| faithfulness_score          | number or null | Future explanation faithfulness metric |
+| stability_score             | number or null | Future explanation stability metric    |
+| human_review_status         | string         | Human explanation review status        |
+| expert_review_status        | string         | Domain expert review status            |
+
+Faithfulness and stability values remain null.
+
+Human and expert reviews remain pending.
+
+The current validator reports validation results
+without modifying stored quality metadata.
+
+## Provenance Fields
+
+| Field                | Type    | Description                                    |
+| -------------------- | ------- | ---------------------------------------------- |
+| contract_version     | string  | Explainability contract version                |
+| source_datasets      | array   | Direct source dataset identifiers              |
+| model_name           | string  | Source prediction model name                   |
+| model_version        | string  | Source prediction model version                |
+| explanation_origin   | string  | Synthetic reference or model-based explanation |
+| is_trained_model     | boolean | Trained prediction model indicator             |
+| is_model_explanation | boolean | Actual model explanation indicator             |
+
+## Current Provenance Values
+
+| Field                | Value                 |
+| -------------------- | --------------------- |
+| contract_version     | explainability-v0.1.0 |
+| source_datasets      | DS05, DS06            |
+| explanation_origin   | synthetic_reference   |
+| is_trained_model     | false                 |
+| is_model_explanation | false                 |
+
+## Evidence Integrity Rules
+
+All explanation references must preserve the
+correct participant, prediction, fusion and window
+relationships.
+
+Evidence references must resolve to the
+corresponding DS05 modality section.
+
+Available evidence must not be interpreted
+as verified model usage.
+
+Actual feature-level attribution requires access
+to the model input representation and model output.
+
+## Temporal Comparison Rules
+
+Historical comparisons use the previous valid
+prediction reference inherited from DS06.
+
+Score comparisons require compatible model
+and score definition metadata.
+
+Missing predictions retain null target scores.
+
+Unavailable comparisons retain null score changes.
+
+Cross-participant comparisons are not permitted
+within individual prediction histories.
+
+## Multilingual Explanation Rules
+
+Every explanation reference contains English,
+Sinhala and Tamil descriptions.
+
+The descriptions are generated using deterministic
+templates.
+
+All descriptions must preserve the same numerical
+values and availability information.
+
+Language quality and translation consistency
+require separate human evaluation.
+
+## Synthetic Attribution Rules
+
+The current prediction scores are simulated.
+
+Actual model attribution is unavailable.
+
+Attribution methods remain null.
+
+Attribution items remain empty.
+
+Synthetic records must not claim genuine
+model-based explanations.
+
+## Expected Dataset Summary
+
+| Metric                           | Expected Count |
+| -------------------------------- | -------------- |
+| Participants                     | 6              |
+| Explanation reference records    | 72             |
+| Reference-only records           | 70             |
+| Prediction-unavailable records   | 2              |
+| Available temporal comparisons   | 64             |
+| Supported explanation languages  | 3              |
+| Multilingual descriptions        | 216            |
+| Actual model attribution records | 0              |
+| Expert-reviewed explanations     | 0              |
+
+Expected counts depend on the validated
+DS05 and DS06 datasets.
+
+## Integration with Component 3
+
+Actual model integration must provide:
+
+- Specific prediction output being explained
+- Actual model name and version
+- Actual input feature representation
+- Input preprocessing configuration
+- Used modality information
+- Attribution method compatibility
+- Model access or suitable inference interface
+- Reference and perturbation configurations
+- Traceable attribution results
+
+DS07 must explain the actual prediction model
+rather than an unrelated surrogate classifier.
+
+## Integration with Component 4
+
+DS07 provides the foundation for:
+
+- Text-level explainability
+- Image-level explainability
+- Behavioral explainability
+- Multimodal explainability
+- Longitudinal explainability
+- Multilingual explanation generation
+- Explanation evaluation
+- Counselor-facing decision support
+
+Actual XAI algorithms are not implemented
+by the current dataset generator.
+
+## Integration with DS08
+
+DS08 will evaluate explanation quality.
+
+Potential evaluation dimensions include:
+
+- Evidence grounding
+- Numerical consistency
+- Faithfulness
+- Stability
+- Readability
+- Multilingual consistency
+- Human usefulness
+- Expert appropriateness
+
+Actual model faithfulness and stability
+require model-based explanations.
+
+## Dataset Limitations
+
+The current dataset contains synthetic
+explanation references.
+
+The dataset does not contain actual model
+attribution values.
+
+Evidence references are currently maintained
+at fusion-modality level.
+
+Fine-grained token, text-span, image-region
+and behavioral-feature attribution references
+require actual model integration.
+
+Multilingual descriptions have not been
+reviewed by qualified language reviewers.
+
+No clinical validity or XAI effectiveness
+can be established from the current dataset.
+
+---
+
+## Updated Dataset Inventory
+
+| Dataset ID | Dataset Content                        | Expected Records |
+| ---------- | -------------------------------------- | ---------------- |
+| DS01       | Participant registry                   | 6                |
+| DS01-B     | Observation registry                   | 12               |
+| DS02       | Multilingual text samples              | 7                |
+| DS03       | Screenshot and visual images           | 4                |
+| DS04       | Behavioral feature windows             | 72               |
+| DS05       | Multimodal fusion records              | 72               |
+| DS06       | Longitudinal prediction records        | 72               |
+| DS07       | Explainability reference records       | 72               |
+| DS08       | Explanation evaluation records         | Pending          |
+| DS09       | Decision support evaluation records    | Pending          |
+| DS10       | Expanded synthetic development records | Pending          |
+
+Actual record counts must be confirmed through
+local dataset generation and validation.
+
+## Current Complete Validation Command
+
+python scripts/dataset/validate_explainability.py
+
+This command validates:
+
+- DS01
+- DS01-B
+- DS02
+- DS03
+- DS04
+- DS05
+- DS06
+- DS07
+
+## DS07 Generation Command
+
+python scripts/dataset/generate_explainability_references.py
+
+## DS07 Validation Command
+
+python scripts/dataset/validate_explainability.py
+
+## Document Version History Update
+
+| Version | Description                                                                                                                                                                            |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.7.0   | Added explainability reference dataset, source evidence references, attribution contract, temporal comparisons, multilingual descriptions, explanation quality metadata and provenance |
+
+## Step 9 Completion Record
+
+- Schema creation: Pending confirmation
+- Dataset generation: Pending confirmation
+- Cumulative validation: Pending confirmation
+- Negative validation tests: Pending confirmation
+- Documentation update: Prepared
+- Actual model attribution: Pending
+- Multilingual human review: Pending
+- Expert review: Pending
+
+---
+
+---
+
+# Step 9 - Final Validation Record
+
+- Dataset ID: DS07
+- Cumulative Dataset Validation: Passed
+- Contract Version: explainability-v0.1.0
+- Total Participants: 6
+- Explanation Records: 72
+- Reference-Only Records: 70
+- Prediction-Unavailable Records: 2
+- Available Temporal Comparisons: 64
+- Increasing Comparisons: 33
+- Decreasing Comparisons: 31
+- Multilingual Descriptions: 216
+- Actual Model Attributions: 0
+- Human Review: Pending
+- Expert Review: Pending
+- Clinical Assessment: False
+
+## Final Validation Command
+
+python scripts/dataset/validate_explainability.py
+
+All cumulative dataset validation checks from
+DS01 through DS07 passed successfully.
+
+Negative-test and documentation completion should
+be confirmed separately.
+
+---
+
+# Dataset Dictionary Update - Step 10
+
+## Document Update Information
+
+- Latest Document Version: 0.8.0
+- Current Phase: Phase 1.1 - Dataset Preparation
+- Current Implementation: Step 10
+- Dataset Added: DS08
+- Implementation Status: Pending local validation
+- Integration Status: Provisional
+- Data Origin: Synthetic
+
+This update supersedes earlier document status,
+dataset inventory and current validation command
+entries where applicable.
+
+Previous dataset definitions remain unchanged.
+
+## Additional Identifier Standards
+
+| Identifier    | Example              | Description                               |
+| ------------- | -------------------- | ----------------------------------------- |
+| evaluation_id | EVAL001              | Unique explanation evaluation identifier  |
+| review_id     | REV001               | Future individual human review identifier |
+| reviewer_id   | Reviewer-specific ID | Pseudonymous reviewer identifier          |
+
+Current synthetic identifier mapping:
+
+WIN001 -> FUS001 -> PRD001 -> EXP001 -> EVAL001
+
+---
+
+# DS08 - Explanation Evaluation Dataset
+
+## Dataset Information
+
+- Dataset ID: DS08
+- Dataset Name: Explanation Evaluation Dataset
+- File: data/synthetic/explanation_evaluations.jsonl
+- Schema: data/schemas/explanation_evaluations.schema.json
+- Format: JSON Lines
+- Primary Key: evaluation_id
+- Foreign Keys: explanation_id, prediction_id, participant_id, fusion_id, window_id
+- Direct Source Datasets: DS05, DS06, DS07
+- Contract Version: evaluation-v0.1.0
+- Evaluation Method Version: technical-checks-v0.1.0
+- Current Data Origin: Synthetic
+- Integration Status: Provisional
+
+## Purpose
+
+DS08 establishes a structured explanation evaluation
+framework for technical consistency, model-based
+explanation evaluation and human review.
+
+## Unit of Analysis
+
+One evaluation record associated with one DS07
+explanation reference record.
+
+The current implementation supports automated
+technical evaluation only.
+
+## Main Field Definitions
+
+| Field                  | Type    | Description                            |
+| ---------------------- | ------- | -------------------------------------- |
+| evaluation_id          | string  | Unique evaluation identifier           |
+| explanation_id         | string  | DS07 explanation reference             |
+| prediction_id          | string  | DS06 prediction reference              |
+| participant_id         | string  | DS01 participant reference             |
+| fusion_id              | string  | DS05 fusion reference                  |
+| window_id              | string  | DS04 temporal window reference         |
+| automated_evaluation   | object  | Technical evaluation results           |
+| model_based_evaluation | object  | Actual model-based evaluation metrics  |
+| human_evaluation       | object  | Human review references and summary    |
+| evaluation_summary     | object  | Evaluation completion and availability |
+| provenance             | object  | Evaluation version and origin          |
+| data_origin            | string  | Synthetic or approved real data        |
+| is_clinical_assessment | boolean | Always false                           |
+
+## Automated Evaluation Fields
+
+| Field                       | Type           | Description                                |
+| --------------------------- | -------------- | ------------------------------------------ |
+| checks                      | array          | Individual automated evaluation checks     |
+| total_checks                | integer        | Total number of evaluation criteria        |
+| passed_checks               | integer        | Number of successful checks                |
+| failed_checks               | integer        | Number of failed checks                    |
+| not_applicable_checks       | integer        | Number of non-applicable checks            |
+| applicable_checks           | integer        | Passed plus failed checks                  |
+| technical_consistency_score | number or null | Passed checks divided by applicable checks |
+| status                      | string         | Automated evaluation status                |
+
+## Individual Check Fields
+
+| Field     | Type   | Description                          |
+| --------- | ------ | ------------------------------------ |
+| check_id  | string | Evaluation criterion identifier      |
+| criterion | string | Evaluation criterion name            |
+| status    | string | Individual check result              |
+| details   | string | Description of the evaluation result |
+
+## Automated Evaluation Criteria
+
+| ID   | Criterion                                      |
+| ---- | ---------------------------------------------- |
+| AC01 | Prediction identity consistency                |
+| AC02 | Prediction target score consistency            |
+| AC03 | Evidence reference integrity                   |
+| AC04 | Modality availability consistency              |
+| AC05 | Historical prediction reference consistency    |
+| AC06 | Temporal numerical consistency                 |
+| AC07 | Missing prediction handling                    |
+| AC08 | Multilingual field completeness                |
+| AC09 | Multilingual numerical consistency             |
+| AC10 | Attribution and synthetic provenance integrity |
+
+## Automated Check Status Values
+
+| Value          | Description                            |
+| -------------- | -------------------------------------- |
+| passed         | Evaluation criterion satisfied         |
+| failed         | Evaluation criterion violated          |
+| not_applicable | Evaluation criterion is not applicable |
+
+## Technical Consistency Score
+
+applicable_checks = passed_checks + failed_checks
+
+technical_consistency_score =
+passed_checks / applicable_checks
+
+The score remains null if applicable_checks equals zero.
+
+Not-applicable checks are excluded from the denominator.
+
+This score represents technical consistency only.
+
+It does not represent actual XAI effectiveness,
+clinical validity or prediction accuracy.
+
+## Model-Based Evaluation Fields
+
+| Field                          | Type           | Description                                              |
+| ------------------------------ | -------------- | -------------------------------------------------------- |
+| status                         | string         | Model evaluation availability                            |
+| comprehensiveness              | number or null | Model output difference after removing selected evidence |
+| sufficiency                    | number or null | Model output difference when retaining selected evidence |
+| stability_score                | number or null | Protocol-defined normalized explanation stability        |
+| attribution_completeness_error | number or null | Method-dependent attribution completeness error          |
+| evaluation_protocol_id         | string or null | Evaluation configuration reference                       |
+| actual_model_evaluated         | boolean        | Actual model evaluation indicator                        |
+
+## Model Evaluation Status Values
+
+| Value         | Description                            |
+| ------------- | -------------------------------------- |
+| not_available | Actual model evaluation is unavailable |
+| pending       | Evaluation has not yet been performed  |
+| completed     | Model evaluation completed             |
+| failed        | Model evaluation failed                |
+
+Current model evaluation status is not_available.
+
+All model-based evaluation metrics remain null.
+
+Comprehensiveness and sufficiency may be signed
+and are not automatically normalized to 0-1.
+
+Actual metric definitions depend on the model,
+output space and evaluation protocol.
+
+## Human Evaluation Fields
+
+| Field                     | Type           | Description                               |
+| ------------------------- | -------------- | ----------------------------------------- |
+| status                    | string         | Human evaluation progress                 |
+| review_references         | array          | Individual reviewer record references     |
+| completed_review_count    | integer        | Number of completed reviews               |
+| mean_rating               | number or null | Future protocol-defined mean human rating |
+| language_review_completed | boolean        | Language review completion indicator      |
+| expert_review_completed   | boolean        | Expert review completion indicator        |
+
+## Human Evaluation Status Values
+
+| Value       | Description                         |
+| ----------- | ----------------------------------- |
+| pending     | Human evaluation not started        |
+| in_progress | Human evaluation ongoing            |
+| completed   | Required human evaluation completed |
+
+## Human Review Reference Fields
+
+| Field         | Type   | Description                          |
+| ------------- | ------ | ------------------------------------ |
+| review_id     | string | Unique review record identifier      |
+| reviewer_id   | string | Pseudonymous reviewer identifier     |
+| reviewer_role | string | Reviewer responsibility or expertise |
+| language      | string | Explanation language reviewed        |
+| review_status | string | Individual review status             |
+
+## Reviewer Roles
+
+- researcher
+- language_reviewer
+- counselor
+- psychologist
+- intended_user
+
+## Review Languages
+
+- en
+- si
+- ta
+
+## Individual Review Status Values
+
+- pending
+- completed
+- excluded
+
+## Proposed Human Evaluation Criteria
+
+- Clarity
+- Readability
+- Evidence grounding
+- Language accuracy
+- Communication of uncertainty and limitations
+- Usefulness
+- Domain appropriateness
+
+The proposed rating scale ranges from 1 to 5.
+
+The evaluation questionnaire requires review
+before actual data collection.
+
+The current dataset contains no actual human
+review references or ratings.
+
+## Evaluation Summary Fields
+
+| Field                          | Type           | Description                              |
+| ------------------------------ | -------------- | ---------------------------------------- |
+| evaluation_status              | string         | Overall evaluation availability          |
+| technical_evaluation_completed | boolean        | Automated evaluation execution completed |
+| model_evaluation_completed     | boolean        | Actual model evaluation completed        |
+| human_evaluation_completed     | boolean        | Required human evaluation completed      |
+| overall_quality_score          | number or null | Future justified aggregate quality score |
+| is_clinically_validated        | boolean        | Always false in the current contract     |
+
+## Evaluation Summary Status Values
+
+| Value            | Description                              |
+| ---------------- | ---------------------------------------- |
+| technical_only   | Automated technical evaluation passed    |
+| technical_failed | One or more automated checks failed      |
+| pending          | Evaluation is not available              |
+| fully_evaluated  | Required evaluation categories completed |
+
+The current implementation does not generate
+fully_evaluated records.
+
+The overall_quality_score field remains null.
+
+## Provenance Fields
+
+| Field                        | Type   | Description                         |
+| ---------------------------- | ------ | ----------------------------------- |
+| contract_version             | string | Evaluation dataset contract version |
+| evaluation_method_version    | string | Automated evaluation method version |
+| source_datasets              | array  | Direct source dataset identifiers   |
+| evaluation_origin            | string | Evaluation origin                   |
+| explanation_contract_version | string | Source explanation contract version |
+
+## Evaluation Origin Values
+
+- automated_synthetic_evaluation
+- model_based_evaluation
+- human_assisted_evaluation
+
+## Current Provenance Values
+
+| Field                        | Value                          |
+| ---------------------------- | ------------------------------ |
+| contract_version             | evaluation-v0.1.0              |
+| evaluation_method_version    | technical-checks-v0.1.0        |
+| source_datasets              | DS05, DS06, DS07               |
+| evaluation_origin            | automated_synthetic_evaluation |
+| explanation_contract_version | explainability-v0.1.0          |
+
+## Evaluation Integrity Rules
+
+Evaluation records must preserve the correct
+explanation, prediction, participant, fusion and
+window relationships.
+
+Each automated evaluation criterion must occur
+exactly once per evaluation record.
+
+Stored check counts must match individual results.
+
+Technical consistency scores must be calculated
+from applicable checks.
+
+Evaluation results must be reproducible from the
+corresponding source records.
+
+## Historical Evaluation Rules
+
+Historical prediction references must belong to
+the same participant.
+
+The previous prediction is independently resolved
+from earlier generated prediction records.
+
+Temporal score changes and elapsed days must
+match the corresponding source values.
+
+## Missing Prediction Rules
+
+AC07 is applicable only to unavailable predictions.
+
+AC09 is not applicable when the current prediction
+score is unavailable.
+
+Missing predictions must not be converted into
+zero-valued predictions.
+
+## Multilingual Evaluation Rules
+
+English, Sinhala and Tamil descriptions must exist.
+
+Numerical values must match the expected values
+for the current deterministic explanation templates.
+
+Numerical checks do not establish semantic
+translation accuracy or readability.
+
+## Model Evaluation Integrity Rules
+
+Actual model-based evaluation metrics must remain
+null until actual evaluation is performed.
+
+Synthetic explanations must not claim genuine
+model faithfulness or stability measurements.
+
+Model evaluation protocols must identify the
+model, output, method and reference configuration.
+
+## Human Evaluation Integrity Rules
+
+Human ratings must originate from actual approved
+review activities.
+
+Current review references remain empty.
+
+Completed review count remains zero.
+
+Mean rating remains null.
+
+Language and expert review completion flags
+remain false.
+
+## Expected Dataset Summary
+
+| Metric                            | Expected Count |
+| --------------------------------- | -------------- |
+| Participants                      | 6              |
+| Evaluation records                | 72             |
+| Automated criteria per record     | 10             |
+| Total automated checks            | 720            |
+| Applicable checks                 | 648            |
+| Passed checks                     | 648            |
+| Failed checks                     | 0              |
+| Not-applicable checks             | 72             |
+| Technical-only evaluation records | 72             |
+| Actual model evaluations          | 0              |
+| Completed human reviews           | 0              |
+
+The expected technical consistency rate is 100%.
+
+Expected results must be confirmed through local
+generation, validation and automated testing.
+
+## Integration with Component 3
+
+Future model-based evaluation requires:
+
+- Actual prediction model
+- Model version
+- Target output definition
+- Actual input feature representation
+- Attribution results
+- Baseline or perturbation configuration
+- Reproducible inference interface
+- Approved evaluation dataset and protocol
+
+## Integration with Component 4
+
+DS08 provides the foundation for:
+
+- Explanation consistency evaluation
+- Evidence reference evaluation
+- Temporal explanation evaluation
+- Multilingual explanation evaluation
+- Model faithfulness evaluation
+- Explanation stability evaluation
+- Human and expert evaluation
+
+## Integration with DS09
+
+DS08 evaluation results provide quality and
+availability information to the future
+decision support evaluation framework.
+
+Technical evaluation success does not establish
+clinical suitability or authorize interventions.
+
+## Dataset Limitations
+
+The current dataset evaluates synthetic
+explanation references.
+
+Automated evaluation measures technical
+consistency rather than actual model faithfulness.
+
+Language completeness and numerical consistency
+do not establish semantic translation quality.
+
+Actual model evaluation, human review,
+expert evaluation and clinical validation
+remain pending.
+
+---
+
+## Updated Dataset Inventory
+
+| Dataset ID | Dataset Content                        | Record Count | Status             |
+| ---------- | -------------------------------------- | ------------ | ------------------ |
+| DS01       | Participant registry                   | 6            | Validated          |
+| DS01-B     | Observation registry                   | 12           | Validated          |
+| DS02       | Multilingual text samples              | 7            | Validated          |
+| DS03       | Screenshot and visual images           | 4            | Validated          |
+| DS04       | Behavioral feature windows             | 72           | Validated          |
+| DS05       | Multimodal fusion records              | 72           | Validated          |
+| DS06       | Longitudinal prediction records        | 72           | Validated          |
+| DS07       | Explainability reference records       | 72           | Validated          |
+| DS08       | Explanation evaluation records         | 72 expected  | Pending validation |
+| DS09       | Decision support evaluation records    | Pending      | Not implemented    |
+| DS10       | Expanded synthetic development records | Pending      | Not implemented    |
+
+## Current Complete Validation Command
+
+python scripts/dataset/validate_explanation_evaluations.py
+
+This command validates:
+
+- DS01
+- DS01-B
+- DS02
+- DS03
+- DS04
+- DS05
+- DS06
+- DS07
+- DS08
+
+## DS08 Generation Command
+
+python scripts/dataset/generate_explanation_evaluations.py
+
+## DS08 Validation Command
+
+python scripts/dataset/validate_explanation_evaluations.py
+
+## DS08 Automated Unit Testing Command
+
+python -m pytest tests/dataset/test_explanation_evaluation.py -v
+
+## Document Version History Update
+
+| Version | Description                                                                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0.8.0   | Added explanation evaluation dataset, automated evaluation criteria, technical consistency scoring, model evaluation contract, human evaluation references and evaluation provenance |
+
+## Step 10 Completion Record
+
+- Schema creation: Pending confirmation
+- Dataset generation: Pending confirmation
+- Cumulative validation: Pending confirmation
+- Automated unit tests: Pending confirmation
+- Negative validation tests: Pending confirmation
+- Documentation update: Prepared
+- Actual model evaluation: Pending
+- Human evaluation: Pending
+- Expert evaluation: Pending
+
+---
+
+---
+
+# Step 10 - Completion Record
+
+- Dataset ID: DS08
+- Contract Version: evaluation-v0.1.0
+- Implementation Status: Completed as reported
+- Expected Evaluation Records: 72
+- Expected Automated Checks: 720
+- Expected Applicable Checks: 648
+- Expected Not-Applicable Checks: 72
+- Actual Model Evaluation: Pending
+- Human Evaluation: Pending
+- Expert Evaluation: Pending
+
+The implementation has been reported as completed.
+
+Exact final validation counts and test results
+should be recorded from the local terminal output.
+
+---
+
+# Dataset Dictionary Update - Step 11
+
+## Document Update Information
+
+- Latest Document Version: 0.9.0
+- Current Phase: Phase 1.1 - Dataset Preparation
+- Current Implementation: Step 11
+- Dataset Added: DS09
+- Implementation Status: Pending local validation
+- Integration Status: Provisional
+- Data Origin: Synthetic
+
+This update supersedes earlier document status,
+dataset inventory and validation command entries
+where applicable.
+
+Previous dataset definitions remain unchanged.
+
+## Additional Identifier Standards
+
+| Identifier          | Example | Description                                   |
+| ------------------- | ------- | --------------------------------------------- |
+| decision_support_id | DSP001  | Unique decision support evaluation identifier |
+
+Current synthetic identifier mapping:
+
+WIN001 -> FUS001 -> PRD001 -> EXP001
+-> EVAL001 -> DSP001
+
+---
+
+# DS09 - Decision Support Evaluation Dataset
+
+## Dataset Information
+
+- Dataset ID: DS09
+- Dataset Name: Decision Support Evaluation Dataset
+- File: data/synthetic/decision_support_evaluations.jsonl
+- Schema: data/schemas/decision_support_evaluations.schema.json
+- Format: JSON Lines
+- Primary Key: decision_support_id
+- Foreign Keys: evaluation_id, explanation_id, prediction_id, participant_id, fusion_id, window_id
+- Direct Source Datasets: DS05, DS06, DS07, DS08
+- Contract Version: decision-support-v0.1.0
+- Presentation Policy Version: research-preview-v0.1.0
+- Data Origin: Synthetic
+- Integration Status: Provisional
+
+## Purpose
+
+DS09 consolidates prediction, temporal, evidence
+and explanation evaluation information for future
+research interface evaluation.
+
+It does not provide autonomous clinical decisions.
+
+## Unit of Analysis
+
+One decision support evaluation record corresponds
+to one DS08 explanation evaluation record.
+
+## Main Field Definitions
+
+| Field                  | Type    | Description                                   |
+| ---------------------- | ------- | --------------------------------------------- |
+| decision_support_id    | string  | Unique decision support evaluation identifier |
+| evaluation_id          | string  | DS08 evaluation reference                     |
+| explanation_id         | string  | DS07 explanation reference                    |
+| prediction_id          | string  | DS06 prediction reference                     |
+| participant_id         | string  | DS01 participant reference                    |
+| fusion_id              | string  | DS05 fusion reference                         |
+| window_id              | string  | DS04 temporal window reference                |
+| prediction_context     | object  | Original prediction information               |
+| temporal_context       | object  | Historical comparison information             |
+| evidence_context       | object  | Modality availability and coverage            |
+| explanation_context    | object  | Explanation and evaluation information        |
+| review_information     | object  | Research presentation and review metadata     |
+| evaluation_information | object  | Future human evaluation measurements          |
+| provenance             | object  | Contract and presentation policy information  |
+| data_origin            | string  | Synthetic data origin                         |
+| is_clinical_assessment | boolean | Always false                                  |
+
+## Prediction Context Fields
+
+| Field                  | Type           | Description                                |
+| ---------------------- | -------------- | ------------------------------------------ |
+| prediction_status      | string         | Original prediction status                 |
+| overall_risk_score     | number or null | Original simulated score from DS06         |
+| prediction_origin      | string         | Simulated prediction origin                |
+| uncertainty_available  | boolean        | Uncertainty availability                   |
+| uncertainty_score      | number or null | Original uncertainty value                 |
+| uncertainty_calibrated | boolean        | Always false in the current implementation |
+| is_trained_model       | boolean        | Always false in the current implementation |
+
+Prediction values are inherited from DS06.
+
+Missing prediction scores remain null.
+
+## Temporal Context Fields
+
+| Field                  | Type           | Description                                    |
+| ---------------------- | -------------- | ---------------------------------------------- |
+| comparison_status      | string         | Temporal comparison availability               |
+| previous_prediction_id | string or null | Previous generated prediction reference        |
+| previous_score         | number or null | Previous prediction score                      |
+| score_change           | number or null | Numerical difference between comparable scores |
+| elapsed_days           | number or null | Elapsed time between prediction cutoffs        |
+| change_direction       | string         | Direction of numerical change                  |
+
+## Temporal Comparison Status Values
+
+- available
+- current_prediction_unavailable
+- no_previous_prediction
+- incompatible_scores
+
+## Change Direction Values
+
+- increase
+- decrease
+- unchanged
+- unavailable
+
+These values represent numerical changes in
+simulated scores, not clinical changes.
+
+## Evidence Context Fields
+
+| Field                    | Type    | Description                              |
+| ------------------------ | ------- | ---------------------------------------- |
+| modality_mask            | object  | Text, image and behavior availability    |
+| available_modality_count | integer | Number of available modalities           |
+| availability_status      | string  | Complete, partial or unavailable         |
+| behavior_coverage_ratio  | number  | Behavioral window coverage               |
+| modality_usage_verified  | boolean | Actual model modality usage verification |
+
+## Availability Status Values
+
+| Value       | Description                     |
+| ----------- | ------------------------------- |
+| complete    | All three modalities available  |
+| partial     | One or two modalities available |
+| unavailable | No modalities available         |
+
+Availability does not establish actual model usage.
+
+## Explanation Context Fields
+
+| Field                        | Type           | Description                             |
+| ---------------------------- | -------------- | --------------------------------------- |
+| explanation_status           | string         | Original DS07 explanation status        |
+| technical_evaluation_status  | string         | DS08 automated evaluation status        |
+| technical_consistency_score  | number or null | DS08 technical consistency score        |
+| actual_attribution_available | boolean        | Actual model attribution availability   |
+| model_evaluation_completed   | boolean        | Actual model evaluation completion      |
+| human_evaluation_completed   | boolean        | Human explanation evaluation completion |
+| available_languages          | array          | Available explanation languages         |
+
+Supported languages:
+
+- en
+- si
+- ta
+
+Language availability does not establish translation
+accuracy or semantic equivalence.
+
+## Review Information Fields
+
+| Field                      | Type    | Description                                         |
+| -------------------------- | ------- | --------------------------------------------------- |
+| presentation_status        | string  | Research presentation availability                  |
+| information_flags          | array   | Information availability and limitation flags       |
+| review_status              | string  | Current review status                               |
+| reviewer_id                | null    | Reserved for future pseudonymous reviewer reference |
+| reviewed_at                | null    | Reserved for future review timestamp                |
+| requires_human_review      | boolean | Human review requirement                            |
+| clinical_recommendation    | null    | No clinical recommendation generated                |
+| clinical_action_authorized | boolean | Always false                                        |
+
+## Presentation Status Values
+
+| Value                      | Description                                           |
+| -------------------------- | ----------------------------------------------------- |
+| research_preview_available | Generated prediction with passed technical evaluation |
+| prediction_unavailable     | Missing prediction with passed technical evaluation   |
+| technical_issue            | Failed or non-applicable technical evaluation         |
+
+Presentation statuses do not represent clinical
+risk levels or intervention priorities.
+
+## Presentation Policy
+
+Technical evaluation issues take precedence over
+prediction availability when determining research
+presentation status.
+
+No clinical score thresholds are applied.
+
+## Information Flag Definitions
+
+| Flag                                | Description                                  |
+| ----------------------------------- | -------------------------------------------- |
+| synthetic_data                      | Record uses synthetic development data       |
+| simulated_prediction                | Prediction originates from simulation        |
+| prediction_unavailable              | Numerical prediction is unavailable          |
+| partial_modality_availability       | One or more modalities are missing           |
+| no_modalities_available             | All modalities are unavailable               |
+| temporal_comparison_unavailable     | Numerical comparison is unavailable          |
+| uncertainty_unavailable             | Uncertainty information is unavailable       |
+| uncertainty_not_calibrated          | Available uncertainty is uncalibrated        |
+| actual_attribution_unavailable      | Actual model attribution is unavailable      |
+| technical_evaluation_failed         | One or more technical checks failed          |
+| technical_evaluation_not_applicable | Technical evaluation is not applicable       |
+| human_review_pending                | Human review has not been completed          |
+| expert_review_pending               | Expert review has not been completed         |
+| not_clinically_validated            | Clinical validation has not been established |
+
+Information flags must be unique.
+
+## Evaluation Information Fields
+
+| Field                            | Current Type | Description                        |
+| -------------------------------- | ------------ | ---------------------------------- |
+| evaluation_status                | string       | Current evaluation status          |
+| clarity_rating                   | null         | Future clarity rating              |
+| usefulness_rating                | null         | Future perceived usefulness rating |
+| interpretation_accuracy          | null         | Future interpretation accuracy     |
+| task_completion_time_seconds     | null         | Future task completion duration    |
+| reviewer_feedback                | null         | Future reviewer feedback           |
+| actual_user_evaluation_completed | boolean      | Actual user evaluation completion  |
+
+Current evaluation status remains pending.
+
+All actual evaluation measurements remain null.
+
+## Proposed Future Evaluation Metrics
+
+- Clarity rating
+- Perceived usefulness rating
+- Interpretation accuracy
+- Task completion time
+- Missing-data recognition
+- Limitation recognition
+- Evidence traceability
+- Reviewer agreement
+
+Metric definitions and rating instruments require
+approval before actual research data collection.
+
+## Provenance Fields
+
+| Field                       | Type   | Description                          |
+| --------------------------- | ------ | ------------------------------------ |
+| contract_version            | string | Decision support contract version    |
+| presentation_policy_version | string | Research presentation policy version |
+| source_datasets             | array  | Direct source dataset identifiers    |
+| evaluation_origin           | string | Synthetic evaluation fixture origin  |
+
+## Current Provenance Values
+
+| Field                       | Value                      |
+| --------------------------- | -------------------------- |
+| contract_version            | decision-support-v0.1.0    |
+| presentation_policy_version | research-preview-v0.1.0    |
+| source_datasets             | DS05, DS06, DS07, DS08     |
+| evaluation_origin           | synthetic_research_fixture |
+
+## Source Relationship Rules
+
+Every DS09 record must reference valid DS05,
+DS06, DS07 and DS08 source records.
+
+All source records must refer to the same
+participant and temporal window.
+
+Decision support identifiers must be unique.
+
+Every DS08 evaluation must have one DS09 record.
+
+## Prediction Integrity Rules
+
+Prediction scores must match DS06 exactly.
+
+Missing predictions must remain null.
+
+Prediction origin must remain simulated.
+
+No new prediction scores are generated.
+
+## Temporal Integrity Rules
+
+Historical prediction references must match DS07.
+
+Comparable score changes must match the difference
+between current and previous prediction scores.
+
+Unavailable comparisons must retain null score
+changes and unavailable change directions.
+
+## Evidence Integrity Rules
+
+Modality counts must match modality masks.
+
+Availability status must match the number of
+available modalities.
+
+Behavioral coverage must match the source record.
+
+Modality availability does not establish actual
+model attribution.
+
+## Human Review Integrity Rules
+
+All current reviews remain pending.
+
+Reviewer identifiers and review timestamps
+remain null.
+
+No actual human evaluation ratings are fabricated.
+
+## Clinical Boundary Rules
+
+Clinical recommendations remain null.
+
+Clinical action authorization remains false.
+
+The is_clinical_assessment field remains false.
+
+Technical evaluation success does not establish
+clinical validity or clinical usefulness.
+
+## Expected Dataset Summary
+
+| Metric                           | Expected Count |
+| -------------------------------- | -------------- |
+| Participants                     | 6              |
+| Decision support records         | 72             |
+| Research previews available      | 70             |
+| Predictions unavailable          | 2              |
+| Technical issues                 | 0              |
+| Available temporal comparisons   | 64             |
+| Unavailable temporal comparisons | 8              |
+| Complete modality availability   | 1              |
+| Partial modality availability    | 69             |
+| No modalities available          | 2              |
+| Pending human reviews            | 72             |
+| Completed human reviews          | 0              |
+| Actual user evaluations          | 0              |
+| Authorized clinical actions      | 0              |
+
+Expected counts depend on the successfully
+validated source datasets.
+
+## Missing Prediction Records
+
+- DSP051: P005, PRD051
+- DSP056: P005, PRD056
+
+These records preserve missing prediction
+information without fabricating scores.
+
+## Integration with Component 4
+
+DS09 provides structured information for future:
+
+- Longitudinal research review interfaces
+- Multimodal evidence presentation
+- Multilingual explanation presentation
+- Explanation evaluation presentation
+- Data quality disclosure
+- Research usability evaluation
+
+## Future Comparative Evaluation
+
+A prediction-only research interface may be
+compared with a contextual explanation interface.
+
+Matched scenarios and approved evaluation
+protocols must be used.
+
+Actual comparative effectiveness remains unknown.
+
+## Dataset Limitations
+
+The current implementation uses synthetic
+development data only.
+
+The presentation policy is provisional.
+
+Actual model-based explanation evaluation,
+human evaluation, expert review and clinical
+validation remain pending.
+
+---
+
+## Updated Dataset Inventory
+
+| Dataset ID | Dataset Content                        | Record Count | Status              |
+| ---------- | -------------------------------------- | ------------ | ------------------- |
+| DS01       | Participant registry                   | 6            | Validated           |
+| DS01-B     | Observation registry                   | 12           | Validated           |
+| DS02       | Multilingual text samples              | 7            | Validated           |
+| DS03       | Screenshot and visual images           | 4            | Validated           |
+| DS04       | Behavioral feature windows             | 72           | Validated           |
+| DS05       | Multimodal fusion records              | 72           | Validated           |
+| DS06       | Longitudinal prediction records        | 72           | Validated           |
+| DS07       | Explainability reference records       | 72           | Validated           |
+| DS08       | Explanation evaluation records         | 72 expected  | Completion reported |
+| DS09       | Decision support evaluation records    | 72 expected  | Pending validation  |
+| DS10       | Expanded synthetic development records | Pending      | Not implemented     |
+
+## Current Complete Validation Command
+
+python scripts/dataset/validate_decision_support.py
+
+This command validates:
+
+- DS01
+- DS01-B
+- DS02
+- DS03
+- DS04
+- DS05
+- DS06
+- DS07
+- DS08
+- DS09
+
+## DS09 Generation Command
+
+python scripts/dataset/generate_decision_support.py
+
+## DS09 Validation Command
+
+python scripts/dataset/validate_decision_support.py
+
+## DS09 Automated Unit Testing Command
+
+python -m pytest tests/dataset/test_decision_support.py -v
+
+## Document Version History Update
+
+| Version | Description                                                                                                                                          |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.9.0   | Added decision support evaluation dataset, research presentation policy, information flags, review metadata and future usability evaluation contract |
+
+## Step 11 Completion Record
+
+- Schema creation: Pending confirmation
+- Dataset generation: Pending confirmation
+- Cumulative validation: Pending confirmation
+- Automated unit tests: Pending confirmation
+- Negative validation tests: Pending confirmation
+- Documentation update: Prepared
+- Actual user evaluation: Pending
+- Expert evaluation: Pending
+- Clinical validation: Not established
+
+---
+
+---
+
+## DS10 - Scenario Allocation Correction
+
+### Document Version
+
+- Version: 0.10.1
+- Dataset: DS10
+- Contract: synthetic-expansion-v0.1.0
+- Correction Type: Generator implementation fix
+
+### Initial Test Results
+
+- Total tests: 24
+- Passed: 21
+- Failed: 3
+
+### Failed Tests
+
+- test_structure_valid
+- test_scenario_balance
+- test_forced_missing_windows
+
+### Root Cause
+
+The original participant generation algorithm
+assigned scenarios in groups of three participants.
+
+The configured participant count of 300 was not
+divisible by the complete language-scenario cycle
+of 18 participants.
+
+This resulted in unequal scenario representation
+of 48 or 51 participants instead of the expected 50.
+
+The missing-window scenario consequently produced
+96 forced missing windows instead of 100.
+
+### Corrective Action
+
+The participant allocation algorithm was revised
+to independently balance scenario assignments
+and rotate language assignments across scenarios.
+
+### Expected Corrected Distribution
+
+- Total participants: 300
+- Participants per language: 100
+- Participants per scenario: 50
+- Participants per language-scenario combination:
+  16 or 17
+- Forced missing windows: 100
+- Total temporal windows: 3600
+
+### Affected Implementation
+
+scripts/dataset/generate_synthetic_expansion.py
+
+Function: build_participants()
+
+### Unchanged Components
+
+- JSON schema
+- Dataset configuration
+- Validation rules
+- Automated unit tests
+- Participant-level split strategy
+- Existing DS01-DS09 datasets
+
+### Reproducibility Impact
+
+The corrected allocation algorithm changes the
+generated synthetic records and their SHA-256 hashes.
+
+DS10 output files and the generation manifest
+must be regenerated.
+
+### Verification Status
+
+- Corrected generation: Pending
+- Cumulative validation: Pending
+- Automated tests: Pending
+- Deterministic hash verification: Pending
+
+### Research Limitations
+
+The correction improves synthetic dataset balance.
+
+It does not establish clinical validity, real-world
+model performance or independent generalization.
+
+---
+
+---
+
+## Step 13 - Prediction Chronology Audit Correction
+
+### Revision
+
+- Audit revision: 1.0.1
+- Affected audit: DQ008
+- Affected dataset: DS06
+- Correction type: Validator logic correction
+
+### Initial Validation Results
+
+- Quality audit tests: 26 passed, 1 failed
+- Complete dataset tests: 87 passed, 1 failed
+- Audit checks passed: 8
+- Audit checks failed: 1
+- Warnings: 1
+- Not evaluated: 6
+
+### Identified Issue
+
+The centralized prediction chronology validator
+attempted to parse prediction_generated_at
+for every DS06 prediction record.
+
+However, unavailable prediction records
+correctly contain a null generation timestamp.
+
+Affected records:
+
+- PRD051
+- PRD056
+
+Both records have prediction_status
+equal to insufficient_input.
+
+### Root Cause
+
+The centralized validator did not account
+for status-dependent timestamp requirements.
+
+No defect was identified in the affected
+DS06 timestamp values.
+
+### Implemented Correction
+
+The audit_prediction_timing function
+now validates timestamps according to
+the prediction status.
+
+All prediction records require:
+
+- Valid window_start
+- Valid window_end
+- Valid prediction_cutoff
+- window_start < window_end
+- window_end <= prediction_cutoff
+
+Generated predictions additionally require:
+
+- Non-null prediction_generated_at
+- Valid timezone-aware generation timestamp
+- Generation timestamp >= prediction_cutoff
+
+Insufficient-input predictions require:
+
+- Null prediction_generated_at
+
+Unsupported prediction statuses are rejected.
+
+### Regression Testing
+
+Five additional regression tests were introduced.
+
+Expected quality audit test count: 32
+
+Expected complete dataset test count: 93
+
+### Dataset Preservation
+
+No changes are required to existing
+DS06 records, schemas or generators.
+
+### Verification Status
+
+Pending local execution of the corrected
+validator and regression tests.
+
+### Expected Final Audit Status
+
+PASS_WITH_LIMITATIONS
+
+---
+
+---
+
+# Phase 1.1 - Final Dataset Foundation Completion
+
+## Document Revision
+
+- Data dictionary version: 0.11.0
+- Project ID: J26-IT-388
+- Component: Component 4
+- Phase: 1.1
+- Step: 13
+- Development status: COMPLETED
+- Dataset audit status: PASS_WITH_LIMITATIONS
+
+## 1. Final Dataset Inventory
+
+| Dataset ID | Description                          | Records |
+| ---------- | ------------------------------------ | ------: |
+| DS01       | Participant registry                 |       6 |
+| DS01-B     | Observation registry                 |      12 |
+| DS02       | Multilingual text                    |       7 |
+| DS03       | Screenshot and visual image metadata |       4 |
+| DS04       | Behavioral temporal features         |      72 |
+| DS05       | Multimodal fusion                    |      72 |
+| DS06       | Longitudinal predictions             |      72 |
+| DS07       | Explainability references            |      72 |
+| DS08       | Explanation evaluation               |      72 |
+| DS09       | Decision support evaluation          |      72 |
+| DS10-P     | Expanded synthetic participants      |     300 |
+| DS10-W     | Expanded synthetic temporal windows  |    3600 |
+| DS10-S     | Participant split assignments        |     300 |
+| Total      | Structured dataset records           |    4661 |
+
+The total represents structured records across
+related datasets, not independent participants
+or independent training samples.
+
+## 2. Centralized Dataset Quality Validation
+
+Validator:
+
+scripts/dataset/validate_dataset_quality.py
+
+Automated tests:
+
+tests/dataset/test_dataset_quality.py
+
+Generated reports:
+
+- reports/dataset/dataset_quality_report.json
+- reports/dataset/dataset_quality_report.md
+
+## 3. Final Verified Audit Results
+
+| Metric                        | Result |
+| ----------------------------- | -----: |
+| Total audit checks            |     16 |
+| Passed checks                 |      9 |
+| Failed checks                 |      0 |
+| Warnings                      |      1 |
+| Not evaluated                 |      6 |
+| Quality audit tests passed    |     32 |
+| Quality audit tests failed    |      0 |
+| Complete dataset tests passed |     93 |
+| Complete dataset tests failed |      0 |
+| Audit exit code               |      0 |
+
+Overall status: PASS_WITH_LIMITATIONS
+
+## 4. Prediction Chronology Correction
+
+Audit identifier: DQ008
+
+The initial centralized audit incorrectly
+attempted to parse null generation timestamps
+for unavailable prediction records.
+
+Affected prediction records:
+
+- PRD051
+- PRD056
+
+The validator was corrected to apply
+status-dependent timestamp validation.
+
+Generated predictions require a valid
+generation timestamp at or after the cutoff.
+
+Insufficient-input predictions require
+a null generation timestamp.
+
+Final verified results:
+
+- Checked predictions: 72
+- Generated predictions: 70
+- Insufficient-input predictions: 2
+- Chronology errors: 0
+- Regression tests passed: 5
+- DQ008 status: PASS
+
+No DS06 dataset regeneration was required.
+
+## 5. Dataset Preservation
+
+SHA256 hashes of synthetic dataset files
+were compared before and after execution
+of the centralized quality audit.
+
+Verification result: PASS
+
+No synthetic dataset files were modified
+during the audit execution.
+
+The centralized validator operates as a
+read-only dataset inspection process.
+
+Generated quality reports are stored
+separately from the synthetic datasets.
+
+## 6. Verified Quality Controls
+
+- Dataset inventory and readability
+- Required schema and asset availability
+- Cumulative dataset validation
+- Exact record duplicate detection
+- Participant referential integrity
+- DS10 participant-level split isolation
+- DS10 temporal integrity
+- DS06 prediction chronology
+- DS10 synthetic provenance
+- Synthetic expansion reproducibility
+- Generation manifest reproducibility
+
+## 7. Remaining Limitations
+
+DQ010:
+Synthetic scenario templates are shared
+across participant-level dataset splits.
+
+DQ011:
+Model preprocessing leakage has not
+been evaluated.
+
+DQ012:
+Model target leakage has not
+been evaluated.
+
+DQ013:
+Cross-split content leakage has not
+been fully evaluated.
+
+DQ014:
+Actual upstream component compatibility
+has not been evaluated.
+
+DQ015:
+Clinical and expert validation has not
+been completed.
+
+DQ016:
+Real-world generalization has not
+been established.
+
+These limitations must remain visible
+in future research reports and evaluations.
+
+## 8. Research Interpretation
+
+The completed dataset foundation supports
+controlled software development and
+synthetic experimental evaluation.
+
+It does not establish:
+
+- Clinical validity
+- Real-world predictive accuracy
+- Clinical ground-truth labels
+- Actual trained-model explanations
+- Actual SHAP or LIME attributions
+- Expert-validated recommendations
+- Real-world generalization
+- Complete absence of data leakage
+
+Actual model-based evaluation and approved
+expert evaluation remain future activities.
+
+## 9. Standalone Development Readiness
+
+The synthetic dataset foundation can be
+used for independent Component 4 development
+without requiring completed upstream
+Component 1, 2 or 3 implementations.
+
+Future development will follow the
+standalone-first, contract-driven strategy.
+
+External component outputs will be
+introduced through explicit integration
+contracts and adapters.
+
+Simulated outputs must remain distinguishable
+from actual model-generated outputs.
+
+## 10. Phase Completion
+
+Phase 1.1:
+Dataset Engineering and Validation
+
+Implementation status: COMPLETED
+
+Automated verification status: PASSED
+
+Dataset audit status: PASS_WITH_LIMITATIONS
+
+Next phase:
+
+Phase 1.2 - Integration Independence
+and Contract-Driven Architecture
+
+Existing datasets DS01 through DS10
+will be preserved as the baseline
+development dataset foundation.
+
+---
+
+---
+
+## Phase 1.2 Step 2 - Canonical Observation and Evidence Contract
+
+### Revision Information
+
+- Data dictionary revision: 0.13.0
+- Phase: 1.2
+- Step: 2
+- Contract version: observation-v1.0.0
+
+### Purpose
+
+Establish a common runtime observation
+and evidence representation for Component 4.
+
+The runtime contract is separate from
+existing dataset storage schemas.
+
+### Contract Files
+
+contracts/schemas/observation.schema.json
+
+contracts/examples/observation.example.json
+
+### Observation Fields
+
+| Field                  | Type     | Description                            |
+| ---------------------- | -------- | -------------------------------------- |
+| contract_version       | string   | Observation contract version           |
+| observation_id         | string   | Observation identifier                 |
+| participant_id         | string   | Pseudonymous participant identifier    |
+| window_start           | datetime | Observation window start               |
+| window_end             | datetime | Observation window end                 |
+| prediction_cutoff      | datetime | Latest permitted evidence availability |
+| evidence               | array    | Associated evidence records            |
+| modality_status        | object   | Modality availability                  |
+| data_origin            | string   | Observation provenance                 |
+| is_clinical_assessment | boolean  | Always false                           |
+
+### Evidence Record Fields
+
+| Field            | Type           | Description                     |
+| ---------------- | -------------- | ------------------------------- |
+| evidence_id      | string         | Evidence identifier             |
+| participant_id   | string         | Associated participant          |
+| evidence_type    | string         | Evidence classification         |
+| modality         | string         | Associated modality             |
+| language         | string or null | Language metadata               |
+| event_start      | datetime       | Evidence event start            |
+| event_end        | datetime       | Evidence event end              |
+| available_at     | datetime       | Evidence availability timestamp |
+| source_component | string         | Originating component           |
+| source_dataset   | string         | Source dataset or namespace     |
+| source_record_id | string         | Source record identifier        |
+| data_origin      | string         | Evidence provenance             |
+
+### Evidence Type Mapping
+
+| Evidence Type | Modality |
+| ------------- | -------- |
+| text          | text     |
+| screenshot    | image    |
+| visual_image  | image    |
+| behavior      | behavior |
+
+### Supported Language Values
+
+- en: English
+- si: Sinhala
+- ta: Tamil
+- mixed: Multiple languages
+- und: Undetermined language
+- null: Not applicable or unspecified
+
+Text evidence requires a non-null language.
+
+Behavioral evidence requires null.
+
+### Modality Availability
+
+- available
+- unavailable
+- unknown
+
+Missing evidence is not replaced
+with fabricated evidence.
+
+### Data Origin
+
+Observation origin values:
+
+- synthetic
+- external
+- mixed
+
+Evidence origin values:
+
+- synthetic
+- external
+
+### Temporal Validation
+
+All timestamps must be timezone-aware.
+
+Observation chronology:
+
+window_start < window_end <= prediction_cutoff
+
+Evidence chronology:
+
+- event_start <= event_end
+- event_start must be within the window
+- event_end must not exceed window_end
+- available_at >= event_end
+- available_at <= prediction_cutoff
+
+### Integrity Validation
+
+- Schema compatibility
+- Participant consistency
+- Evidence identifier uniqueness
+- Source reference uniqueness
+- Temporal consistency
+- Modality consistency
+- Provenance consistency
+- No unsupported clinical claims
+
+### Implementation Files
+
+scripts/architecture/validate_observation_contract.py
+
+tests/architecture/test_observation_contract.py
+
+### Documentation
+
+docs/architecture/observation_evidence_contract.md
+
+### Expected Verification Results
+
+- Observation contract validation: PASS
+- Synthetic example evidence records: 3
+- Observation contract tests: 32
+- Cumulative architecture tests: 52
+- Cumulative project tests: 145
+
+### Dataset Impact
+
+No existing DS01-DS10 records were
+intentionally modified or regenerated.
+
+No existing dataset schemas were changed.
+
+The example observation is a separate
+synthetic contract-testing fixture.
+
+### Current Limitations
+
+Source references are not yet resolved
+against actual source datasets.
+
+Cross-observation uniqueness is not
+yet evaluated.
+
+External integration remains unverified.
+
+The contract does not perform feature
+extraction, prediction, OCR, NLP or
+clinical assessment.
+
+### Verification Status
+
+Pending local execution and confirmation.
+
+### Next Step
+
+Phase 1.2 Step 3:
+
+Canonical Feature Contract.
+
+---
+
+---
+
+## Phase 1.2 Step 3 - Canonical Feature Contract
+
+### Revision Information
+
+- Data dictionary revision: 0.14.0
+- Phase: 1.2
+- Step: 3
+- Contract version: feature-v1.0.0
+
+### Purpose
+
+Define an ordered, traceable and
+modality-aware feature representation
+for Component 4.
+
+The feature contract references the
+canonical observation and evidence contract.
+
+### Contract Files
+
+contracts/schemas/feature.schema.json
+
+contracts/examples/feature.example.json
+
+### Feature Set Fields
+
+| Field                    | Type     | Description                    |
+| ------------------------ | -------- | ------------------------------ |
+| contract_version         | string   | Runtime contract version       |
+| feature_set_id           | string   | Feature set identifier         |
+| feature_schema_id        | string   | Feature definition identity    |
+| feature_schema_version   | string   | Feature definition version     |
+| observation_id           | string   | Associated observation         |
+| participant_id           | string   | Associated participant         |
+| prediction_cutoff        | datetime | Latest permitted evidence time |
+| feature_set_generated_at | datetime | Feature set generation time    |
+| feature_order            | array    | Ordered feature names          |
+| features                 | array    | Individual feature records     |
+| data_origin              | string   | Feature set provenance         |
+| is_clinical_assessment   | boolean  | Always false                   |
+
+### Individual Feature Fields
+
+| Field             | Type           | Description                    |
+| ----------------- | -------------- | ------------------------------ |
+| feature_id        | string         | Unique feature identifier      |
+| feature_name      | string         | Stable feature name            |
+| modality          | string         | Associated modality            |
+| value             | number or null | Feature value                  |
+| value_status      | string         | Feature availability           |
+| unit              | string or null | Measurement unit               |
+| evidence_ids      | array          | Supporting evidence references |
+| extraction_method | string         | Extraction method identifier   |
+| extractor_version | string         | Extractor version              |
+| extraction_status | string         | Extraction state               |
+| missing_reason    | string or null | Reason for missing value       |
+| data_origin       | string         | Feature provenance             |
+
+### Supported Modalities
+
+- text
+- image
+- behavior
+
+Screenshot-derived features belong
+to the image modality.
+
+### Feature Value Status
+
+- available
+- missing
+
+Available features require numeric values.
+
+Missing features require null values.
+
+Zero must not be treated as missing.
+
+### Extraction Status
+
+- simulated
+- computed
+- not_computed
+
+Simulated features require synthetic origin.
+
+Computed status is declared metadata
+and does not prove actual extraction.
+
+### Missing Reason Values
+
+- modality_unavailable
+- insufficient_evidence
+- extraction_failed
+- not_computed
+- null
+
+Available features require null
+missing_reason.
+
+Missing features require a non-null
+missing_reason.
+
+### Data Origin Values
+
+- synthetic
+- external
+- mixed
+
+Feature provenance must remain consistent
+with referenced observation evidence.
+
+### Ordered Vector Contract
+
+| Field             | Type  | Description                     |
+| ----------------- | ----- | ------------------------------- |
+| feature_names     | array | Ordered feature names           |
+| values            | array | Numeric or null feature values  |
+| availability_mask | array | Feature availability indicators |
+
+Availability mask values:
+
+- 1: Available feature
+- 0: Missing feature
+
+The vector preserves missing values.
+
+Model-specific preprocessing is
+not performed at this stage.
+
+### Synthetic Example Inventory
+
+| Feature Name                  | Modality | Value | Status       |
+| ----------------------------- | -------- | ----- | ------------ |
+| text_sentiment_score          | text     | -0.25 | simulated    |
+| text_emotion_probability      | text     | 0.35  | simulated    |
+| image_ocr_text_length         | image    | 48    | simulated    |
+| image_visual_embedding_000    | image    | null  | not_computed |
+| behavior_posting_frequency    | behavior | 2.4   | simulated    |
+| behavior_activity_variability | behavior | 0.0   | simulated    |
+
+These values are contract fixtures.
+
+They are not actual extracted features
+or clinical indicators.
+
+### Temporal Validation
+
+All timestamps must be timezone-aware.
+
+Feature and observation prediction
+cutoffs must match.
+
+Feature generation must occur at
+or after the prediction cutoff.
+
+Referenced evidence must be available
+at or before the prediction cutoff.
+
+### Integrity Validation
+
+- JSON schema compatibility
+- Observation contract compatibility
+- Participant consistency
+- Feature identifier uniqueness
+- Feature name uniqueness
+- Feature ordering
+- Numeric value validity
+- Missing value consistency
+- Evidence reference existence
+- Evidence modality consistency
+- Temporal consistency
+- Provenance consistency
+- No unsupported clinical claims
+
+### Implementation Files
+
+scripts/architecture/validate_feature_contract.py
+
+tests/architecture/test_feature_contract.py
+
+### Documentation
+
+docs/architecture/feature_contract.md
+
+### Expected Verification Results
+
+- Feature contract validation: PASS
+- Total example features: 6
+- Available simulated features: 5
+- Missing features: 1
+- Feature contract tests: 43
+- Cumulative architecture tests: 95
+- Cumulative project tests: 188
+
+### Dataset Impact
+
+No existing DS01-DS10 datasets were
+intentionally modified or regenerated.
+
+No existing dataset schemas were changed.
+
+The feature example is a separate
+synthetic contract-testing fixture.
+
+### PP2 Research Alignment
+
+The feature contract establishes a
+foundation for:
+
+- Multilingual feature representation
+- Multimodal feature representation
+- Feature-level explainability
+- Modality-level explainability
+- Personalized longitudinal analysis
+- Evidence-grounded decision support
+
+Actual processing and model explanations
+will be implemented in later phases.
+
+### Current Limitations
+
+Actual feature extraction is not implemented.
+
+Feature definition registry and
+feature-specific value constraints
+are not implemented.
+
+Model compatibility is not established.
+
+Cross-modal derived features require
+a future contract extension.
+
+External integration remains unverified.
+
+Clinical validity has not been established.
+
+### Verification Status
+
+- Feature contract validation: PASSED
+- Contract version: feature-v1.0.0
+- Total example features: 6
+- Available simulated features: 5
+- Missing features: 1
+- Evidence traceability: PASSED
+- Temporal consistency: PASSED
+- Feature ordering: PASSED
+- Feature contract tests: 43/43 passed
+- Feature test execution time: 2.35 seconds
+- Cumulative architecture tests: 95/95 passed
+- Cumulative project tests: 188/188 passed
+- Cumulative execution time: 18.53 seconds
+- Failed tests: 0
+- Regression testing: PASSED
+- Implementation status: COMPLETED
+
+### Remaining Limitations
+
+- Actual feature extraction is not implemented.
+- Model-specific preprocessing is not implemented.
+- Feature definition registry is pending.
+- Actual model compatibility remains unverified.
+- External component integration remains unverified.
+- Clinical validity has not been established.
+
+### Next Step
+
+Phase 1.2 Step 4 - Canonical Prediction Contract.
+
+Canonical Prediction Contract.
+
+---
+
+---
+
+## Phase 1.2 Step 4 - Canonical Prediction Contract
+
+### Revision Information
+
+- Data dictionary revision: 0.15.0
+- Phase: 1.2
+- Step: 4
+- Contract version: prediction-v1.0.0
+
+### Purpose
+
+Define a common prediction output
+representation for Component 4.
+
+The prediction contract connects
+observation evidence and ordered
+feature sets to prediction results.
+
+### Contract Files
+
+contracts/schemas/prediction.schema.json
+
+contracts/examples/prediction.example.json
+
+### Prediction Fields
+
+| Field                   | Type             | Description                    |
+| ----------------------- | ---------------- | ------------------------------ |
+| contract_version        | string           | Runtime contract version       |
+| prediction_id           | string           | Prediction identifier          |
+| observation_id          | string           | Associated observation         |
+| participant_id          | string           | Associated participant         |
+| feature_set_id          | string           | Associated feature set         |
+| feature_schema_id       | string           | Feature definition identity    |
+| feature_schema_version  | string           | Feature definition version     |
+| window_start            | datetime         | Observation window start       |
+| window_end              | datetime         | Observation window end         |
+| prediction_cutoff       | datetime         | Latest permitted evidence time |
+| prediction_generated_at | datetime or null | Successful generation time     |
+| prediction_status       | string           | Prediction availability        |
+| prediction_origin       | string           | Prediction generation origin   |
+| execution_mode          | string           | Declared execution mode        |
+| target_schema_id        | string           | Target definition identity     |
+| target_schema_version   | string           | Target definition version      |
+| scores                  | array            | Prediction target scores       |
+| model_information       | object           | Declared model metadata        |
+| input_information       | object           | Canonical input summary        |
+| failure_reason          | string or null   | Unavailable prediction reason  |
+| data_origin             | string           | Input data provenance          |
+| is_clinical_assessment  | boolean          | Always false                   |
+
+### Prediction Score Fields
+
+| Field              | Type           | Description                |
+| ------------------ | -------------- | -------------------------- |
+| target_id          | string         | Target identifier          |
+| target_name        | string         | Target name                |
+| score_semantics    | string         | Score interpretation       |
+| value              | number or null | Prediction score           |
+| calibration_status | string         | Declared calibration state |
+| uncertainty        | object         | Uncertainty metadata       |
+
+### Uncertainty Fields
+
+| Field            | Type           | Description                  |
+| ---------------- | -------------- | ---------------------------- |
+| status           | string         | Uncertainty estimation state |
+| method           | string or null | Estimation method            |
+| lower_bound      | number or null | Lower interval bound         |
+| upper_bound      | number or null | Upper interval bound         |
+| confidence_level | number or null | Declared confidence level    |
+
+### Model Information Fields
+
+| Field                 | Type           | Description                    |
+| --------------------- | -------------- | ------------------------------ |
+| provider_id           | string         | Prediction provider identifier |
+| source_component      | string         | Originating component          |
+| model_id              | string         | Model or fixture identifier    |
+| model_version         | string         | Model version                  |
+| is_trained_model      | boolean        | Declared trained model state   |
+| preprocessing_version | string or null | Preprocessing version          |
+
+### Input Information Fields
+
+| Field                     | Type    | Description                        |
+| ------------------------- | ------- | ---------------------------------- |
+| total_feature_count       | integer | Total canonical features           |
+| available_feature_count   | integer | Available canonical features       |
+| missing_feature_count     | integer | Missing canonical features         |
+| feature_availability_mask | array   | Ordered feature availability       |
+| available_modalities      | array   | Modalities with available features |
+
+Input information describes supplied
+canonical features, not verified
+post-preprocessing model inputs.
+
+### Prediction Status Values
+
+- generated
+- insufficient_input
+- failed
+
+Generated predictions require numeric
+scores and a generation timestamp.
+
+Unavailable predictions require null
+scores and a null generation timestamp.
+
+### Prediction Origin Values
+
+- simulated
+- reference_model
+- external_model
+
+Prediction origin is distinct from
+input data origin.
+
+### Execution Mode Values
+
+- standalone
+- hybrid
+- integrated
+
+Standalone mode requires synthetic
+observations and excludes external
+prediction models.
+
+Integrated mode requires external
+observation and feature provenance
+and external model metadata.
+
+### Data Origin Values
+
+- synthetic
+- external
+- mixed
+
+Prediction data origin must match
+feature set data origin.
+
+### Score Semantics
+
+- normalized_score
+- probability
+
+Supported numeric range: 0 to 1.
+
+Normalized scores must not be
+automatically interpreted as probabilities.
+
+### Calibration Status Values
+
+- not_applicable
+- not_evaluated
+- calibrated
+- uncalibrated
+
+Calibration metadata does not prove
+actual calibration performance.
+
+### Uncertainty Status Values
+
+- not_estimated
+- estimated
+
+Unestimated uncertainty requires null
+method and interval metadata.
+
+Estimated uncertainty requires
+complete bounded interval metadata.
+
+### Failure Reason Values
+
+- insufficient_features
+- unsupported_input
+- provider_unavailable
+- execution_error
+- invalid_model_output
+- null
+
+Failure reason must match
+prediction status.
+
+### Synthetic Example Inventory
+
+| Field               | Value              |
+| ------------------- | ------------------ |
+| Prediction ID       | EXAMPLE-PRD001     |
+| Observation ID      | EXAMPLE-OBS001     |
+| Feature set ID      | EXAMPLE-FSET001    |
+| Prediction origin   | simulated          |
+| Prediction status   | generated          |
+| Execution mode      | standalone         |
+| Target name         | overall_risk_score |
+| Score semantics     | normalized_score   |
+| Example score       | 0.65               |
+| Trained model       | false              |
+| Uncertainty status  | not_estimated      |
+| Data origin         | synthetic          |
+| Clinical assessment | false              |
+
+The example score is manually assigned
+for contract testing.
+
+It is not calculated from the feature
+values and is not a clinical probability.
+
+### Temporal Validation
+
+All timestamps must be timezone-aware.
+
+Prediction observation times must
+match the associated observation.
+
+Prediction generation must occur at
+or after feature set generation.
+
+Unavailable predictions must have
+null generation timestamps.
+
+### Integrity Validation
+
+- JSON schema compatibility
+- Observation contract validation
+- Feature contract validation
+- Participant consistency
+- Feature schema consistency
+- Temporal consistency
+- Finite score validation
+- Missing prediction consistency
+- Input availability consistency
+- Prediction provenance consistency
+- Execution mode consistency
+- Uncertainty metadata consistency
+- No unsupported clinical claims
+
+### Longitudinal Compatibility
+
+A preliminary helper compares declared
+prediction, model, target, feature and
+availability metadata.
+
+The helper requires chronological,
+non-overlapping observations for the
+same participant.
+
+Both predictions must be validated
+before comparison.
+
+This helper does not perform
+personalized longitudinal scoring
+or statistical comparability evaluation.
+
+### Implementation Files
+
+scripts/architecture/validate_prediction_contract.py
+
+tests/architecture/test_prediction_contract.py
+
+### Documentation
+
+docs/architecture/prediction_contract.md
+
+### Expected Verification Results
+
+- Prediction contract validation: PASS
+- Example prediction records: 1
+- Example target scores: 1
+- Prediction contract tests: 72
+- Cumulative architecture tests: 167
+- Cumulative project tests: 260
+
+### Dataset Impact
+
+No existing DS01-DS10 records were
+intentionally modified or regenerated.
+
+No existing dataset schemas were changed.
+
+The prediction example is a separate
+synthetic contract-testing fixture.
+
+DS06 remains a dataset storage
+representation.
+
+Runtime conversion requires a
+future adapter.
+
+### PP2 Research Alignment
+
+The prediction contract provides
+a foundation for:
+
+- Multimodal prediction integration
+- Model-independent prediction handling
+- Evidence-grounded explainability
+- Prediction uncertainty representation
+- Personalized longitudinal comparisons
+- Multilingual decision support presentation
+
+Actual prediction, explanation and
+decision support generation remain
+future implementation work.
+
+### Current Limitations
+
+Actual model execution is not implemented.
+
+Model capability verification is pending.
+
+Approved target taxonomy mapping
+and target definition registry are pending.
+
+Calibration and uncertainty validity
+are not established.
+
+Runtime provider enforcement is pending.
+
+Actual external integration is unverified.
+
+Clinical validity has not been established.
+
+### Implementation Verification
+
+- Implementation status: COMPLETED
+- Technical validation status: PASSED
+- Contract version: prediction-v1.0.0
+- Verification environment: Windows
+- Python version: 3.12.0
+- Pytest version: 8.4.2
+
+#### Prediction Fixture Verification
+
+| Property                  | Verified Result       |
+| ------------------------- | --------------------- |
+| Prediction ID             | EXAMPLE-PRD001        |
+| Observation ID            | EXAMPLE-OBS001        |
+| Feature set ID            | EXAMPLE-FSET001       |
+| Prediction status         | generated             |
+| Prediction origin         | simulated             |
+| Execution mode            | standalone            |
+| Data origin               | synthetic             |
+| Overall risk score        | 0.65                  |
+| Score semantics           | normalized_score      |
+| Uncertainty status        | not_estimated         |
+| Total features            | 6                     |
+| Available features        | 5                     |
+| Missing features          | 1                     |
+| Feature availability mask | [1, 1, 1, 0, 1, 1]    |
+| Available modalities      | text, image, behavior |
+| Trained model             | false                 |
+| Clinical assessment       | false                 |
+
+#### Contract Validation Results
+
+| Validation Check                | Result |
+| ------------------------------- | ------ |
+| Prediction schema and semantics | PASSED |
+| Observation traceability        | PASSED |
+| Feature traceability            | PASSED |
+| Temporal consistency            | PASSED |
+| Prediction provenance           | PASSED |
+
+#### Automated Test Results
+
+| Test Suite           | Passed | Failed |
+| -------------------- | -----: | -----: |
+| Dataset engineering  |     93 |      0 |
+| Dependency register  |     20 |      0 |
+| Observation contract |     32 |      0 |
+| Feature contract     |     43 |      0 |
+| Prediction contract  |     71 |      0 |
+| Total                |    259 |      0 |
+
+- Prediction contract test duration: 5.43 seconds
+- Cumulative test duration: 26.73 seconds
+- Regression testing status: PASSED
+
+#### Research Integrity and Limitations
+
+- The validated prediction is a synthetic contract fixture.
+- The score is a normalized simulated score, not a
+  calibrated probability.
+- No trained model was used to generate the fixture.
+- Prediction uncertainty has not been estimated.
+- No actual SHAP or LIME attributions were generated.
+- External Component 3 integration remains unverified.
+- Clinical validity has not been established.
+- Automated tests establish technical contract behavior,
+  not real-world predictive or explanation performance.
+
+#### Completion Decision
+
+Phase 1.2 Step 4 is technically complete based on
+successful contract validation and cumulative automated
+test execution.
+
+Next step:
+Phase 1.2 Step 5 - Model Capability Contract.
+
+---
+
+## Phase 1.2 Step 5 - Model Capability Contract
+
+### Version Information
+
+- Data dictionary version: 0.16.0
+- Contract version: model-capability-v1.0.0
+- Component: C4
+- Development strategy: standalone-first
+
+### Purpose
+
+The Model Capability Contract defines model identity,
+input metadata, output semantics and declared resources
+required for explanation method eligibility assessment.
+
+It separates declared support from actual runtime
+verification and prevents unsupported explanation claims.
+
+### Contract Files
+
+| File                                              | Purpose                 |
+| ------------------------------------------------- | ----------------------- |
+| contracts/schemas/model_capability.schema.json    | Capability schema       |
+| contracts/examples/model_capability.example.json  | Synthetic example       |
+| scripts/architecture/validate_model_capability.py | Semantic validator      |
+| tests/architecture/test_model_capability.py       | Automated tests         |
+| docs/architecture/model_capability_contract.md    | Technical documentation |
+
+### Top-Level Fields
+
+| Field                         | Type    | Description                    |
+| ----------------------------- | ------- | ------------------------------ |
+| contract_version              | string  | Fixed contract version         |
+| capability_id                 | string  | Capability record identifier   |
+| model_information             | object  | Model identity and provenance  |
+| input_information             | object  | Model input metadata           |
+| output_information            | object  | Supported score semantics      |
+| capabilities                  | object  | Declared resource availability |
+| supported_explanation_methods | array   | Declared explanation methods   |
+| verification_status           | string  | Runtime verification status    |
+| is_clinical_assessment        | boolean | Always false                   |
+
+### Model Information
+
+| Field             | Type    | Description                           |
+| ----------------- | ------- | ------------------------------------- |
+| model_id          | string  | Model or prediction source identifier |
+| model_version     | string  | Model or source version               |
+| model_family      | string  | Model architecture category           |
+| prediction_origin | string  | Prediction source category            |
+| source_component  | string  | Responsible component                 |
+| is_trained_model  | boolean | Declared trained-model status         |
+
+Supported model families:
+
+- simulated
+- linear
+- tree
+- neural_network
+- other
+- unknown
+
+Supported prediction origins:
+
+- simulated
+- reference_model
+- external_model
+
+Supported source components:
+
+- C3
+- C4
+
+### Input Information
+
+| Field                  | Type             | Description                       |
+| ---------------------- | ---------------- | --------------------------------- |
+| feature_schema_id      | string or null   | Model input schema identifier     |
+| feature_schema_version | string or null   | Model input schema version        |
+| feature_names          | array of strings | Ordered unique feature names      |
+| preprocessing_id       | string or null   | Preprocessing resource identifier |
+| preprocessing_version  | string or null   | Preprocessing resource version    |
+
+Feature names are ordered and must not contain duplicates.
+
+Unavailable feature metadata must use null schema fields
+and an empty feature name list.
+
+Unavailable preprocessing must use null identifiers.
+
+### Output Information
+
+| Field                     | Type             | Description                              |
+| ------------------------- | ---------------- | ---------------------------------------- |
+| supported_score_semantics | array of strings | Declared supported score representations |
+
+Supported score semantics:
+
+- normalized_score
+- probability
+
+Simulated sources support normalized scores only.
+
+Probability semantics do not establish calibration
+or clinical validity.
+
+### Capability Fields
+
+All capability fields are Boolean declarations.
+
+| Field                         | Description                           |
+| ----------------------------- | ------------------------------------- |
+| prediction_callable_available | Prediction function availability      |
+| model_object_available        | Trained model object availability     |
+| feature_metadata_available    | Ordered feature metadata availability |
+| preprocessing_available       | Preprocessing resource availability   |
+| background_data_available     | SHAP background resource availability |
+| reference_data_available      | LIME reference resource availability  |
+
+### Supported Explanation Method Identifiers
+
+- shap_model_agnostic
+- shap_tree
+- lime_tabular
+
+### Explanation Eligibility Rules
+
+Model-agnostic SHAP requires:
+
+- Declared trained model.
+- Non-simulated prediction origin.
+- Prediction callable.
+- Feature metadata.
+- Preprocessing resources.
+- Background data.
+
+Tree SHAP requires:
+
+- Declared trained model.
+- Non-simulated prediction origin.
+- Tree model family.
+- Model object.
+- Feature metadata.
+- Preprocessing resources.
+
+Tabular LIME requires:
+
+- Declared trained model.
+- Non-simulated prediction origin.
+- Prediction callable.
+- Feature metadata.
+- Preprocessing resources.
+- Reference data.
+
+These are initial project-specific prerequisites,
+not universal explainer requirements.
+
+### Derived Method Assessment
+
+The validator produces method assessment objects.
+
+| Field                          | Type    | Description                      |
+| ------------------------------ | ------- | -------------------------------- |
+| method                         | string  | Explanation method identifier    |
+| eligible                       | boolean | Declared prerequisites satisfied |
+| reasons                        | array   | Reasons for ineligibility        |
+| declared_supported             | boolean | Method declared by provider      |
+| ready_for_runtime_verification | boolean | Eligible and declared supported  |
+| runtime_verified               | boolean | Always false in this step        |
+
+Derived assessments are not stored as actual
+explanation records.
+
+### Synthetic Example
+
+| Property                       | Expected Result      |
+| ------------------------------ | -------------------- |
+| Capability ID                  | EXAMPLE-CAP001       |
+| Model ID                       | EXAMPLE-MOCK-MODEL   |
+| Model family                   | simulated            |
+| Prediction origin              | simulated            |
+| Source component               | C4                   |
+| Trained model                  | false                |
+| Available capability resources | 0                    |
+| Declared explanation methods   | 0                    |
+| Eligible explanation methods   | 0                    |
+| Runtime-verified methods       | 0                    |
+| Verification status            | not_runtime_verified |
+| Clinical assessment            | false                |
+
+### Research Integrity
+
+- Simulated predictions cannot claim actual model
+  explanation support.
+- Capability declarations do not prove runtime access.
+- Eligible explanation methods are not verified methods.
+- No SHAP or LIME attributions are generated in this step.
+- No actual model training is performed.
+- External Component 3 integration remains unverified.
+- Clinical validity is not established.
+
+### Dataset Preservation
+
+No changes to DS01-DS10 are intended.
+
+The model capability example is an architecture fixture,
+not a new research training dataset.
+
+Existing observation, feature and prediction contracts
+are intended to remain unchanged.
+
+### Implementation Verification
+
+- Implementation status: Pending local confirmation
+- Contract validation: Pending
+- Expected new automated tests: 42
+- Expected cumulative architecture tests: 208
+- Expected cumulative project tests: 301
+- Runtime explanation verification: Not performed
+
+Actual test counts and validation results must be
+recorded after local execution.
+
+### Known Limitations
+
+- Model artifacts and callable behavior are not verified.
+- Feature order is represented but not checked against
+  an actual trained model.
+- Cross-contract model compatibility is not yet enforced.
+- Background and reference data suitability is unverified.
+- Actual explainer compatibility is unverified.
+
+### Next Step
+
+Phase 1.2 Step 6 - Explanation Output Contract.
+
+### Step 6 Compatibility Update
+
+The model capability example identity was aligned with
+the existing prediction example during Phase 1.2 Step 6.
+
+- Previous model ID: EXAMPLE-MOCK-MODEL
+- Current model ID: synthetic-prediction-fixture
+- Previous model version: 1.0.0
+- Current model version: fixture-v1.0.0
+
+The capability schema, resource declarations and
+explanation eligibility rules remain unchanged.
+
+The original Step 5 verification results describe
+the fixture before this compatibility update.
+
+---
+
+## Phase 1.2 Step 6 - Explanation Output Contract
+
+### Version Information
+
+- Data dictionary version: 0.17.0
+- Contract version: explanation-v1.0.0
+- Component: C4
+- Development strategy: standalone-first
+
+### Purpose
+
+The Explanation Output Contract standardizes local
+explanation records and connects them to predictions,
+features, observations and model capability declarations.
+
+It supports evidence traceability, explanation availability
+and future multimodal contribution analysis.
+
+### Implementation Files
+
+| File                                                  | Purpose                                  |
+| ----------------------------------------------------- | ---------------------------------------- |
+| contracts/schemas/explanation.schema.json             | Explanation schema                       |
+| contracts/examples/explanation.example.json           | Unavailable explanation fixture          |
+| scripts/architecture/validate_explanation_contract.py | Semantic validator and numerical helpers |
+| tests/architecture/test_explanation_contract.py       | Automated tests                          |
+| docs/architecture/explanation_output_contract.md      | Architecture documentation               |
+
+### Top-Level Fields
+
+| Field                    | Type             | Description                        |
+| ------------------------ | ---------------- | ---------------------------------- |
+| contract_version         | string           | Fixed contract version             |
+| explanation_id           | string           | Explanation identifier             |
+| prediction_id            | string           | Associated prediction              |
+| observation_id           | string           | Associated observation             |
+| participant_id           | string           | Associated participant             |
+| feature_set_id           | string           | Associated feature set             |
+| capability_id            | string           | Associated model capability        |
+| target_id                | string           | Explained prediction target        |
+| explanation_scope        | string           | Local explanation scope            |
+| explanation_status       | string           | Explanation availability           |
+| explanation_method       | string or null   | Explanation algorithm              |
+| explanation_generated_at | datetime or null | Generation timestamp               |
+| explainer_version        | string or null   | Explainer implementation version   |
+| reference_data_id        | string or null   | Reference resource identifier      |
+| output_space             | string or null   | Explained output representation    |
+| explained_output         | number or null   | Output being explained             |
+| base_value               | number or null   | Explanation baseline               |
+| attributions             | array            | Feature attribution records        |
+| modality_contributions   | array            | Grouped SHAP attribution summaries |
+| failure_reason           | string or null   | Unavailability or failure reason   |
+| limitations              | array of strings | Known explanation limitations      |
+| actual_model_attribution | boolean          | Actual attribution declaration     |
+| data_origin              | string           | Data provenance                    |
+| is_clinical_assessment   | boolean          | Always false                       |
+
+### Supported Explanation Scope
+
+- local
+
+### Supported Explanation Statuses
+
+- generated
+- unavailable
+- failed
+
+Generated explanation acceptance is intentionally
+disabled until runtime verification is implemented.
+
+### Supported Explanation Methods
+
+- shap_model_agnostic
+- shap_tree
+- lime_tabular
+- null
+
+### Supported Output Spaces
+
+- normalized_score
+- probability
+- log_odds
+- raw_model_output
+- null
+
+### Supported Failure Reasons
+
+- simulated_prediction
+- prediction_unavailable
+- method_not_eligible
+- runtime_not_verified
+- unsupported_input
+- explainer_execution_error
+- invalid_explanation_output
+- null
+
+### Feature Attribution Fields
+
+| Field             | Type             | Description                           |
+| ----------------- | ---------------- | ------------------------------------- |
+| feature_id        | string           | Referenced feature identifier         |
+| feature_name      | string           | Referenced feature name               |
+| modality          | string           | Text, image or behavior               |
+| feature_value     | number           | Original available feature value      |
+| attribution_value | number           | Method-specific numerical attribution |
+| attribution_kind  | string           | SHAP value or LIME coefficient        |
+| direction         | string           | Sign of attribution value             |
+| evidence_ids      | array of strings | Referenced source evidence            |
+
+Supported attribution kinds:
+
+- shap_value
+- lime_coefficient
+
+Supported directions:
+
+- positive
+- negative
+- neutral
+
+All attribution values must be finite.
+
+### Modality Contribution Fields
+
+| Field                 | Type           | Description                       |
+| --------------------- | -------------- | --------------------------------- |
+| modality              | string         | Associated modality               |
+| feature_count         | integer        | Number of included attributions   |
+| signed_contribution   | number         | Sum of signed SHAP values         |
+| absolute_contribution | number         | Sum of absolute SHAP values       |
+| absolute_share        | number or null | Share of total absolute magnitude |
+
+Absolute shares use the range 0 to 1.
+
+Multiply by 100 for percentage presentation.
+
+When total absolute attribution magnitude is zero,
+absolute shares are null.
+
+### Cross-Contract Relationships
+
+The explanation record references:
+
+- Observation and evidence contract.
+- Canonical feature contract.
+- Canonical prediction contract.
+- Model capability contract.
+
+Prediction validation is reused to avoid duplicating
+observation and feature validation logic.
+
+### Model Alignment Rules
+
+The following metadata must be consistent:
+
+- Model ID.
+- Model version.
+- Source component.
+- Trained-model declaration.
+- Prediction origin.
+- Supported score semantics.
+
+Feature schema identity, feature order and preprocessing
+version are checked when declared available.
+
+### Evidence Integrity Rules
+
+- Attribution feature IDs must exist.
+- Duplicate feature attributions are rejected.
+- Feature names and modalities must match.
+- Original feature values must match.
+- Evidence references must match.
+- Missing features are not assigned evidence-backed
+  attributions under this contract version.
+- Zero is a valid available feature value.
+
+### Explanation Availability Rules
+
+Unavailable or failed explanations cannot contain:
+
+- Actual attribution claims.
+- Numerical attribution results.
+- Modality contribution results.
+- Explanation generation timestamps.
+- Explained output values.
+- Baseline values.
+
+Unavailable predictions receive the reason
+prediction_unavailable.
+
+Available simulated predictions receive the reason
+simulated_prediction.
+
+### Numerical Helper Functions
+
+| Function                         | Purpose                                |
+| -------------------------------- | -------------------------------------- |
+| attribution_direction            | Determine attribution sign             |
+| aggregate_modality_contributions | Group compatible SHAP values           |
+| validate_attribution_references  | Verify feature and evidence references |
+| validate_shap_additivity         | Check additive numerical consistency   |
+
+The additivity tolerance is 0.000001.
+
+SHAP and LIME values must not be mixed in the same
+modality aggregation.
+
+### Hypothetical Numerical Test Fixture
+
+| Feature                       | Modality | Attribution |
+| ----------------------------- | -------- | ----------: |
+| text_sentiment_score          | text     |        0.15 |
+| text_emotion_probability      | text     |        0.05 |
+| image_ocr_text_length         | image    |        0.06 |
+| behavior_posting_frequency    | behavior |       -0.06 |
+| behavior_activity_variability | behavior |        0.05 |
+
+Expected baseline: 0.40
+
+Expected signed attribution sum: 0.25
+
+Expected reconstructed output: 0.65
+
+Expected absolute attribution magnitude: 0.37
+
+These values are hypothetical arithmetic fixtures,
+not actual trained-model attributions.
+
+### Synthetic Explanation Example
+
+| Property                 | Expected Result      |
+| ------------------------ | -------------------- |
+| Explanation ID           | EXAMPLE-EXP001       |
+| Prediction ID            | EXAMPLE-PRD001       |
+| Observation ID           | EXAMPLE-OBS001       |
+| Feature set ID           | EXAMPLE-FSET001      |
+| Capability ID            | EXAMPLE-CAP001       |
+| Target ID                | DEMO-TARGET001       |
+| Explanation scope        | local                |
+| Explanation status       | unavailable          |
+| Explanation method       | null                 |
+| Failure reason           | simulated_prediction |
+| Feature attributions     | 0                    |
+| Modality contributions   | 0                    |
+| Actual model attribution | false                |
+| Data origin              | synthetic            |
+| Clinical assessment      | false                |
+
+### Compatibility Update
+
+The model capability example identity is updated to:
+
+- Model ID: synthetic-prediction-fixture
+- Model version: fixture-v1.0.0
+
+This aligns the Step 5 capability fixture with the
+Step 4 prediction fixture.
+
+### Dataset Preservation
+
+No changes to DS01-DS10 are intended.
+
+The explanation example is an architecture fixture,
+not a research training dataset.
+
+The existing observation, feature and prediction
+contracts remain unchanged.
+
+### Research Integrity
+
+- No actual SHAP or LIME execution is performed.
+- Hypothetical attributions are not actual explanations.
+- Attribution direction does not establish causality.
+- Modality contribution is not clinical risk.
+- Numerical additivity does not establish fidelity.
+- Clinical validity has not been established.
+
+### Known Limitations
+
+- Runtime-generated explanation acceptance is disabled.
+- Actual explainer execution is not verified.
+- Generated output semantic validation is incomplete.
+- Complete attribution coverage is not yet enforced.
+- Reference data suitability is not verified.
+- Imputed and transformed features require future
+  attribution provenance support.
+- Global and longitudinal explanations are not implemented.
+- Multilingual explanation presentation is not implemented.
+- External integration remains unverified.
+
+### Implementation Verification
+
+- Implementation status: Pending local confirmation
+- Contract validation: Pending
+- Previous cumulative test baseline: 301
+- New explanation tests: Pending collection
+- Cumulative regression testing: Pending
+- Actual explainer execution: Not performed
+
+Record actual terminal results after local execution.
+
+### Next Step
+
+Phase 1.2 Step 7 - Prediction Provider Interface.
+
+---
+
+## Phase 1.2 Step 7 - Prediction Provider Interface
+
+### Version Information
+
+- Data dictionary version: 0.18.0
+- Interface version: prediction-provider-v1.0.0
+- Component: C4
+- Development strategy: standalone-first
+
+### Purpose
+
+The Prediction Provider Interface defines a common
+execution boundary for simulated, independent
+reference model and external prediction providers.
+
+It standardizes provider requests and responses
+while preserving existing canonical contracts.
+
+### Implementation Files
+
+| File                                                 | Purpose                                     |
+| ---------------------------------------------------- | ------------------------------------------- |
+| scripts/architecture/prediction_provider.py          | Provider abstraction and execution boundary |
+| scripts/architecture/validate_prediction_provider.py | Validation-only fixture provider            |
+| tests/architecture/test_prediction_provider.py       | Automated interface tests                   |
+| docs/architecture/prediction_provider_interface.md   | Architecture documentation                  |
+
+### ProviderDescriptor Fields
+
+| Field                     | Type             | Description                                                    |
+| ------------------------- | ---------------- | -------------------------------------------------------------- |
+| provider_id               | string           | Unique provider identity within the intended provider registry |
+| provider_version          | string           | Provider implementation version                                |
+| prediction_origin         | string           | Declared prediction source                                     |
+| supported_execution_modes | tuple of strings | Supported execution modes                                      |
+
+Provider identifiers and versions must be non-empty.
+
+Global provider identity uniqueness will be enforced
+by a future provider registry if required.
+
+### Supported Prediction Origins
+
+- simulated
+- reference_model
+- external_model
+
+### Supported Execution Modes
+
+- standalone
+- hybrid
+- integrated
+
+External model providers cannot declare standalone mode.
+
+Simulated and reference model providers cannot declare
+integrated mode.
+
+### PredictionRequest Fields
+
+| Field          | Type       | Description                    |
+| -------------- | ---------- | ------------------------------ |
+| request_id     | string     | Request correlation identifier |
+| execution_mode | string     | Requested execution mode       |
+| observation    | dictionary | Canonical observation record   |
+| feature_set    | dictionary | Canonical feature record       |
+
+Request identifiers must be non-empty.
+
+Observation and feature records must satisfy their
+existing canonical contracts.
+
+### PredictionResponse Fields
+
+| Field            | Type       | Description                       |
+| ---------------- | ---------- | --------------------------------- |
+| request_id       | string     | Associated request identifier     |
+| provider_id      | string     | Selected provider identifier      |
+| prediction       | dictionary | Canonical prediction record       |
+| model_capability | dictionary | Canonical model capability record |
+
+The response request ID must match the request.
+
+The response provider ID and prediction model
+provider ID must match the selected provider.
+
+### Provider Interface Methods
+
+| Method       | Return Type        | Purpose                                    |
+| ------------ | ------------------ | ------------------------------------------ |
+| describe     | ProviderDescriptor | Declare provider identity and mode support |
+| is_available | boolean            | Report provider availability               |
+| predict      | PredictionResponse | Execute a prediction request               |
+
+All concrete providers must implement these methods.
+
+### Validation Functions
+
+| Function                     | Purpose                                       |
+| ---------------------------- | --------------------------------------------- |
+| is_non_empty_string          | Validate string identifiers                   |
+| validate_provider_descriptor | Validate provider metadata                    |
+| validate_prediction_request  | Validate request and input contracts          |
+| validate_prediction_response | Validate output and cross-contract alignment  |
+| execute_prediction           | Execute one selected provider with validation |
+
+Validation functions return lists of errors.
+
+An empty error list represents successful validation.
+
+### Error Types
+
+| Exception                      | Meaning                           |
+| ------------------------------ | --------------------------------- |
+| PredictionProviderError        | Base provider exception           |
+| ProviderConfigurationError     | Invalid provider configuration    |
+| InvalidPredictionRequestError  | Invalid request or input contract |
+| ProviderUnavailableError       | Provider unavailable              |
+| ProviderExecutionError         | Unexpected execution failure      |
+| InvalidPredictionResponseError | Invalid provider response         |
+
+Provider exceptions are distinct from valid
+canonical prediction failure statuses.
+
+### Execution Mode Integrity
+
+Standalone mode currently requires synthetic
+observation data.
+
+Simulated providers require synthetic feature data.
+
+Integrated mode requires external observation and
+feature metadata without simulated feature extraction.
+
+Hybrid mode does not imply automatic fallback.
+
+The standalone synthetic-data restriction must be
+reviewed before authorized real-data inference.
+
+### Request Integrity Rules
+
+- Observation and feature contracts must be valid.
+- Feature ordering must be preserved.
+- Missing feature values remain null.
+- Zero remains an available numerical value.
+- All-missing feature requests may be accepted.
+- Provider execution mode must match the request.
+- Caller input records are defensively copied.
+
+### Response Integrity Rules
+
+- Request identifiers must match.
+- Provider identifiers must match.
+- Prediction origin must match provider metadata.
+- Prediction execution mode must match the request.
+- Canonical prediction validation must pass.
+- Model capability validation must pass.
+- Model identity and version must be aligned.
+- Declared feature metadata must be aligned.
+- Declared preprocessing metadata must be aligned.
+- Score semantics must be supported.
+- Clinical assessment claims are prohibited.
+
+### Execution Boundary
+
+The execution boundary validates one selected
+provider and one prediction request.
+
+The provider is executed at most once per
+execute_prediction invocation.
+
+No automatic retry or fallback is performed.
+
+Invalid requests and unavailable providers prevent
+prediction execution.
+
+Valid insufficient_input or failed prediction
+records may be returned as structured responses.
+
+### Validation Fixture
+
+| Property                | Expected Result     |
+| ----------------------- | ------------------- |
+| Request ID              | EXAMPLE-REQ001      |
+| Provider ID             | c4-contract-fixture |
+| Provider version        | fixture-v1.0.0      |
+| Execution mode          | standalone          |
+| Prediction ID           | EXAMPLE-PRD001      |
+| Prediction origin       | simulated           |
+| Prediction status       | generated           |
+| Capability ID           | EXAMPLE-CAP001      |
+| Target ID               | DEMO-TARGET001      |
+| Score                   | 0.65                |
+| Score semantics         | normalized_score    |
+| Provider executions     | 1                   |
+| Prediction calculation  | Not performed       |
+| Trained model execution | false               |
+| Clinical assessment     | false               |
+
+The validation fixture provider returns existing
+contract records.
+
+It does not calculate new prediction scores.
+
+### Input and Response Preservation
+
+Defensive copies preserve ordinary JSON-compatible
+caller records and isolate returned responses.
+
+Persistent provider-side request mutation is rejected.
+
+These checks do not constitute a security sandbox
+or independently verify actual model input consumption.
+
+### Dataset Preservation
+
+No changes to DS01-DS10 are intended.
+
+No existing canonical schemas or examples are
+intentionally modified.
+
+The validation provider reuses existing architecture
+fixtures rather than creating training data.
+
+### PP2 Research Alignment
+
+The interface supports future:
+
+- Independent reference model experiments.
+- Multimodal prediction traceability.
+- Model-specific explanation generation.
+- Longitudinal prediction analysis.
+- Multilingual explanation presentation.
+- Evidence-grounded decision support.
+- External Component 3 integration.
+
+These are intended capabilities, not completed
+scientific evaluation results.
+
+### Research Integrity
+
+- Simulated predictions remain explicitly identified.
+- Provider metadata does not prove model execution.
+- External metadata tests do not establish integration.
+- No actual SHAP or LIME execution is performed.
+- No clinical assessment is performed.
+- Clinical validity has not been established.
+
+### Known Limitations
+
+- Production mock provider is not implemented.
+- Actual reference model inference is not implemented.
+- External provider communication is not implemented.
+- Provider selection gateway is not implemented.
+- Runtime explanation resources are not verified.
+- Timeout and retry policies are not implemented.
+- Request uniqueness and persistence are not enforced.
+- Concurrent execution is not implemented.
+- Provider version is not yet persisted in the
+  canonical prediction record.
+- Real-data standalone inference remains unsupported
+  under the current prediction contract.
+- Scientific and clinical evaluation remain pending.
+
+### Implementation Verification
+
+- Implementation status: Pending local confirmation
+- Interface validation: Pending
+- Request validation: Pending
+- Response validation: Pending
+- Model alignment: Pending
+- Input preservation: Pending
+- Previous cumulative test baseline: 370
+- New provider interface tests: Pending collection
+- Cumulative regression testing: Pending
+- Dataset preservation: Pending local verification
+- Actual trained model execution: Not performed
+
+Record actual terminal results after local execution.
+
+### Next Step
+
+Phase 1.2 Step 8 - Mock Prediction Provider.
