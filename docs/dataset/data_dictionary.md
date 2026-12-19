@@ -4346,3 +4346,284 @@ Phase 1.2 Step 8: COMPLETED
 
 Next step:
 Phase 1.2 Step 9 - External Adapter Interfaces.
+
+---
+
+## Phase 1.2 Step 9 - External Adapter Interfaces
+
+### Version Information
+
+- Data dictionary version: 0.20.0
+- Adapter interface: external-adapter-v1.0.0
+- Configuration: external-adapter-config-v1.0.0
+- Previous verified regression baseline: 537 tests
+
+### Purpose
+
+The external adapter layer provides controlled
+translation and validation between external
+component outputs and canonical C4 contracts.
+
+No existing canonical dataset schema is replaced.
+
+### Implementation Files
+
+| Path                                              | Purpose                    |
+| ------------------------------------------------- | -------------------------- |
+| configs/architecture/external_adapter_config.json | Integration policy         |
+| scripts/architecture/external_adapter.py          | Adapter implementation     |
+| scripts/architecture/validate_external_adapter.py | Validation script          |
+| tests/architecture/test_external_adapter.py       | Automated tests            |
+| docs/architecture/external_adapter_interfaces.md  | Architecture documentation |
+
+### Component Dependency Mapping
+
+| Component | Dependency | Supported records            |
+| --------- | ---------- | ---------------------------- |
+| C1        | Indirect   | observation, feature_set     |
+| C2        | Indirect   | observation, feature_set     |
+| C3        | Direct     | prediction, model_capability |
+
+All upstream integrations remain unverified.
+
+### AdapterDescriptor Fields
+
+| Field                     | Type             | Description                        |
+| ------------------------- | ---------------- | ---------------------------------- |
+| adapter_id                | string           | Adapter identifier                 |
+| adapter_version           | string           | Adapter implementation version     |
+| source_component          | string           | C1, C2 or C3                       |
+| source_schema_id          | string           | Source schema identifier           |
+| supported_source_versions | tuple of strings | Explicit supported source versions |
+| supported_record_types    | tuple of strings | Supported canonical record types   |
+| mapping_version           | string           | Mapping definition version         |
+
+### ExternalRecord Fields
+
+| Field                 | Type   | Description                       |
+| --------------------- | ------ | --------------------------------- |
+| request_id            | string | Request correlation identifier    |
+| source_component      | string | Declared source component         |
+| source_schema_id      | string | Source schema identity            |
+| source_schema_version | string | Source schema version             |
+| source_record_id      | string | Original source record identifier |
+| record_type           | string | Target canonical record type      |
+| payload               | object | Original source data              |
+| data_origin           | string | External source declaration       |
+
+### AdapterContext Fields
+
+| Field       | Type           | Description                   |
+| ----------- | -------------- | ----------------------------- |
+| observation | object or null | Canonical observation context |
+| feature_set | object or null | Canonical feature context     |
+| prediction  | object or null | Canonical prediction context  |
+
+Required context depends on the target record type.
+
+### AdapterResult Fields
+
+| Field                    | Type   | Description                       |
+| ------------------------ | ------ | --------------------------------- |
+| request_id               | string | Request correlation identifier    |
+| adapter_id               | string | Executed adapter identifier       |
+| adapter_version          | string | Executed adapter version          |
+| mapping_version          | string | Applied mapping version           |
+| source_component         | string | Source component                  |
+| source_schema_id         | string | Original source schema            |
+| source_schema_version    | string | Original source schema version    |
+| source_record_id         | string | Original source record identifier |
+| record_type              | string | Canonical record type             |
+| source_payload_digest    | string | SHA-256 source payload digest     |
+| canonical_payload_digest | string | SHA-256 canonical output digest   |
+| canonical_record         | object | Validated canonical output        |
+
+### Supported Canonical Contracts
+
+| Record type      | Contract version        |
+| ---------------- | ----------------------- |
+| observation      | observation-v1.0.0      |
+| feature_set      | feature-v1.0.0          |
+| prediction       | prediction-v1.0.0       |
+| model_capability | model-capability-v1.0.0 |
+
+### Mapping Rules
+
+- Source fields are explicitly mapped.
+- Nested dictionary paths are supported.
+- Missing source fields raise mapping errors.
+- Destination field conflicts are rejected.
+- Null and numerical zero remain distinct.
+- Unicode text is preserved.
+- No implicit type coercion is performed.
+- Only contract_version may be configured
+  as a mapping constant.
+
+### Provenance Rules
+
+Synthetic and mixed source records are rejected
+by the external adapter boundary.
+
+External canonical records must retain external
+data origin.
+
+C1 and C2 evidence and feature records must
+respect component-specific modality restrictions.
+
+C3 predictions must declare external-model origin.
+
+Model capability metadata must align with the
+corresponding prediction and feature set.
+
+Declared external provenance is not equivalent
+to independently verified source authenticity.
+
+### Error Categories
+
+| Exception                     | Description                   |
+| ----------------------------- | ----------------------------- |
+| AdapterConfigurationError     | Invalid adapter configuration |
+| AdapterUnavailableError       | Adapter unavailable           |
+| UnsupportedExternalInputError | Unsupported source or version |
+| InvalidExternalInputError     | Invalid input or context      |
+| AdapterMappingError           | Field mapping failure         |
+| InvalidCanonicalOutputError   | Invalid canonical output      |
+| AdapterExecutionError         | Unexpected execution failure  |
+
+### Hypothetical Validation Fixtures
+
+Six adapter validation cases are constructed
+using existing synthetic contract examples.
+
+External metadata in these fixtures is hypothetical
+and exists only for technical testing.
+
+The fixtures do not represent actual upstream
+component outputs or actual trained-model inference.
+
+No generated fixture is added to DS01 through DS10.
+
+### Dataset Preservation
+
+The adapter implementation does not intentionally
+modify existing research dataset records.
+
+No canonical dataset schema version is changed.
+
+The validation script uses in-memory copies of
+existing contract examples.
+
+### Research Integrity
+
+The adapter layer performs structural translation
+and validation only.
+
+It does not infer mental health risk, execute
+trained models, generate actual feature
+attributions or establish clinical validity.
+
+Payload digests support integrity comparison but
+do not establish authenticity or data consent.
+
+### Implementation Verification
+
+### Implementation Verification
+
+Status: COMPLETED
+
+The External Adapter Interfaces implementation
+was successfully validated in the J26-IT-388
+development workspace.
+
+#### Adapter Validation Results
+
+| Validation                     | Result       |
+| ------------------------------ | ------------ |
+| External adapter validator     | PASSED       |
+| Components covered             | 3            |
+| Hypothetical adapter cases     | 6/6 passed   |
+| Canonical validation           | PASSED       |
+| Deterministic mapping          | PASSED       |
+| Input preservation             | PASSED       |
+| Version enforcement            | PASSED       |
+| Synthetic source rejection     | PASSED       |
+| Provenance metadata            | PASSED       |
+| Silent fallback                | Disabled     |
+| Actual upstream compatibility  | NOT VERIFIED |
+| Actual trained model execution | False        |
+| Clinical assessment            | False        |
+
+#### Component-Level Validation
+
+| Component | Record type      | Result |
+| --------- | ---------------- | ------ |
+| C1        | Observation      | PASSED |
+| C1        | Feature set      | PASSED |
+| C2        | Observation      | PASSED |
+| C2        | Feature set      | PASSED |
+| C3        | Prediction       | PASSED |
+| C3        | Model capability | PASSED |
+
+#### Automated Regression Results
+
+| Metric                     | Result        |
+| -------------------------- | ------------- |
+| Previous verified baseline | 537 tests     |
+| Net increase in tests      | 109           |
+| Cumulative passing tests   | 646           |
+| Failed tests               | 0             |
+| Execution duration         | 53.99 seconds |
+
+The combined dataset and architecture test suite
+completed without reported regression failures.
+
+#### Dataset Quality Audit
+
+| Metric         | Result                |
+| -------------- | --------------------- |
+| Total checks   | 16                    |
+| Passed         | 9                     |
+| Failed         | 0                     |
+| Warnings       | 1                     |
+| Not evaluated  | 6                     |
+| Overall status | PASS_WITH_LIMITATIONS |
+
+The existing synthetic scenario overlap warning
+remains documented under DQ010.
+
+DQ011 through DQ016 remain unevaluated pending
+the relevant model development, integration and
+research evaluation phases.
+
+#### Research Integrity
+
+Successful adapter validation establishes
+tested structural mapping and canonical
+contract compatibility for hypothetical fixtures.
+
+It does not establish actual upstream component
+compatibility, predictive accuracy, actual model
+inference, explanation fidelity or clinical validity.
+
+#### Completion Status
+
+Phase 1.2 Step 9: COMPLETED
+
+Next implementation step:
+Phase 1.2 Step 10 - Integration Gateway.
+
+### Limitations
+
+Actual source schema formats and upstream
+integration endpoints remain unavailable or
+unverified.
+
+No network transport, authentication, model
+inference or automatic fallback is implemented.
+
+Adapter result persistence and orchestration
+are deferred to later implementation steps.
+
+### Next Implementation Step
+
+Phase 1.2 Step 10 - Integration Gateway.
