@@ -4114,6 +4114,203 @@ scientific evaluation results.
 
 Record actual terminal results after local execution.
 
-### Next Step
+---
 
-Phase 1.2 Step 8 - Mock Prediction Provider.
+## Phase 1.2 Step 8 - Mock Prediction Provider
+
+### Version Information
+
+- Data dictionary version: 0.19.0
+- Provider implementation version: 1.0.0
+- Configuration version: mock-prediction-v1.0.0
+- Provider interface: prediction-provider-v1.0.0
+- Prediction contract: prediction-v1.0.0
+- Capability contract: model-capability-v1.0.0
+
+### Purpose
+
+A concrete mock prediction provider was introduced
+to support standalone Component 4 development and
+controlled simulation testing.
+
+The provider implements the existing prediction
+provider interface without modifying its contract.
+
+### Implementation Files
+
+| Path                                                      | Purpose                    |
+| --------------------------------------------------------- | -------------------------- |
+| configs/architecture/mock_prediction_config.json          | Simulation configuration   |
+| scripts/architecture/mock_prediction_provider.py          | Mock provider              |
+| scripts/architecture/validate_mock_prediction_provider.py | Validation script          |
+| tests/architecture/test_mock_prediction_provider.py       | Automated tests            |
+| docs/architecture/mock_prediction_provider.md             | Architecture documentation |
+
+### Configuration Fields
+
+| Field                      | Type    | Description                                    |
+| -------------------------- | ------- | ---------------------------------------------- |
+| config_version             | string  | Configuration contract version                 |
+| provider_id                | string  | Mock provider identifier                       |
+| provider_version           | string  | Provider version                               |
+| model_id                   | string  | Simulator identity                             |
+| model_version              | string  | Simulator version                              |
+| target_schema_id           | string  | Demonstration target schema                    |
+| target_schema_version      | string  | Target schema version                          |
+| target_id                  | string  | Demonstration target identifier                |
+| target_name                | string  | Demonstration target name                      |
+| minimum_available_features | integer | Minimum available feature count for simulation |
+| scenarios                  | object  | Named sequences of simulated scores            |
+
+### Runtime Parameters
+
+| Parameter      | Type           | Description                     |
+| -------------- | -------------- | ------------------------------- |
+| scenario_name  | string         | Explicit simulation scenario    |
+| sequence_index | integer        | Zero-based scenario position    |
+| config         | object or null | Optional configuration override |
+| available      | boolean        | Provider availability           |
+
+### Simulation Scenarios
+
+| Scenario                 | Positions |
+| ------------------------ | --------: |
+| gradual_increase         |         6 |
+| gradual_decrease         |         6 |
+| stable_low               |         6 |
+| sudden_increase_recovery |         6 |
+| fluctuating              |         6 |
+| persistent_elevated      |         6 |
+| Total                    |        36 |
+
+All configured scores are synthetic normalized values.
+
+### Output Contracts
+
+The provider returns a PredictionResponse containing:
+
+- request_id
+- provider_id
+- prediction
+- model_capability
+
+The prediction and capability records follow their
+existing canonical contracts.
+
+No new canonical dataset schema is introduced.
+
+### Prediction Status Rules
+
+| Condition                                | Status                      | Score                      |
+| ---------------------------------------- | --------------------------- | -------------------------- |
+| Minimum available features satisfied     | generated                   | Configured simulated value |
+| Minimum available features not satisfied | insufficient_input          | null                       |
+| Provider unavailable                     | Explicit provider exception | No response                |
+
+### Missing Feature Handling
+
+Available numerical zero values are not treated
+as missing.
+
+Missing feature values remain null.
+
+Feature availability counts and modality masks are
+derived from the canonical feature set.
+
+The configured minimum feature count is a technical
+simulation policy, not a clinical threshold.
+
+### Deterministic Identity
+
+Prediction identifiers are derived from SHA-256
+digests of simulation configuration and canonical
+input records.
+
+Capability identifiers are derived from configuration
+and feature schema metadata.
+
+Identical inputs and simulation configurations produce
+identical canonical prediction records.
+
+### Timestamp Semantics
+
+Generated predictions use a logical simulation
+timestamp equal to feature generation time plus
+one second.
+
+Insufficient-input predictions use a null generation
+timestamp.
+
+Logical timestamps are not measured execution times.
+
+### Model Capability Metadata
+
+| Property                            | Value                 |
+| ----------------------------------- | --------------------- |
+| Provider ID                         | c4-mock-provider      |
+| Model ID                            | c4-scenario-simulator |
+| Prediction origin                   | simulated             |
+| Execution mode                      | standalone            |
+| Model family                        | simulated             |
+| Trained model                       | false                 |
+| Feature metadata available          | true                  |
+| Model object available              | false                 |
+| Model prediction callable available | false                 |
+| Supported explanation methods       | Empty                 |
+| Runtime verification                | not_runtime_verified  |
+| Clinical assessment                 | false                 |
+
+### Research Integrity
+
+Mock prediction values are selected from controlled
+scenario configurations.
+
+They are not inferred from participant features.
+
+The provider does not generate actual model
+attributions, calibrated probabilities or clinical
+assessments.
+
+### Dataset Preservation
+
+DS01 through DS10 remain unchanged by this
+implementation.
+
+The mock provider reads canonical contract fixtures
+for validation and does not overwrite existing
+research dataset files.
+
+### Implementation Verification
+
+Status: PENDING LOCAL VALIDATION
+
+| Validation                   | Result      |
+| ---------------------------- | ----------- |
+| Mock provider validator      | Pending     |
+| Simulation scenarios         | Expected 6  |
+| Simulation positions         | Expected 36 |
+| New automated tests          | Pending     |
+| Previous regression baseline | 438 passed  |
+| Cumulative regression tests  | Pending     |
+| Dataset quality audit        | Pending     |
+
+### Limitations
+
+The mock provider is a software simulation component.
+
+It does not establish model accuracy, clinical
+validity, explanation fidelity or external
+component compatibility.
+
+Scenario selection is not automatically derived
+from DS06 or DS10.
+
+Scenario metadata must be retained separately in
+experiment configurations.
+
+Actual longitudinal evaluation requires distinct
+observation windows and compatible prediction records.
+
+### Next Implementation Step
+
+Phase 1.2 Step 9 - External Adapter Interfaces.

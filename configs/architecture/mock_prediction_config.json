@@ -1,0 +1,20 @@
+{
+  "config_version": "mock-prediction-v1.0.0",
+  "provider_id": "c4-mock-provider",
+  "provider_version": "1.0.0",
+  "model_id": "c4-scenario-simulator",
+  "model_version": "1.0.0",
+  "target_schema_id": "c4-demo-targets",
+  "target_schema_version": "1.0.0",
+  "target_id": "DEMO-TARGET001",
+  "target_name": "overall_risk_score",
+  "minimum_available_features": 1,
+  "scenarios": {
+    "gradual_increase": [0.2, 0.28, 0.39, 0.51, 0.63, 0.74],
+    "gradual_decrease": [0.76, 0.64, 0.53, 0.4, 0.29, 0.21],
+    "stable_low": [0.22, 0.21, 0.23, 0.22, 0.2, 0.22],
+    "sudden_increase_recovery": [0.2, 0.22, 0.81, 0.62, 0.38, 0.25],
+    "fluctuating": [0.25, 0.6, 0.35, 0.67, 0.3, 0.48],
+    "persistent_elevated": [0.7, 0.72, 0.69, 0.75, 0.73, 0.74]
+  }
+}
