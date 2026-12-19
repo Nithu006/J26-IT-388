@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Common Observation Registry",
+  "description": "Provisional shared observation record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observation_id",
+    "participant_id",
+    "source_platform",
+    "input_type",
+    "content_language",
+    "content_created_at",
+    "submitted_at",
+    "content_time_status",
+    "processing_status",
+    "privacy_status",
+    "data_origin"
+  ],
+  "properties": {
+    "observation_id": {
+      "type": "string",
+      "pattern": "^OBS[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "source_platform": {
+      "type": "string",
+      "enum": ["facebook", "whatsapp", "instagram", "other"]
+    },
+    "input_type": {
+      "type": "string",
+      "enum": ["text", "screenshot", "image", "activity_record"]
+    },
+    "content_language": {
+      "type": "string",
+      "enum": ["si", "ta", "en", "mixed", "und"]
+    },
+    "content_created_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "content_time_status": {
+      "type": "string",
+      "enum": ["known", "unknown"]
+    },
+    "processing_status": {
+      "type": "string",
+      "enum": ["pending", "processed", "failed", "excluded"]
+    },
+    "privacy_status": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "pending_review",
+        "redacted",
+        "approved",
+        "rejected"
+      ]
+    },
+    "data_origin": {
+      "type": "string",
+      "enum": ["synthetic", "approved_real"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "content_time_status": {
+            "const": "known"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "content_created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "content_created_at": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
