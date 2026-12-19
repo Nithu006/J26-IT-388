@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DS10 Synthetic Expansion Dataset",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/participant"
+    },
+    {
+      "$ref": "#/$defs/window"
+    },
+    {
+      "$ref": "#/$defs/split_assignment"
+    }
+  ],
+  "$defs": {
+    "participant_id": {
+      "type": "string",
+      "pattern": "^XP[0-9]{4,}$"
+    },
+    "language": {
+      "enum": ["en", "si", "ta"]
+    },
+    "split": {
+      "enum": ["train", "validation", "test"]
+    },
+    "scenario": {
+      "enum": [
+        "gradual_increase",
+        "gradual_decrease",
+        "stable_low",
+        "sudden_increase_and_recovery",
+        "fluctuating_with_missing_windows",
+        "persistent_elevated"
+      ]
+    },
+    "modality_mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "image", "behavior"],
+      "properties": {
+        "text": {
+          "enum": [0, 1]
+        },
+        "image": {
+          "enum": [0, 1]
+        },
+        "behavior": {
+          "enum": [0, 1]
+        }
+      }
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "participant_id",
+        "language",
+        "scenario_name",
+        "split",
+        "data_origin",
+        "is_clinical_assessment"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "participant"
+        },
+        "participant_id": {
+          "$ref": "#/$defs/participant_id"
+        },
+        "language": {
+          "$ref": "#/$defs/language"
+        },
+        "scenario_name": {
+          "$ref": "#/$defs/scenario"
+        },
+        "split": {
+          "$ref": "#/$defs/split"
+        },
+        "data_origin": {
+          "const": "synthetic"
+        },
+        "is_clinical_assessment": {
+          "const": false
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "window_id",
+        "participant_id",
+        "language",
+        "scenario_name",
+        "split",
+        "sequence_index",
+        "window_start",
+        "window_end",
+        "simulated_modality_mask",
+        "available_modality_count",
+        "availability_status",
+        "simulation_status",
+        "simulated_score",
+        "previous_valid_window_id",
+        "score_change",
+        "actual_evidence_available",
+        "is_trained_model",
+        "data_origin",
+        "is_clinical_assessment"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "temporal_window"
+        },
+        "window_id": {
+          "type": "string",
+          "pattern": "^XWIN[0-9]{6,}$"
+        },
+        "participant_id": {
+          "$ref": "#/$defs/participant_id"
+        },
+        "language": {
+          "$ref": "#/$defs/language"
+        },
+        "scenario_name": {
+          "$ref": "#/$defs/scenario"
+        },
+        "split": {
+          "$ref": "#/$defs/split"
+        },
+        "sequence_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "window_start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "window_end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "simulated_modality_mask": {
+          "$ref": "#/$defs/modality_mask"
+        },
+        "available_modality_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "availability_status": {
+          "enum": ["complete", "partial", "unavailable"]
+        },
+        "simulation_status": {
+          "enum": ["generated", "insufficient_input"]
+        },
+        "simulated_score": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "previous_valid_window_id": {
+          "type": ["string", "null"],
+          "pattern": "^XWIN[0-9]{6,}$"
+        },
+        "score_change": {
+          "type": ["number", "null"],
+          "minimum": -1,
+          "maximum": 1
+        },
+        "actual_evidence_available": {
+          "const": false
+        },
+        "is_trained_model": {
+          "const": false
+        },
+        "data_origin": {
+          "const": "synthetic"
+        },
+        "is_clinical_assessment": {
+          "const": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "simulation_status": {
+                "const": "insufficient_input"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "simulated_score": {
+                "type": "null"
+              },
+              "score_change": {
+                "type": "null"
+              },
+              "available_modality_count": {
+                "const": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "simulated_score": {
+                "type": "number"
+              },
+              "available_modality_count": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "split_assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "participant_id",
+        "split",
+        "assignment_unit",
+        "random_seed"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "split_assignment"
+        },
+        "participant_id": {
+          "$ref": "#/$defs/participant_id"
+        },
+        "split": {
+          "$ref": "#/$defs/split"
+        },
+        "assignment_unit": {
+          "const": "participant"
+        },
+        "random_seed": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}
