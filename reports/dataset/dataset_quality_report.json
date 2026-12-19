@@ -1,0 +1,280 @@
+{
+  "project_id": "J26-IT-388",
+  "component": "Component 4",
+  "audit_version": "1.0.1",
+  "generated_at": "2026-12-19T08:33:01.316017+00:00",
+  "scope": "DS01-DS10",
+  "development_mode": "standalone",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "summary": {
+    "total_checks": 16,
+    "passed": 9,
+    "failed": 0,
+    "warnings": 1,
+    "not_evaluated": 6
+  },
+  "dataset_inventory": {
+    "DS01": {
+      "path": "data/synthetic/participants.csv",
+      "record_count": 6,
+      "size_bytes": 691,
+      "sha256": "777846dd6169af78e22d5cbdcc6bd1f0030abda8bba4cb30f73141b396964f53"
+    },
+    "DS01-B": {
+      "path": "data/synthetic/observations.csv",
+      "record_count": 12,
+      "size_bytes": 1574,
+      "sha256": "681ec347d454e98f85984d73d844d3c8820fe5f7be0a00c6beace72debef667a"
+    },
+    "DS02": {
+      "path": "data/synthetic/multilingual_text.jsonl",
+      "record_count": 7,
+      "size_bytes": 4593,
+      "sha256": "34d32fa719357f0694444c4cec4f3a939875729acf5297f0e4bcbe1e5512c991"
+    },
+    "DS03": {
+      "path": "data/synthetic/screenshot_metadata.jsonl",
+      "record_count": 4,
+      "size_bytes": 5080,
+      "sha256": "2235f08b95a02ead941057e5518e439a8ba52b309e103461608f0c3c7df9b3b0"
+    },
+    "DS04": {
+      "path": "data/synthetic/behavioral_features.jsonl",
+      "record_count": 72,
+      "size_bytes": 52755,
+      "sha256": "1799504580b0fddf3ef06bc21d3b7cffec51a46a2673e3800a97905271a71b19"
+    },
+    "DS05": {
+      "path": "data/synthetic/multimodal_fusion.jsonl",
+      "record_count": 72,
+      "size_bytes": 90962,
+      "sha256": "f146c240da1a7ce1527385005bf742357c9e068745246bd839fdb3e285eafdba"
+    },
+    "DS06": {
+      "path": "data/synthetic/longitudinal_predictions.jsonl",
+      "record_count": 72,
+      "size_bytes": 119701,
+      "sha256": "edd49f3b8c1ea3c65574045bdd473f8425d42d4c7195620d2c069068f7840c1f"
+    },
+    "DS07": {
+      "path": "data/synthetic/explainability_references.jsonl",
+      "record_count": 72,
+      "size_bytes": 244671,
+      "sha256": "696a1572e815cdd32358f9aaa435a42fc447db0d64dfc00a83fc8a331bd4cda0"
+    },
+    "DS08": {
+      "path": "data/synthetic/explanation_evaluations.jsonl",
+      "record_count": 72,
+      "size_bytes": 209674,
+      "sha256": "85d1a10c470a6b65ece2b7dcddd65c73e45869e93f116d988073a2cdc2a440ce"
+    },
+    "DS09": {
+      "path": "data/synthetic/decision_support_evaluations.jsonl",
+      "record_count": 72,
+      "size_bytes": 155511,
+      "sha256": "1e278c131ece115479f7339831572932b3753df588e98dc51ab3aa04c3b0506b"
+    },
+    "DS10-P": {
+      "path": "data/synthetic/expanded/participants.jsonl",
+      "record_count": 300,
+      "size_bytes": 59330,
+      "sha256": "e5cb45ed3291a337f6dec9400a3d2bf0d688c55a256ede2953473865a4740e5b"
+    },
+    "DS10-W": {
+      "path": "data/synthetic/expanded/temporal_windows.jsonl",
+      "record_count": 3600,
+      "size_bytes": 2376253,
+      "sha256": "42a4f36a34a77588e9194f620ed9c3fa5b9bcb2997eca35d3278c1d00dc7f71f"
+    },
+    "DS10-S": {
+      "path": "data/synthetic/expanded/split_assignments.jsonl",
+      "record_count": 300,
+      "size_bytes": 40680,
+      "sha256": "c2068749fd6fb0eca7a95e6641d3011b7cb46077c4c89cce797619e6032caed1"
+    }
+  },
+  "audit_results": [
+    {
+      "check_id": "DQ001",
+      "name": "Dataset inventory and readability",
+      "status": "PASS",
+      "details": [
+        "All expected dataset files are readable and non-empty."
+      ]
+    },
+    {
+      "check_id": "DQ002",
+      "name": "Required schemas and assets",
+      "status": "PASS",
+      "details": [
+        "Expected schemas, metadata and image assets are present."
+      ]
+    },
+    {
+      "check_id": "DQ003",
+      "name": "Existing cumulative validation",
+      "status": "PASS",
+      "details": {
+        "return_code": 0,
+        "stdout": "============================================================\nC4 - SYNTHETIC EXPANSION VALIDATION\n============================================================\n============================================================\nC4 - DECISION SUPPORT DATASET VALIDATION\n============================================================\n============================================================\nC4 - EXPLANATION EVALUATION VALIDATION\n============================================================\n============================================================\nC4 - EXPLAINABILITY REFERENCE VALIDATION\n============================================================\n=======================================================\nC4 - LONGITUDINAL PREDICTION VALIDATION\n=======================================================\n==================================================\nC4 - MULTIMODAL FUSION VALIDATION\n==================================================\n==================================================\nC4 - BEHAVIORAL DATASET VALIDATION\n==================================================\n==================================================\nC4 - IMAGE DATASET VALIDATION\n==================================================\n=============================================\nC4 - MULTILINGUAL DATASET VALIDATION\n=============================================\n=============================================\nCOMPONENT 4 - DATASET VALIDATION\n=============================================\n\nVALIDATION PASSED\nAll registry validation checks passed.\n\nDATASET SUMMARY\n---------------------------------------------\nTotal participants: 6\nTotal observations: 12\n\nParticipant language distribution:\n  en: 2\n  si: 2\n  ta: 2\n\nObservation input types:\n  activity_record: 1\n  image: 1\n  screenshot: 3\n  text: 7\n\nObservations per participant:\n  P001: 4\n  P002: 2\n  P003: 2\n  P004: 2\n  P005: 1\n  P006: 1\n\nObservations with unknown content time: 1\n\nMULTILINGUAL VALIDATION PASSED\n\nMULTILINGUAL DATASET SUMMARY\n---------------------------------------------\nTotal text samples: 7\n\nLanguage distribution:\n  en: 3\n  si: 2\n  ta: 2\n\nAnnotation distribution:\n  emotional_signals: 3\n  behavioral_references: 6\n  contextual_factors: 3\n\nTotal evidence spans: 12\n\nEvidence quality:\n  ambiguous: 1\n  explicit: 6\n\nIMAGE VALIDATION PASSED\n\nIMAGE DATASET SUMMARY\n--------------------------------------------------\nTotal images: 4\n\nImage types:\n  screenshot: 3\n  visual: 1\n\nImage content languages:\n  en: 1\n  si: 1\n  ta: 1\n  und: 1\n\nOCR text region roles:\n  content: 4\n  interface: 5\n  watermark: 3\n\nTotal OCR text regions: 12\n\nVisual annotations:\n  park_bench: 1\n  path: 1\n  sun: 1\n  tree: 2\n\nTotal visual annotations: 5\n\nBEHAVIORAL VALIDATION PASSED\n\nBEHAVIORAL DATASET SUMMARY\n--------------------------------------------------\nTotal behavioral windows: 72\nTotal participants: 6\n\nWindows per participant:\n  P001: 12\n  P002: 12\n  P003: 12\n  P004: 12\n  P005: 12\n  P006: 12\n\nCoverage status:\n  complete: 61\n  partial: 9\n  unavailable: 2\n\nMean window coverage: 94.12%\n\nData origin: synthetic\nAggregation origin: simulated_aggregate\n\nFUSION VALIDATION PASSED\n\nMULTIMODAL FUSION DATASET SUMMARY\n--------------------------------------------------\nTotal fusion records: 72\nTotal participants: 6\n\nModality availability:\n  text: 7\n  image: 3\n  behavior: 70\n\nAvailability status:\n  complete: 1\n  partial: 69\n  unavailable: 2\n\nModality combinations (text, image, behavior):\n  000: 2\n  001: 61\n  011: 2\n  101: 6\n  111: 1\n\nUnknown-time observations excluded: 1\n  OBS008\n\nContract version: fusion-v0.1.0\nData origin: synthetic\nClinical assessment: false\n\nLONGITUDINAL VALIDATION PASSED\n\nLONGITUDINAL DATASET SUMMARY\n-------------------------------------------------------\nTotal longitudinal records: 72\nTotal participants: 6\n\nPrediction status:\n  generated: 70\n  insufficient_input: 2\n\nParticipant histories:\n  P001: 12 windows, 12 generated, 0 missing\n    Scenario: gradual_increase\n    Score range: 0.18 - 0.75\n  P002: 12 windows, 12 generated, 0 missing\n    Scenario: gradual_decrease\n    Score range: 0.21 - 0.78\n  P003: 12 windows, 12 generated, 0 missing\n    Scenario: stable_low\n    Score range: 0.18 - 0.23\n  P004: 12 windows, 12 generated, 0 missing\n    Scenario: sudden_increase_and_recovery\n    Score range: 0.20 - 0.81\n  P005: 12 windows, 10 generated, 2 missing\n    Scenario: fluctuating_with_missing_windows\n    Score range: 0.25 - 0.68\n  P006: 12 windows, 12 generated, 0 missing\n    Scenario: persistent_elevated\n    Score range: 0.68 - 0.76\n\nMissing prediction records:\n  PRD051 | P005 | insufficient_input\n  PRD056 | P005 | insufficient_input\n\nPrediction origin: simulated\nTrained model: false\nClinical assessment: false\n\nContract version: longitudinal-v0.1.0\n\nEXPLAINABILITY VALIDATION PASSED\n\nEXPLAINABILITY DATASET SUMMARY\n------------------------------------------------------------\nTotal explanation records: 72\nTotal participants: 6\n\nExplanation status:\n  prediction_unavailable: 2\n  reference_only: 70\n\nTemporal comparison status:\n  available: 64\n  current_prediction_unavailable: 2\n  no_previous_prediction: 6\n\nScore change directions:\n  decrease: 31\n  increase: 33\n\nAvailable evidence references:\n  text: 7\n  image: 3\n  behavior: 70\n\nActual model attributions: 0\nExplanation languages: en, si, ta\nMultilingual descriptions: 216\nHuman review: pending\nExpert review: pending\nClinical assessment: false\n\nContract version: explainability-v0.1.0\n\nEXPLANATION EVALUATION VALIDATION PASSED\n\nEXPLANATION EVALUATION DATASET SUMMARY\n------------------------------------------------------------\nTotal evaluation records: 72\nTotal participants: 6\n\nEvaluation status:\n  technical_only: 72\n\nAutomated evaluation checks:\n  Total: 720\n  Passed: 648\n  Failed: 0\n  Not applicable: 72\n  Applicable: 648\n\nTechnical consistency rate: 100.00%\n\nResults by evaluation criterion:\n  AC01 - Prediction identity consistency\n    Passed: 72, Failed: 0, N/A: 0\n  AC02 - Prediction target score consistency\n    Passed: 72, Failed: 0, N/A: 0\n  AC03 - Evidence reference integrity\n    Passed: 72, Failed: 0, N/A: 0\n  AC04 - Modality availability consistency\n    Passed: 72, Failed: 0, N/A: 0\n  AC05 - Historical prediction reference consistency\n    Passed: 72, Failed: 0, N/A: 0\n  AC06 - Temporal numerical consistency\n    Passed: 72, Failed: 0, N/A: 0\n  AC07 - Missing prediction handling\n    Passed: 2, Failed: 0, N/A: 70\n  AC08 - Multilingual field completeness\n    Passed: 72, Failed: 0, N/A: 0\n  AC09 - Multilingual numerical consistency\n    Passed: 70, Failed: 0, N/A: 2\n  AC10 - Attribution and synthetic provenance integrity\n    Passed: 72, Failed: 0, N/A: 0\n\nActual model evaluations: 0\nCompleted human reviews: 0\nOverall XAI quality score: not available\nClinical validation: false\n\nContract version: evaluation-v0.1.0\n\nDECISION SUPPORT VALIDATION PASSED\n\nDECISION SUPPORT DATASET SUMMARY\n------------------------------------------------------------\nTotal decision support records: 72\nTotal participants: 6\n\nPresentation status:\n  prediction_unavailable: 2\n  research_preview_available: 70\n\nTemporal comparison status:\n  available: 64\n  current_prediction_unavailable: 2\n  no_previous_prediction: 6\n\nInformation flags:\n  actual_attribution_unavailable: 72\n  expert_review_pending: 72\n  human_review_pending: 72\n  no_modalities_available: 2\n  not_clinically_validated: 72\n  partial_modality_availability: 69\n  prediction_unavailable: 2\n  simulated_prediction: 72\n  synthetic_data: 72\n  temporal_comparison_unavailable: 8\n  uncertainty_not_calibrated: 70\n  uncertainty_unavailable: 2\n\nCompleted reviews: 0\nActual user evaluations: 0\nAuthorized clinical actions: 0\nClinical assessment: false\nContract version: decision-support-v0.1.0\n\nSYNTHETIC EXPANSION VALIDATION PASSED\nTotal participants: 300\nTotal temporal windows: 3600\n\nLanguage distribution:\n  en: 100\n  si: 100\n  ta: 100\n\nScenario distribution:\n  fluctuating_with_missing_windows: 50\n  gradual_decrease: 50\n  gradual_increase: 50\n  persistent_elevated: 50\n  stable_low: 50\n  sudden_increase_and_recovery: 50\n\nParticipant splits:\n  test: 45\n  train: 210\n  validation: 45\n\nWindow splits:\n  test: 540\n  train: 2520\n  validation: 540\n\nSimulation status:\n  generated: 3439\n  insufficient_input: 161\n\nModality availability:\n  complete: 892\n  partial: 2547\n  unavailable: 161\n\nActual evidence available: false\nTrained model: false\nClinical assessment: false\n\nParticipant-level leakage: none detected\nDeterministic regeneration: passed\nManifest integrity: passed\n",
+        "stderr": ""
+      }
+    },
+    {
+      "check_id": "DQ004",
+      "name": "Exact record duplicate detection",
+      "status": "PASS",
+      "details": [
+        "No exact duplicate records detected."
+      ]
+    },
+    {
+      "check_id": "DQ005",
+      "name": "Participant referential integrity",
+      "status": "PASS",
+      "details": {
+        "checked_records": 455,
+        "errors": []
+      }
+    },
+    {
+      "check_id": "DQ006",
+      "name": "DS10 participant split isolation",
+      "status": "PASS",
+      "details": {
+        "participant_split_counts": {
+          "train": 210,
+          "test": 45,
+          "validation": 45
+        },
+        "window_split_counts": {
+          "train": 2520,
+          "test": 540,
+          "validation": 540
+        },
+        "errors": []
+      }
+    },
+    {
+      "check_id": "DQ007",
+      "name": "DS10 temporal integrity",
+      "status": "PASS",
+      "details": {
+        "checked_windows": 3600,
+        "errors": []
+      }
+    },
+    {
+      "check_id": "DQ008",
+      "name": "DS06 prediction chronology",
+      "status": "PASS",
+      "details": {
+        "checked_predictions": 72,
+        "prediction_status_counts": {
+          "generated": 70,
+          "insufficient_input": 2
+        },
+        "errors": []
+      }
+    },
+    {
+      "check_id": "DQ009",
+      "name": "DS10 synthetic provenance",
+      "status": "PASS",
+      "details": {
+        "checked_windows": 3600,
+        "errors": []
+      }
+    },
+    {
+      "check_id": "DQ010",
+      "name": "Synthetic scenario overlap",
+      "status": "WARNING",
+      "details": {
+        "shared_scenarios": {
+          "gradual_increase": [
+            "test",
+            "train",
+            "validation"
+          ],
+          "gradual_decrease": [
+            "test",
+            "train",
+            "validation"
+          ],
+          "stable_low": [
+            "test",
+            "train",
+            "validation"
+          ],
+          "sudden_increase_and_recovery": [
+            "test",
+            "train",
+            "validation"
+          ],
+          "fluctuating_with_missing_windows": [
+            "test",
+            "train",
+            "validation"
+          ],
+          "persistent_elevated": [
+            "test",
+            "train",
+            "validation"
+          ]
+        },
+        "interpretation": "Shared scenario templates are not proof of participant leakage. They limit independent generalization claims."
+      }
+    },
+    {
+      "check_id": "DQ011",
+      "name": "Model preprocessing leakage",
+      "status": "NOT_EVALUATED",
+      "details": [
+        "Requires a trained model pipeline."
+      ]
+    },
+    {
+      "check_id": "DQ012",
+      "name": "Model target leakage",
+      "status": "NOT_EVALUATED",
+      "details": [
+        "Requires finalized model features and experimental labels."
+      ]
+    },
+    {
+      "check_id": "DQ013",
+      "name": "Cross-split content leakage",
+      "status": "NOT_EVALUATED",
+      "details": [
+        "Requires split-assigned actual text and image evidence."
+      ]
+    },
+    {
+      "check_id": "DQ014",
+      "name": "Actual upstream compatibility",
+      "status": "NOT_EVALUATED",
+      "details": [
+        "Requires external component interfaces and model information."
+      ]
+    },
+    {
+      "check_id": "DQ015",
+      "name": "Clinical and expert validation",
+      "status": "NOT_EVALUATED",
+      "details": [
+        "Requires appropriate approved evaluation procedures."
+      ]
+    },
+    {
+      "check_id": "DQ016",
+      "name": "Real-world generalization",
+      "status": "NOT_EVALUATED",
+      "details": [
+        "Requires independent suitable evaluation data."
+      ]
+    }
+  ],
+  "clinical_validity_established": false,
+  "actual_upstream_integration_verified": false
+}
