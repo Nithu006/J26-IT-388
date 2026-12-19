@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Component 4 Canonical Prediction Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "prediction_id",
+    "observation_id",
+    "participant_id",
+    "feature_set_id",
+    "feature_schema_id",
+    "feature_schema_version",
+    "window_start",
+    "window_end",
+    "prediction_cutoff",
+    "prediction_generated_at",
+    "prediction_status",
+    "prediction_origin",
+    "execution_mode",
+    "target_schema_id",
+    "target_schema_version",
+    "scores",
+    "model_information",
+    "input_information",
+    "failure_reason",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "prediction-v1.0.0"
+    },
+    "prediction_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "observation_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "participant_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "feature_set_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "feature_schema_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "feature_schema_version": {
+      "$ref": "#/$defs/version"
+    },
+    "window_start": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "window_end": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "prediction_cutoff": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "prediction_generated_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "prediction_status": {
+      "enum": ["generated", "insufficient_input", "failed"]
+    },
+    "prediction_origin": {
+      "enum": ["simulated", "reference_model", "external_model"]
+    },
+    "execution_mode": {
+      "enum": ["standalone", "hybrid", "integrated"]
+    },
+    "target_schema_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "target_schema_version": {
+      "$ref": "#/$defs/version"
+    },
+    "scores": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/score"
+      }
+    },
+    "model_information": {
+      "$ref": "#/$defs/model_information"
+    },
+    "input_information": {
+      "$ref": "#/$defs/input_information"
+    },
+    "failure_reason": {
+      "enum": [
+        "insufficient_features",
+        "unsupported_input",
+        "provider_unavailable",
+        "execution_error",
+        "invalid_model_output",
+        null
+      ]
+    },
+    "data_origin": {
+      "enum": ["synthetic", "external", "mixed"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nullable_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "method",
+        "lower_bound",
+        "upper_bound",
+        "confidence_level"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["not_estimated", "estimated"]
+        },
+        "method": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "lower_bound": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "upper_bound": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "confidence_level": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id",
+        "target_name",
+        "score_semantics",
+        "value",
+        "calibration_status",
+        "uncertainty"
+      ],
+      "properties": {
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "score_semantics": {
+          "enum": ["normalized_score", "probability"]
+        },
+        "value": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "calibration_status": {
+          "enum": [
+            "not_applicable",
+            "not_evaluated",
+            "calibrated",
+            "uncalibrated"
+          ]
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/uncertainty"
+        }
+      }
+    },
+    "model_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "source_component",
+        "model_id",
+        "model_version",
+        "is_trained_model",
+        "preprocessing_version"
+      ],
+      "properties": {
+        "provider_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_component": {
+          "enum": ["C3", "C4"]
+        },
+        "model_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "model_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "is_trained_model": {
+          "type": "boolean"
+        },
+        "preprocessing_version": {
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    },
+    "input_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_feature_count",
+        "available_feature_count",
+        "missing_feature_count",
+        "feature_availability_mask",
+        "available_modalities"
+      ],
+      "properties": {
+        "total_feature_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "available_feature_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_feature_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "feature_availability_mask": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "enum": [0, 1]
+          }
+        },
+        "available_modalities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["text", "image", "behavior"]
+          }
+        }
+      }
+    }
+  }
+}
