@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Component 4 Model Capability Contract",
+  "description": "Declared model capabilities for explainability eligibility.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "capability_id",
+    "model_information",
+    "input_information",
+    "output_information",
+    "capabilities",
+    "supported_explanation_methods",
+    "verification_status",
+    "is_clinical_assessment"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "model-capability-v1.0.0"
+    },
+    "capability_id": {
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "model_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "model_version",
+        "model_family",
+        "prediction_origin",
+        "source_component",
+        "is_trained_model"
+      ],
+      "properties": {
+        "model_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "model_version": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "model_family": {
+          "enum": [
+            "simulated",
+            "linear",
+            "tree",
+            "neural_network",
+            "other",
+            "unknown"
+          ]
+        },
+        "prediction_origin": {
+          "enum": ["simulated", "reference_model", "external_model"]
+        },
+        "source_component": {
+          "enum": ["C3", "C4"]
+        },
+        "is_trained_model": {
+          "type": "boolean"
+        }
+      }
+    },
+    "input_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feature_schema_id",
+        "feature_schema_version",
+        "feature_names",
+        "preprocessing_id",
+        "preprocessing_version"
+      ],
+      "properties": {
+        "feature_schema_id": {
+          "$ref": "#/$defs/nullable_string"
+        },
+        "feature_schema_version": {
+          "$ref": "#/$defs/nullable_string"
+        },
+        "feature_names": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "preprocessing_id": {
+          "$ref": "#/$defs/nullable_string"
+        },
+        "preprocessing_version": {
+          "$ref": "#/$defs/nullable_string"
+        }
+      }
+    },
+    "output_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported_score_semantics"],
+      "properties": {
+        "supported_score_semantics": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["normalized_score", "probability"]
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prediction_callable_available",
+        "model_object_available",
+        "feature_metadata_available",
+        "preprocessing_available",
+        "background_data_available",
+        "reference_data_available"
+      ],
+      "properties": {
+        "prediction_callable_available": {
+          "type": "boolean"
+        },
+        "model_object_available": {
+          "type": "boolean"
+        },
+        "feature_metadata_available": {
+          "type": "boolean"
+        },
+        "preprocessing_available": {
+          "type": "boolean"
+        },
+        "background_data_available": {
+          "type": "boolean"
+        },
+        "reference_data_available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "supported_explanation_methods": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["shap_model_agnostic", "shap_tree", "lime_tabular"]
+      }
+    },
+    "verification_status": {
+      "const": "not_runtime_verified"
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nullable_string": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
