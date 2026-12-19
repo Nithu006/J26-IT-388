@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DS08 Explanation Evaluation Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evaluation_id",
+    "explanation_id",
+    "prediction_id",
+    "participant_id",
+    "fusion_id",
+    "window_id",
+    "automated_evaluation",
+    "model_based_evaluation",
+    "human_evaluation",
+    "evaluation_summary",
+    "provenance",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "$defs": {
+    "nullable_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "check_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_id", "criterion", "status", "details"],
+      "properties": {
+        "check_id": {
+          "enum": [
+            "AC01",
+            "AC02",
+            "AC03",
+            "AC04",
+            "AC05",
+            "AC06",
+            "AC07",
+            "AC08",
+            "AC09",
+            "AC10"
+          ]
+        },
+        "criterion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": ["passed", "failed", "not_applicable"]
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "review_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "review_id",
+        "reviewer_id",
+        "reviewer_role",
+        "language",
+        "review_status"
+      ],
+      "properties": {
+        "review_id": {
+          "type": "string",
+          "pattern": "^REV[0-9]{3,}$"
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_role": {
+          "enum": [
+            "researcher",
+            "language_reviewer",
+            "counselor",
+            "psychologist",
+            "intended_user"
+          ]
+        },
+        "language": {
+          "enum": ["en", "si", "ta"]
+        },
+        "review_status": {
+          "enum": ["pending", "completed", "excluded"]
+        }
+      }
+    }
+  },
+  "properties": {
+    "evaluation_id": {
+      "type": "string",
+      "pattern": "^EVAL[0-9]{3,}$"
+    },
+    "explanation_id": {
+      "type": "string",
+      "pattern": "^EXP[0-9]{3,}$"
+    },
+    "prediction_id": {
+      "type": "string",
+      "pattern": "^PRD[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "fusion_id": {
+      "type": "string",
+      "pattern": "^FUS[0-9]{3,}$"
+    },
+    "window_id": {
+      "type": "string",
+      "pattern": "^WIN[0-9]{3,}$"
+    },
+    "automated_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checks",
+        "total_checks",
+        "passed_checks",
+        "failed_checks",
+        "not_applicable_checks",
+        "applicable_checks",
+        "technical_consistency_score",
+        "status"
+      ],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/check_result"
+          }
+        },
+        "total_checks": {
+          "const": 10
+        },
+        "passed_checks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "failed_checks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "not_applicable_checks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "applicable_checks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "technical_consistency_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "status": {
+          "enum": ["passed", "failed", "not_applicable"]
+        }
+      }
+    },
+    "model_based_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "comprehensiveness",
+        "sufficiency",
+        "stability_score",
+        "attribution_completeness_error",
+        "evaluation_protocol_id",
+        "actual_model_evaluated"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["not_available", "pending", "completed", "failed"]
+        },
+        "comprehensiveness": {
+          "type": ["number", "null"]
+        },
+        "sufficiency": {
+          "type": ["number", "null"]
+        },
+        "stability_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "attribution_completeness_error": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "evaluation_protocol_id": {
+          "type": ["string", "null"]
+        },
+        "actual_model_evaluated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "human_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "review_references",
+        "completed_review_count",
+        "mean_rating",
+        "language_review_completed",
+        "expert_review_completed"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["pending", "in_progress", "completed"]
+        },
+        "review_references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/review_reference"
+          }
+        },
+        "completed_review_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_rating": {
+          "type": ["number", "null"],
+          "minimum": 1,
+          "maximum": 5
+        },
+        "language_review_completed": {
+          "type": "boolean"
+        },
+        "expert_review_completed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "evaluation_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluation_status",
+        "technical_evaluation_completed",
+        "model_evaluation_completed",
+        "human_evaluation_completed",
+        "overall_quality_score",
+        "is_clinically_validated"
+      ],
+      "properties": {
+        "evaluation_status": {
+          "enum": [
+            "technical_only",
+            "technical_failed",
+            "pending",
+            "fully_evaluated"
+          ]
+        },
+        "technical_evaluation_completed": {
+          "type": "boolean"
+        },
+        "model_evaluation_completed": {
+          "type": "boolean"
+        },
+        "human_evaluation_completed": {
+          "type": "boolean"
+        },
+        "overall_quality_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "is_clinically_validated": {
+          "const": false
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "evaluation_method_version",
+        "source_datasets",
+        "evaluation_origin",
+        "explanation_contract_version"
+      ],
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation_method_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_datasets": {
+          "const": ["DS05", "DS06", "DS07"]
+        },
+        "evaluation_origin": {
+          "enum": [
+            "automated_synthetic_evaluation",
+            "model_based_evaluation",
+            "human_assisted_evaluation"
+          ]
+        },
+        "explanation_contract_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "data_origin": {
+      "enum": ["synthetic", "approved_real"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "model_based_evaluation": {
+            "properties": {
+              "actual_model_evaluated": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "model_based_evaluation": {
+            "properties": {
+              "comprehensiveness": {
+                "type": "null"
+              },
+              "sufficiency": {
+                "type": "null"
+              },
+              "stability_score": {
+                "type": "null"
+              },
+              "attribution_completeness_error": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "human_evaluation": {
+            "properties": {
+              "completed_review_count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "human_evaluation": {
+            "properties": {
+              "mean_rating": {
+                "type": "null"
+              },
+              "language_review_completed": {
+                "const": false
+              },
+              "expert_review_completed": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
