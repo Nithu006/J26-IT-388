@@ -1,0 +1,114 @@
+{
+  "project_id": "J26-IT-388",
+  "component_id": "C4",
+  "register_version": "1.0.0",
+  "development_strategy": "standalone_first",
+  "default_execution_mode": "standalone",
+  "supported_execution_modes": ["standalone", "hybrid", "integrated"],
+  "silent_fallback_allowed": false,
+  "scope_approval_status": "pending_confirmation",
+  "dependencies": [
+    {
+      "dependency_id": "DEP001",
+      "source_component": "C1",
+      "name": "Multilingual text intelligence",
+      "expected_outputs": [
+        "text_embeddings",
+        "text_feature_metadata",
+        "language_metadata",
+        "source_evidence_references"
+      ],
+      "dependency_type": "indirect",
+      "required_for_standalone": false,
+      "integration_status": "unverified",
+      "standalone_alternative": "synthetic_text_fixtures"
+    },
+    {
+      "dependency_id": "DEP002",
+      "source_component": "C2",
+      "name": "Behavioral and temporal analytics",
+      "expected_outputs": [
+        "behavioral_features",
+        "temporal_feature_metadata",
+        "observation_window_metadata",
+        "data_quality_metadata"
+      ],
+      "dependency_type": "indirect",
+      "required_for_standalone": false,
+      "integration_status": "unverified",
+      "standalone_alternative": "synthetic_behavioral_fixtures"
+    },
+    {
+      "dependency_id": "DEP003",
+      "source_component": "C3",
+      "name": "Multimodal risk predictions",
+      "expected_outputs": [
+        "prediction_identifier",
+        "prediction_scores",
+        "prediction_target_metadata",
+        "prediction_timestamp",
+        "model_identifier",
+        "model_version",
+        "modality_availability"
+      ],
+      "dependency_type": "direct",
+      "required_for_standalone": false,
+      "integration_status": "unverified",
+      "standalone_alternative": "mock_or_reference_prediction_provider"
+    },
+    {
+      "dependency_id": "DEP004",
+      "source_component": "C3",
+      "name": "Model explainability access",
+      "expected_outputs": [
+        "model_capabilities",
+        "prediction_callable_or_supported_explainer",
+        "model_input_schema",
+        "feature_names",
+        "feature_order",
+        "preprocessing_metadata",
+        "background_data_requirements"
+      ],
+      "dependency_type": "direct",
+      "required_for_standalone": false,
+      "integration_status": "unverified",
+      "standalone_alternative": "independent_reference_model"
+    },
+    {
+      "dependency_id": "DEP005",
+      "source_component": "C4",
+      "name": "Synthetic development dataset foundation",
+      "expected_outputs": [
+        "DS01-DS10",
+        "dataset_schemas",
+        "dataset_quality_reports"
+      ],
+      "dependency_type": "internal",
+      "required_for_standalone": true,
+      "integration_status": "available",
+      "standalone_alternative": null
+    },
+    {
+      "dependency_id": "DEP006",
+      "source_component": "EXTERNAL_REVIEW",
+      "name": "Research and expert evaluation",
+      "expected_outputs": [
+        "approved_annotation_guidelines",
+        "approved_evaluation_protocol",
+        "authorized_expert_feedback"
+      ],
+      "dependency_type": "evaluation",
+      "required_for_standalone": false,
+      "integration_status": "pending_approval",
+      "standalone_alternative": "technical_validation_only"
+    }
+  ],
+  "research_constraints": {
+    "synthetic_data_is_clinical_ground_truth": false,
+    "simulated_predictions_are_trained_model_outputs": false,
+    "reference_explanations_are_actual_attributions": false,
+    "clinical_validity_established": false,
+    "external_integration_verified": false,
+    "output_provenance_required": true
+  }
+}
