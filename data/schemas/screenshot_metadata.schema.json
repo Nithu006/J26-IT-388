@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Screenshot and Visual Image Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image_id",
+    "observation_id",
+    "participant_id",
+    "source_platform",
+    "image_type",
+    "language",
+    "image_path",
+    "width",
+    "height",
+    "format",
+    "sha256",
+    "ocr_ground_truth",
+    "text_regions",
+    "visual_annotations",
+    "privacy_status",
+    "annotation_status",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "properties": {
+    "image_id": {
+      "type": "string",
+      "pattern": "^IMG[0-9]{3,}$"
+    },
+    "observation_id": {
+      "type": "string",
+      "pattern": "^OBS[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "source_platform": {
+      "enum": ["facebook", "whatsapp", "instagram", "other"]
+    },
+    "image_type": {
+      "enum": ["screenshot", "visual", "mixed"]
+    },
+    "language": {
+      "enum": ["si", "ta", "en", "mixed", "und"]
+    },
+    "image_path": {
+      "type": "string",
+      "pattern": "^images/(screenshots|visual)/[A-Za-z0-9_-]+\\.png$"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "format": {
+      "const": "PNG"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "ocr_ground_truth": {
+      "type": "string"
+    },
+    "text_regions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "rendered_text", "language", "role", "bbox"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rendered_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "enum": ["si", "ta", "en", "mixed", "und"]
+          },
+          "role": {
+            "enum": ["content", "interface", "watermark"]
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          }
+        }
+      }
+    },
+    "visual_annotations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "bbox"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          }
+        }
+      }
+    },
+    "privacy_status": {
+      "enum": [
+        "synthetic",
+        "pending_review",
+        "redacted",
+        "approved",
+        "rejected"
+      ]
+    },
+    "annotation_status": {
+      "enum": ["synthetic", "pending_review", "expert_reviewed"]
+    },
+    "data_origin": {
+      "enum": ["synthetic", "approved_real"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "bbox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  }
+}
