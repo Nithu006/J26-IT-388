@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Component 4 Explanation Output Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "explanation_id",
+    "prediction_id",
+    "observation_id",
+    "participant_id",
+    "feature_set_id",
+    "capability_id",
+    "target_id",
+    "explanation_scope",
+    "explanation_status",
+    "explanation_method",
+    "explanation_generated_at",
+    "explainer_version",
+    "reference_data_id",
+    "output_space",
+    "explained_output",
+    "base_value",
+    "attributions",
+    "modality_contributions",
+    "failure_reason",
+    "limitations",
+    "actual_model_attribution",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "explanation-v1.0.0"
+    },
+    "explanation_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "prediction_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "observation_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "participant_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "feature_set_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "capability_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "target_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "explanation_scope": {
+      "const": "local"
+    },
+    "explanation_status": {
+      "enum": ["generated", "unavailable", "failed"]
+    },
+    "explanation_method": {
+      "enum": ["shap_model_agnostic", "shap_tree", "lime_tabular", null]
+    },
+    "explanation_generated_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "explainer_version": {
+      "$ref": "#/$defs/nullable_identifier"
+    },
+    "reference_data_id": {
+      "$ref": "#/$defs/nullable_identifier"
+    },
+    "output_space": {
+      "enum": [
+        "normalized_score",
+        "probability",
+        "log_odds",
+        "raw_model_output",
+        null
+      ]
+    },
+    "explained_output": {
+      "type": ["number", "null"]
+    },
+    "base_value": {
+      "type": ["number", "null"]
+    },
+    "attributions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attribution"
+      }
+    },
+    "modality_contributions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/modality_contribution"
+      }
+    },
+    "failure_reason": {
+      "enum": [
+        "simulated_prediction",
+        "prediction_unavailable",
+        "method_not_eligible",
+        "runtime_not_verified",
+        "unsupported_input",
+        "explainer_execution_error",
+        "invalid_explanation_output",
+        null
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "actual_model_attribution": {
+      "type": "boolean"
+    },
+    "data_origin": {
+      "enum": ["synthetic", "external", "mixed"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nullable_identifier": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feature_id",
+        "feature_name",
+        "modality",
+        "feature_value",
+        "attribution_value",
+        "attribution_kind",
+        "direction",
+        "evidence_ids"
+      ],
+      "properties": {
+        "feature_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "feature_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "modality": {
+          "enum": ["text", "image", "behavior"]
+        },
+        "feature_value": {
+          "type": "number"
+        },
+        "attribution_value": {
+          "type": "number"
+        },
+        "attribution_kind": {
+          "enum": ["shap_value", "lime_coefficient"]
+        },
+        "direction": {
+          "enum": ["positive", "negative", "neutral"]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "modality_contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "feature_count",
+        "signed_contribution",
+        "absolute_contribution",
+        "absolute_share"
+      ],
+      "properties": {
+        "modality": {
+          "enum": ["text", "image", "behavior"]
+        },
+        "feature_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "signed_contribution": {
+          "type": "number"
+        },
+        "absolute_contribution": {
+          "type": "number",
+          "minimum": 0
+        },
+        "absolute_share": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}
