@@ -1,0 +1,27 @@
+{
+  "actual_evidence_available": false,
+  "assignment_unit": "participant",
+  "config_sha256": "dc4968a4ab56f1ae87bbdfb9c4dd4b2c95df4fc3470965f9fae582a3dacd6ae7",
+  "contract_version": "synthetic-expansion-v0.1.0",
+  "data_origin": "synthetic",
+  "dataset_id": "DS10",
+  "files": {
+    "participants.jsonl": {
+      "record_count": 300,
+      "sha256": "e5cb45ed3291a337f6dec9400a3d2bf0d688c55a256ede2953473865a4740e5b"
+    },
+    "split_assignments.jsonl": {
+      "record_count": 300,
+      "sha256": "c2068749fd6fb0eca7a95e6641d3011b7cb46077c4c89cce797619e6032caed1"
+    },
+    "temporal_windows.jsonl": {
+      "record_count": 3600,
+      "sha256": "42a4f36a34a77588e9194f620ed9c3fa5b9bcb2997eca35d3278c1d00dc7f71f"
+    }
+  },
+  "is_clinical_assessment": false,
+  "is_trained_model": false,
+  "participant_count": 300,
+  "random_seed": 42,
+  "windows_per_participant": 12
+}
