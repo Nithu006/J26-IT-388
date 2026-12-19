@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DS09 Decision Support Evaluation Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision_support_id",
+    "evaluation_id",
+    "explanation_id",
+    "prediction_id",
+    "participant_id",
+    "fusion_id",
+    "window_id",
+    "prediction_context",
+    "temporal_context",
+    "evidence_context",
+    "explanation_context",
+    "review_information",
+    "evaluation_information",
+    "provenance",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "$defs": {
+    "nullable_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "modality_mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "image", "behavior"],
+      "properties": {
+        "text": {
+          "type": "integer",
+          "enum": [0, 1]
+        },
+        "image": {
+          "type": "integer",
+          "enum": [0, 1]
+        },
+        "behavior": {
+          "type": "integer",
+          "enum": [0, 1]
+        }
+      }
+    }
+  },
+  "properties": {
+    "decision_support_id": {
+      "type": "string",
+      "pattern": "^DSP[0-9]{3,}$"
+    },
+    "evaluation_id": {
+      "type": "string",
+      "pattern": "^EVAL[0-9]{3,}$"
+    },
+    "explanation_id": {
+      "type": "string",
+      "pattern": "^EXP[0-9]{3,}$"
+    },
+    "prediction_id": {
+      "type": "string",
+      "pattern": "^PRD[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "fusion_id": {
+      "type": "string",
+      "pattern": "^FUS[0-9]{3,}$"
+    },
+    "window_id": {
+      "type": "string",
+      "pattern": "^WIN[0-9]{3,}$"
+    },
+    "prediction_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prediction_status",
+        "overall_risk_score",
+        "prediction_origin",
+        "uncertainty_available",
+        "uncertainty_score",
+        "uncertainty_calibrated",
+        "is_trained_model"
+      ],
+      "properties": {
+        "prediction_status": {
+          "enum": ["generated", "insufficient_input", "failed", "not_generated"]
+        },
+        "overall_risk_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "prediction_origin": {
+          "const": "simulated"
+        },
+        "uncertainty_available": {
+          "type": "boolean"
+        },
+        "uncertainty_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "uncertainty_calibrated": {
+          "const": false
+        },
+        "is_trained_model": {
+          "const": false
+        }
+      }
+    },
+    "temporal_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison_status",
+        "previous_prediction_id",
+        "previous_score",
+        "score_change",
+        "elapsed_days",
+        "change_direction"
+      ],
+      "properties": {
+        "comparison_status": {
+          "enum": [
+            "available",
+            "current_prediction_unavailable",
+            "no_previous_prediction",
+            "incompatible_scores"
+          ]
+        },
+        "previous_prediction_id": {
+          "type": ["string", "null"],
+          "pattern": "^PRD[0-9]{3,}$"
+        },
+        "previous_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "score_change": {
+          "type": ["number", "null"],
+          "minimum": -1,
+          "maximum": 1
+        },
+        "elapsed_days": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "change_direction": {
+          "enum": ["increase", "decrease", "unchanged", "unavailable"]
+        }
+      }
+    },
+    "evidence_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modality_mask",
+        "available_modality_count",
+        "availability_status",
+        "behavior_coverage_ratio",
+        "modality_usage_verified"
+      ],
+      "properties": {
+        "modality_mask": {
+          "$ref": "#/$defs/modality_mask"
+        },
+        "available_modality_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "availability_status": {
+          "enum": ["complete", "partial", "unavailable"]
+        },
+        "behavior_coverage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "modality_usage_verified": {
+          "const": false
+        }
+      }
+    },
+    "explanation_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "explanation_status",
+        "technical_evaluation_status",
+        "technical_consistency_score",
+        "actual_attribution_available",
+        "model_evaluation_completed",
+        "human_evaluation_completed",
+        "available_languages"
+      ],
+      "properties": {
+        "explanation_status": {
+          "enum": ["reference_only", "prediction_unavailable"]
+        },
+        "technical_evaluation_status": {
+          "enum": ["passed", "failed", "not_applicable"]
+        },
+        "technical_consistency_score": {
+          "$ref": "#/$defs/nullable_score"
+        },
+        "actual_attribution_available": {
+          "const": false
+        },
+        "model_evaluation_completed": {
+          "const": false
+        },
+        "human_evaluation_completed": {
+          "const": false
+        },
+        "available_languages": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["en", "si", "ta"]
+          }
+        }
+      }
+    },
+    "review_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "presentation_status",
+        "information_flags",
+        "review_status",
+        "reviewer_id",
+        "reviewed_at",
+        "requires_human_review",
+        "clinical_recommendation",
+        "clinical_action_authorized"
+      ],
+      "properties": {
+        "presentation_status": {
+          "enum": [
+            "research_preview_available",
+            "prediction_unavailable",
+            "technical_issue"
+          ]
+        },
+        "information_flags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "synthetic_data",
+              "simulated_prediction",
+              "prediction_unavailable",
+              "partial_modality_availability",
+              "no_modalities_available",
+              "temporal_comparison_unavailable",
+              "uncertainty_unavailable",
+              "uncertainty_not_calibrated",
+              "actual_attribution_unavailable",
+              "technical_evaluation_failed",
+              "technical_evaluation_not_applicable",
+              "human_review_pending",
+              "expert_review_pending",
+              "not_clinically_validated"
+            ]
+          }
+        },
+        "review_status": {
+          "const": "pending"
+        },
+        "reviewer_id": {
+          "type": "null"
+        },
+        "reviewed_at": {
+          "type": "null"
+        },
+        "requires_human_review": {
+          "const": true
+        },
+        "clinical_recommendation": {
+          "type": "null"
+        },
+        "clinical_action_authorized": {
+          "const": false
+        }
+      }
+    },
+    "evaluation_information": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluation_status",
+        "clarity_rating",
+        "usefulness_rating",
+        "interpretation_accuracy",
+        "task_completion_time_seconds",
+        "reviewer_feedback",
+        "actual_user_evaluation_completed"
+      ],
+      "properties": {
+        "evaluation_status": {
+          "const": "pending"
+        },
+        "clarity_rating": {
+          "type": "null"
+        },
+        "usefulness_rating": {
+          "type": "null"
+        },
+        "interpretation_accuracy": {
+          "type": "null"
+        },
+        "task_completion_time_seconds": {
+          "type": "null"
+        },
+        "reviewer_feedback": {
+          "type": "null"
+        },
+        "actual_user_evaluation_completed": {
+          "const": false
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "presentation_policy_version",
+        "source_datasets",
+        "evaluation_origin"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "decision-support-v0.1.0"
+        },
+        "presentation_policy_version": {
+          "const": "research-preview-v0.1.0"
+        },
+        "source_datasets": {
+          "const": ["DS05", "DS06", "DS07", "DS08"]
+        },
+        "evaluation_origin": {
+          "const": "synthetic_research_fixture"
+        }
+      }
+    },
+    "data_origin": {
+      "const": "synthetic"
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "prediction_context": {
+            "properties": {
+              "prediction_status": {
+                "const": "generated"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "prediction_context": {
+            "properties": {
+              "overall_risk_score": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "prediction_context": {
+            "properties": {
+              "overall_risk_score": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "prediction_context": {
+            "properties": {
+              "uncertainty_available": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "prediction_context": {
+            "properties": {
+              "uncertainty_score": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "prediction_context": {
+            "properties": {
+              "uncertainty_score": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
