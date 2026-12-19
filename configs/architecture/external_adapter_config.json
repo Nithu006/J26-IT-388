@@ -1,0 +1,33 @@
+{
+  "config_version": "external-adapter-config-v1.0.0",
+  "interface_version": "external-adapter-v1.0.0",
+  "strict_version_matching": true,
+  "allow_silent_fallback": false,
+  "allow_synthetic_as_external": false,
+  "components": {
+    "C1": {
+      "name": "Multilingual Text Intelligence",
+      "dependency_type": "indirect",
+      "supported_record_types": ["observation", "feature_set"],
+      "integration_status": "unverified"
+    },
+    "C2": {
+      "name": "Behavioral Temporal Analytics",
+      "dependency_type": "indirect",
+      "supported_record_types": ["observation", "feature_set"],
+      "integration_status": "unverified"
+    },
+    "C3": {
+      "name": "Multimodal Risk Prediction",
+      "dependency_type": "direct",
+      "supported_record_types": ["prediction", "model_capability"],
+      "integration_status": "unverified"
+    }
+  },
+  "canonical_contract_versions": {
+    "observation": "observation-v1.0.0",
+    "feature_set": "feature-v1.0.0",
+    "prediction": "prediction-v1.0.0",
+    "model_capability": "model-capability-v1.0.0"
+  }
+}
