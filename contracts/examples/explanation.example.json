@@ -1,0 +1,31 @@
+{
+  "contract_version": "explanation-v1.0.0",
+  "explanation_id": "EXAMPLE-EXP001",
+  "prediction_id": "EXAMPLE-PRD001",
+  "observation_id": "EXAMPLE-OBS001",
+  "participant_id": "EXAMPLE-P001",
+  "feature_set_id": "EXAMPLE-FSET001",
+  "capability_id": "EXAMPLE-CAP001",
+  "target_id": "DEMO-TARGET001",
+  "explanation_scope": "local",
+  "explanation_status": "unavailable",
+  "explanation_method": null,
+  "explanation_generated_at": null,
+  "explainer_version": null,
+  "reference_data_id": null,
+  "output_space": null,
+  "explained_output": null,
+  "base_value": null,
+  "attributions": [],
+  "modality_contributions": [],
+  "failure_reason": "simulated_prediction",
+  "limitations": [
+    "Prediction was generated using a simulated fixture.",
+    "No trained model was executed.",
+    "Actual SHAP or LIME attributions are unavailable.",
+    "Clinical validity has not been established."
+  ],
+  "actual_model_attribution": false,
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}
