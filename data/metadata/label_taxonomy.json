@@ -1,0 +1,32 @@
+{
+  "version": "0.1.0",
+  "status": "provisional",
+  "purpose": "Non-clinical content annotation",
+  "emotional_signals": [
+    "sadness",
+    "worry",
+    "anger",
+    "frustration",
+    "hopelessness",
+    "positive_affect"
+  ],
+  "behavioral_references": [
+    "sleep_concern",
+    "fatigue",
+    "withdrawal_reference",
+    "reduced_motivation",
+    "routine_disruption",
+    "social_engagement"
+  ],
+  "contextual_factors": [
+    "academic_pressure",
+    "work_pressure",
+    "relationship_context",
+    "financial_concern",
+    "life_event",
+    "health_context"
+  ],
+  "evidence_quality": ["explicit", "ambiguous", "insufficient"],
+  "supported_languages": ["si", "ta", "en", "mixed"],
+  "is_clinical_assessment": false
+}
