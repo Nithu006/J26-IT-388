@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DS05 Multimodal Fusion Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fusion_id",
+    "participant_id",
+    "window_id",
+    "window_start",
+    "window_end",
+    "prediction_cutoff",
+    "modalities",
+    "modality_mask",
+    "data_quality",
+    "provenance",
+    "data_origin",
+    "is_clinical_assessment"
+  ],
+  "properties": {
+    "fusion_id": {
+      "type": "string",
+      "pattern": "^FUS[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "window_id": {
+      "type": "string",
+      "pattern": "^WIN[0-9]{3,}$"
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "prediction_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "modalities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "image", "behavior"],
+      "properties": {
+        "text": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "observation_ids",
+            "languages",
+            "sample_count"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "observation_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^OBS[0-9]{3,}$"
+              }
+            },
+            "languages": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": ["si", "ta", "en", "mixed", "und"]
+              }
+            },
+            "sample_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "image_ids",
+            "observation_ids",
+            "screenshot_count",
+            "visual_count",
+            "sample_count"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "image_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^IMG[0-9]{3,}$"
+              }
+            },
+            "observation_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^OBS[0-9]{3,}$"
+              }
+            },
+            "screenshot_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "visual_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sample_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "behavior": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "behavior_window_id",
+            "coverage_ratio",
+            "coverage_status",
+            "aggregation_origin",
+            "feature_version"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "behavior_window_id": {
+              "type": "string",
+              "pattern": "^WIN[0-9]{3,}$"
+            },
+            "coverage_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "coverage_status": {
+              "enum": ["complete", "partial", "unavailable"]
+            },
+            "aggregation_origin": {
+              "enum": ["simulated_aggregate", "observed_events"]
+            },
+            "feature_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "modality_mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "image", "behavior"],
+      "properties": {
+        "text": {
+          "enum": [0, 1]
+        },
+        "image": {
+          "enum": [0, 1]
+        },
+        "behavior": {
+          "enum": [0, 1]
+        }
+      }
+    },
+    "data_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available_modality_count",
+        "missing_modalities",
+        "availability_status",
+        "unknown_time_observation_ids",
+        "has_partial_behavior_coverage",
+        "has_simulated_behavior"
+      ],
+      "properties": {
+        "available_modality_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "missing_modalities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["text", "image", "behavior"]
+          }
+        },
+        "availability_status": {
+          "enum": ["complete", "partial", "unavailable"]
+        },
+        "unknown_time_observation_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^OBS[0-9]{3,}$"
+          }
+        },
+        "has_partial_behavior_coverage": {
+          "type": "boolean"
+        },
+        "has_simulated_behavior": {
+          "type": "boolean"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "alignment_strategy",
+        "source_datasets",
+        "availability_basis",
+        "feature_availability_verified"
+      ],
+      "properties": {
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alignment_strategy": {
+          "const": "participant_and_content_time"
+        },
+        "source_datasets": {
+          "const": ["DS01", "DS01-B", "DS02", "DS03", "DS04"]
+        },
+        "availability_basis": {
+          "const": "synthetic_submission_time"
+        },
+        "feature_availability_verified": {
+          "const": false
+        }
+      }
+    },
+    "data_origin": {
+      "enum": ["synthetic", "approved_real"]
+    },
+    "is_clinical_assessment": {
+      "const": false
+    }
+  }
+}
