@@ -1,0 +1,27 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Environment variables
+.env
+.env.*
+
+# Sensitive research data
+data/raw/
+data/processed/
+data/annotations/
+data/evaluation/
+
+# Generated model artifacts
+models/
+*.pt
+*.pth
+*.joblib
+*.safetensors
+
+# Operating system files
+.DS_Store
+Thumbs.db
