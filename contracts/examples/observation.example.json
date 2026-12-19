@@ -1,0 +1,59 @@
+{
+  "contract_version": "observation-v1.0.0",
+  "observation_id": "EXAMPLE-OBS001",
+  "participant_id": "EXAMPLE-P001",
+  "window_start": "2026-01-01T00:00:00+05:30",
+  "window_end": "2026-02-01T00:00:00+05:30",
+  "prediction_cutoff": "2026-02-01T00:00:00+05:30",
+  "evidence": [
+    {
+      "evidence_id": "EXAMPLE-EVD001",
+      "participant_id": "EXAMPLE-P001",
+      "evidence_type": "text",
+      "modality": "text",
+      "language": "en",
+      "event_start": "2026-01-05T10:00:00+05:30",
+      "event_end": "2026-01-05T10:00:00+05:30",
+      "available_at": "2026-01-05T10:05:00+05:30",
+      "source_component": "C4",
+      "source_dataset": "CONTRACT_FIXTURE",
+      "source_record_id": "EXAMPLE-TXT001",
+      "data_origin": "synthetic"
+    },
+    {
+      "evidence_id": "EXAMPLE-EVD002",
+      "participant_id": "EXAMPLE-P001",
+      "evidence_type": "screenshot",
+      "modality": "image",
+      "language": "si",
+      "event_start": "2026-01-10T12:00:00+05:30",
+      "event_end": "2026-01-10T12:00:00+05:30",
+      "available_at": "2026-01-10T12:05:00+05:30",
+      "source_component": "C4",
+      "source_dataset": "CONTRACT_FIXTURE",
+      "source_record_id": "EXAMPLE-IMG001",
+      "data_origin": "synthetic"
+    },
+    {
+      "evidence_id": "EXAMPLE-EVD003",
+      "participant_id": "EXAMPLE-P001",
+      "evidence_type": "behavior",
+      "modality": "behavior",
+      "language": null,
+      "event_start": "2026-01-01T00:00:00+05:30",
+      "event_end": "2026-02-01T00:00:00+05:30",
+      "available_at": "2026-02-01T00:00:00+05:30",
+      "source_component": "C4",
+      "source_dataset": "CONTRACT_FIXTURE",
+      "source_record_id": "EXAMPLE-BEH001",
+      "data_origin": "synthetic"
+    }
+  ],
+  "modality_status": {
+    "text": "available",
+    "image": "available",
+    "behavior": "available"
+  },
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}
