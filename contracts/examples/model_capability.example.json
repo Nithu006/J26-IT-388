@@ -1,0 +1,33 @@
+{
+  "contract_version": "model-capability-v1.0.0",
+  "capability_id": "EXAMPLE-CAP001",
+  "model_information": {
+    "model_id": "synthetic-prediction-fixture",
+    "model_version": "fixture-v1.0.0",
+    "model_family": "simulated",
+    "prediction_origin": "simulated",
+    "source_component": "C4",
+    "is_trained_model": false
+  },
+  "input_information": {
+    "feature_schema_id": null,
+    "feature_schema_version": null,
+    "feature_names": [],
+    "preprocessing_id": null,
+    "preprocessing_version": null
+  },
+  "output_information": {
+    "supported_score_semantics": ["normalized_score"]
+  },
+  "capabilities": {
+    "prediction_callable_available": false,
+    "model_object_available": false,
+    "feature_metadata_available": false,
+    "preprocessing_available": false,
+    "background_data_available": false,
+    "reference_data_available": false
+  },
+  "supported_explanation_methods": [],
+  "verification_status": "not_runtime_verified",
+  "is_clinical_assessment": false
+}
