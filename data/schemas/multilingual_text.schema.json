@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Multilingual Text Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sample_id",
+    "observation_id",
+    "participant_id",
+    "language",
+    "text",
+    "emotional_signals",
+    "behavioral_references",
+    "contextual_factors",
+    "evidence_spans",
+    "evidence_quality",
+    "annotation_status",
+    "taxonomy_version",
+    "data_origin"
+  ],
+  "properties": {
+    "sample_id": {
+      "type": "string",
+      "pattern": "^TXT[0-9]{3,}$"
+    },
+    "observation_id": {
+      "type": "string",
+      "pattern": "^OBS[0-9]{3,}$"
+    },
+    "participant_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{3,}$"
+    },
+    "language": {
+      "type": "string",
+      "enum": ["si", "ta", "en", "mixed"]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "emotional_signals": {
+      "$ref": "#/$defs/label_array"
+    },
+    "behavioral_references": {
+      "$ref": "#/$defs/label_array"
+    },
+    "contextual_factors": {
+      "$ref": "#/$defs/label_array"
+    },
+    "evidence_spans": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "label", "excerpt"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "emotional_signals",
+              "behavioral_references",
+              "contextual_factors"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "excerpt": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "evidence_quality": {
+      "type": "string",
+      "enum": ["explicit", "ambiguous", "insufficient"]
+    },
+    "annotation_status": {
+      "type": "string",
+      "enum": ["synthetic", "pending_review", "expert_reviewed"]
+    },
+    "taxonomy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_origin": {
+      "type": "string",
+      "enum": ["synthetic", "approved_real"]
+    }
+  },
+  "$defs": {
+    "label_array": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
