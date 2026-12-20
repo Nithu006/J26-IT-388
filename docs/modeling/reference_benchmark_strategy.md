@@ -279,27 +279,82 @@ or multimodal extraction performance.
 
 ## 21. Verification Status
 
-Status: PENDING LOCAL VALIDATION.
+Status: COMPLETED_WITH_LIMITATIONS.
 
-Expected participants: 300.
+### Dataset Generation Results
 
-Expected feature records: 3600.
+- Participants: 300
+- Observation windows: 3600
+- Feature records: 3600
+- Label records: 3600
+- Eligible observations: 3502
+- All-missing observations: 98
+- Numerical features: 12
 
-Expected label records: 3600.
+### Class Distribution
 
-Actual class distribution: Pending.
+All observations:
 
-Actual missingness distribution: Pending.
+- Class 0: 2144
+- Class 1: 1456
 
-Actual shortcut diagnostics: Pending.
+Eligible observations:
 
-Previous regression baseline: 1151.
+- Class 0: 2090
+- Class 1: 1412
 
-Participant split: Not created.
+Eligible positive class proportion: 40.32%.
 
-Model training: Not performed.
+### Modality Availability
 
-Clinical assessment: False.
+- Text: 3135 available windows
+- Image: 2405 available windows
+- Behavior: 3182 available windows
+
+### Integrity Assessment
+
+- Manifest integrity: Passed
+- Record integrity: Passed
+- Feature-label alignment: Passed
+- Deterministic regeneration: Passed
+- Direct feature allowlist: Passed
+- Existing asset preservation: Passed
+- Artificial shortcut warnings: 0
+
+Dataset suitability: PASS_WITH_LIMITATIONS.
+
+### Existing Output Protection
+
+A subsequent generation attempt was rejected
+because the output directory already existed.
+
+The existing dataset passed the subsequent
+integrity and reproducibility assessment.
+
+### Regression Verification
+
+- Previous baseline: 1151 passing tests
+- Additional tests: 49 passing tests
+- Cumulative baseline: 1200 passing tests
+- Focused execution time: 32.24 seconds
+- Full regression execution time: 117.66 seconds
+
+### Research Boundaries
+
+- Participant split: Not created
+- Model training: Not performed
+- Actual social media evidence: Not available
+- Complete target leakage prevention: Not established
+- Preprocessing leakage: Not evaluated
+- Cross-split leakage: Not evaluated
+- Clinical assessment: False
+- Empirical validity: Not evaluated
+
+The verified benchmark supports progression
+to participant-level dataset splitting.
+
+The verification does not establish clinical
+prediction performance or real-world validity.
 
 ## 22. Limitations
 
