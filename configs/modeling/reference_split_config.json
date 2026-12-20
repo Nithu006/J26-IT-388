@@ -1,0 +1,28 @@
+{
+  "config_version": "reference-split-v1.0.0",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "split_version": "1.0.0",
+  "random_seed": 42,
+  "split_unit": "participant",
+  "stratification_field": "language",
+  "partition_ratios": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "participants_per_language": {
+    "train": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "languages": ["en", "si", "ta"],
+  "retain_all_missing_observations": true,
+  "exclude_all_missing_from_supervised_learning": true,
+  "require_zero_participant_overlap": true,
+  "require_zero_observation_overlap": true,
+  "allow_test_partition_for_model_selection": false,
+  "allow_test_partition_for_preprocessing_fit": false,
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}

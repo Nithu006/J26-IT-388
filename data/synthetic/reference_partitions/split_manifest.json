@@ -1,0 +1,28 @@
+{
+  "assignment_file_digests": {
+    "observation_assignments.jsonl": "763ddb86b47d8194a2f6225831299a859a75996291e9ce55a13f656a33ebacef",
+    "participant_assignments.jsonl": "840474ba9904c658e18ac92cf1d2dcbd43c13c54066e761e8389526ce17abb56"
+  },
+  "benchmark_file_digests": {
+    "feature_records.jsonl": "ccd3a046cf2e76f259a4b4ec8989212a5bb3adec972d8a2ad28936ddfc11fef6",
+    "generation_manifest.json": "17f6f101a0caee79174df958fd649e73a64fc61f0c57a3efff7ac897fecb3a69",
+    "label_records.jsonl": "22aef04229495db4ba178075e3f7a82490dcc49205cfce810dbbcfaf09a0e954",
+    "participants.jsonl": "284be4ed0b187b2fe65883fb77ee671e59a2fa6ef369354d9a546a03322afea3"
+  },
+  "configuration_digest": "de8ea3f80ebdd1e6228b0355b63176b22fbe59196ef88659c65bd5472bf09592",
+  "data_origin": "synthetic",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "is_clinical_assessment": false,
+  "manifest_digest": "2107475bea6482484d10636200cf50e997641df8644ae48fb87449f3b5e0e4dd",
+  "model_training_performed": false,
+  "preprocessing_fitted": false,
+  "random_seed": 42,
+  "record_counts": {
+    "observation_assignments.jsonl": 3600,
+    "participant_assignments.jsonl": 300
+  },
+  "split_unit": "participant",
+  "split_version": "1.0.0",
+  "stratification_field": "language"
+}

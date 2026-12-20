@@ -1,0 +1,87 @@
+{
+  "dataset_id": "DS11",
+  "deterministic_assignment": "PASS",
+  "manifest_integrity": "PASS",
+  "observation_isolation": "PASS",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "participant_isolation": "PASS",
+  "report_digest": "3592c89dee9ad9ac730efc4bcdce298f758391776e8f90c9568c92f1ccd24354",
+  "report_version": "1.0.0",
+  "source_benchmark_preservation": "PASS",
+  "split_version": "1.0.0",
+  "summary": {
+    "cross_partition_exact_vector_groups": 0,
+    "cross_partition_exact_vector_observations": 0,
+    "observation_overlap": {
+      "train_test": 0,
+      "train_validation": 0,
+      "validation_test": 0
+    },
+    "participant_overlap": {
+      "train_test": 0,
+      "train_validation": 0,
+      "validation_test": 0
+    },
+    "partitions": {
+      "test": {
+        "eligible_class_counts": {
+          "0": 315,
+          "1": 212
+        },
+        "eligible_count": 527,
+        "eligible_positive_rate": 0.40227703984819735,
+        "excluded_count": 13,
+        "language_counts": {
+          "en": 15,
+          "si": 15,
+          "ta": 15
+        },
+        "observation_count": 540,
+        "participant_count": 45
+      },
+      "train": {
+        "eligible_class_counts": {
+          "0": 1439,
+          "1": 1014
+        },
+        "eligible_count": 2453,
+        "eligible_positive_rate": 0.41337138198124745,
+        "excluded_count": 67,
+        "language_counts": {
+          "en": 70,
+          "si": 70,
+          "ta": 70
+        },
+        "observation_count": 2520,
+        "participant_count": 210
+      },
+      "validation": {
+        "eligible_class_counts": {
+          "0": 336,
+          "1": 186
+        },
+        "eligible_count": 522,
+        "eligible_positive_rate": 0.3563218390804598,
+        "excluded_count": 18,
+        "language_counts": {
+          "en": 15,
+          "si": 15,
+          "ta": 15
+        },
+        "observation_count": 540,
+        "participant_count": 45
+      }
+    },
+    "warnings": []
+  },
+  "verification_boundaries": {
+    "actual_content_leakage": "NOT_EVALUATED",
+    "clinical_assessment": false,
+    "complete_target_leakage_prevention": "NOT_ESTABLISHED",
+    "future_window_generalization": "NOT_EVALUATED",
+    "model_training_performed": false,
+    "near_duplicate_detection": "NOT_EVALUATED",
+    "preprocessing_leakage": "NOT_EVALUATED",
+    "unseen_participant_generalization": "NOT_YET_EVALUATED"
+  }
+}
