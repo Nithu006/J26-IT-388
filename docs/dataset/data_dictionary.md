@@ -4946,3 +4946,275 @@ to Phase 1.2 Step 11.
 ### Next Implementation Step
 
 Phase 1.2 Step 11 - Execution Mode Management.
+
+---
+
+## Phase 1.2 Step 11 - Execution Mode Management
+
+### Version Information
+
+- Data dictionary version: 0.22.0
+- Interface: execution-mode-manager-v1.0.0
+- Configuration: execution-mode-config-v1.0.0
+- Previous verified regression baseline: 760 tests
+
+### Purpose
+
+The Execution Mode Manager provides centralized
+execution policy, dependency readiness management,
+explicit mode transitions and gateway-linked
+execution provenance.
+
+### Implementation Files
+
+| Path                                                    | Responsibility                 |
+| ------------------------------------------------------- | ------------------------------ |
+| configs/architecture/execution_mode_config.json         | Mode policy configuration      |
+| scripts/architecture/execution_mode_manager.py          | Mode management implementation |
+| scripts/architecture/validate_execution_mode_manager.py | Validation pipeline            |
+| tests/architecture/test_execution_mode_manager.py       | Automated tests                |
+| docs/architecture/execution_mode_management.md          | Architecture documentation     |
+
+### Configuration Fields
+
+| Field                            | Type    | Description                       |
+| -------------------------------- | ------- | --------------------------------- |
+| config_version                   | string  | Configuration version             |
+| interface_version                | string  | Mode manager interface version    |
+| default_mode                     | string  | standalone                        |
+| allow_automatic_transition       | boolean | False                             |
+| allow_silent_fallback            | boolean | False                             |
+| allow_automatic_retry            | boolean | False                             |
+| require_transition_reason        | boolean | True                              |
+| require_explicit_route_selection | boolean | True                              |
+| supported_dependencies           | array   | C1, C2 and C3                     |
+| modes                            | object  | Supported execution mode policies |
+
+### Mode Policy Fields
+
+| Field                            | Type    | Description                       |
+| -------------------------------- | ------- | --------------------------------- |
+| allowed_prediction_origins       | array   | Permitted prediction origins      |
+| allowed_data_origins             | array   | Permitted canonical data origins  |
+| allow_external_adapters          | boolean | External adapter permission       |
+| allow_external_prediction_bundle | boolean | External bundle permission        |
+| required_verified_dependencies   | array   | Mode-level readiness requirements |
+
+### Supported Execution Modes
+
+| Mode       | Prediction origins                         | Data origins               |
+| ---------- | ------------------------------------------ | -------------------------- |
+| standalone | simulated, reference_model                 | synthetic                  |
+| hybrid     | simulated, reference_model, external_model | synthetic, external, mixed |
+| integrated | external_model                             | external                   |
+
+Mode permissions remain subject to provider
+descriptors and canonical contract constraints.
+
+### DependencyReadiness Fields
+
+| Field              | Type           | Description                   |
+| ------------------ | -------------- | ----------------------------- |
+| component_id       | string         | C1, C2 or C3                  |
+| status             | string         | Declared readiness state      |
+| evidence_reference | string or null | Readiness evidence identifier |
+| reason             | string         | Readiness update explanation  |
+
+### Dependency Readiness States
+
+| State                | Meaning                                |
+| -------------------- | -------------------------------------- |
+| unknown              | Availability not established           |
+| unavailable          | Declared unavailable                   |
+| available_unverified | Available but compatibility unverified |
+| verified             | Compatibility verification declared    |
+
+Verified readiness requires a non-empty
+evidence reference.
+
+Readiness declarations are not independently
+authenticated by the manager.
+
+### ModeTransition Fields
+
+| Field            | Type    | Description                            |
+| ---------------- | ------- | -------------------------------------- |
+| transition_id    | string  | Deterministic transition identifier    |
+| transition_index | integer | Sequential successful transition index |
+| previous_mode    | string  | Previously active mode                 |
+| target_mode      | string  | Newly activated mode                   |
+| reason           | string  | Explicit transition reason             |
+| readiness_digest | string  | SHA-256 dependency readiness digest    |
+
+### ModeSnapshot Fields
+
+| Field                | Type    | Description                      |
+| -------------------- | ------- | -------------------------------- |
+| interface_version    | string  | Mode manager interface version   |
+| active_mode          | string  | Current active mode              |
+| transition_count     | integer | Number of successful transitions |
+| dependencies         | tuple   | Dependency readiness records     |
+| configuration_digest | string  | SHA-256 configuration digest     |
+| state_digest         | string  | SHA-256 state digest             |
+
+### ModeExecutionContext Fields
+
+| Field               | Type    | Description                                |
+| ------------------- | ------- | ------------------------------------------ |
+| context_id          | string  | Deterministic execution context identifier |
+| interface_version   | string  | Mode manager interface version             |
+| operation           | string  | Managed operation type                     |
+| active_mode         | string  | Mode captured before execution             |
+| route_id            | string  | Selected provider or adapter route         |
+| request_id          | string  | Original request identifier                |
+| transition_count    | integer | Transition count before execution          |
+| state_digest        | string  | Pre-execution state digest                 |
+| gateway_receipt_ids | tuple   | Associated gateway receipt identifiers     |
+| fallback_used       | boolean | False                                      |
+
+### Managed Result Structures
+
+| Structure               | Fields                                        |
+| ----------------------- | --------------------------------------------- |
+| ManagedPredictionResult | GatewayPredictionResult, ModeExecutionContext |
+| ManagedAdaptationResult | GatewayAdaptationResult, ModeExecutionContext |
+| ManagedBundleResult     | GatewayBundleResult, ModeExecutionContext     |
+
+### Mode Readiness Assessment
+
+| Field                      | Type    | Description                             |
+| -------------------------- | ------- | --------------------------------------- |
+| mode                       | string  | Assessed execution mode                 |
+| dependency_ready           | boolean | Required dependency readiness satisfied |
+| required_dependencies      | tuple   | Required dependency identifiers         |
+| unverified_dependencies    | tuple   | Dependencies not declared verified      |
+| route_availability_checked | boolean | False                                   |
+
+### Provider Eligibility Assessment
+
+| Field                        | Type    | Description                           |
+| ---------------------------- | ------- | ------------------------------------- |
+| provider_id                  | string  | Selected provider identifier          |
+| mode                         | string  | Active execution mode                 |
+| prediction_origin            | string  | Declared provider prediction origin   |
+| eligible                     | boolean | Mode and readiness policies satisfied |
+| reasons                      | tuple   | Eligibility rejection reasons         |
+| runtime_availability_checked | boolean | False                                 |
+
+### Error Categories
+
+| Exception                | Description                      |
+| ------------------------ | -------------------------------- |
+| ModeConfigurationError   | Invalid mode configuration       |
+| InvalidModeError         | Unsupported execution mode       |
+| ModeTransitionError      | Invalid mode transition          |
+| DependencyReadinessError | Required dependency not verified |
+| ModePolicyError          | Active mode policy violation     |
+| ModeRequestError         | Invalid managed request          |
+| ManagedExecutionError    | Gateway execution failure        |
+
+### ManagedExecutionError Fields
+
+| Field      | Type   | Description                       |
+| ---------- | ------ | --------------------------------- |
+| operation  | string | Failed operation                  |
+| mode       | string | Active mode at execution          |
+| route_id   | string | Selected execution route          |
+| cause_type | string | Underlying gateway exception type |
+
+### Transition Rules
+
+- Standalone is the initial default mode.
+- Transitions require an explicit reason.
+- Same-mode transitions are rejected.
+- Target mode readiness must be satisfied.
+- Rejected transitions preserve current state.
+- Readiness updates do not activate modes.
+- Readiness loss does not trigger fallback.
+
+### External Execution Rules
+
+External adapter execution requires verified
+readiness of the corresponding source component.
+
+External prediction bundles require verified
+C3 readiness.
+
+Integrated mode requires external canonical
+observation and feature origins.
+
+Returned prediction metadata must match the
+active execution mode.
+
+### Provenance Rules
+
+State, transition and execution context
+identifiers are deterministic.
+
+Execution contexts link the pre-execution mode
+state with gateway execution receipts.
+
+These identifiers are not globally unique event
+identifiers or authenticated audit signatures.
+
+### Dataset Preservation
+
+No existing DS01 through DS10 records are
+intentionally modified.
+
+No existing canonical schemas are changed.
+
+Validation reuses the existing mock provider
+and hypothetical external adapter fixtures.
+
+### Research Integrity
+
+Hypothetical readiness declarations are restricted
+to technical validation.
+
+They do not establish actual C1, C2 or C3
+integration readiness.
+
+The manager does not calculate risk scores,
+execute SHAP or LIME, or establish clinical
+validity.
+
+### Implementation Verification
+
+Status: PENDING LOCAL VALIDATION
+
+| Validation                   | Result              |
+| ---------------------------- | ------------------- |
+| Mode manager validator       | Pending             |
+| Supported modes              | Expected 3          |
+| Default mode                 | Expected standalone |
+| Standalone prediction        | Pending             |
+| Hybrid adapter execution     | Pending             |
+| Integrated bundle execution  | Pending             |
+| Readiness loss handling      | Pending             |
+| Explicit recovery            | Pending             |
+| Gateway receipt linkage      | Pending             |
+| New automated tests          | Pending             |
+| Previous regression baseline | 760 passed          |
+| Cumulative regression tests  | Pending             |
+| Gateway regression           | Pending             |
+| Dataset quality audit        | Pending             |
+| Actual upstream readiness    | NOT VERIFIED        |
+
+### Current Limitations
+
+Readiness declarations and transition history
+are maintained in memory.
+
+No independent upstream readiness verification,
+persistent state management or concurrency
+control is implemented.
+
+Mode policy checks are not security authorization.
+
+Post-adaptation policy rejection does not roll
+back completed adapter operations.
+
+### Next Implementation Step
+
+Phase 1.2 Step 12 - Integration Independence Testing.

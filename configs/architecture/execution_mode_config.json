@@ -1,0 +1,38 @@
+{
+  "config_version": "execution-mode-config-v1.0.0",
+  "interface_version": "execution-mode-manager-v1.0.0",
+  "default_mode": "standalone",
+  "allow_automatic_transition": false,
+  "allow_silent_fallback": false,
+  "allow_automatic_retry": false,
+  "require_transition_reason": true,
+  "require_explicit_route_selection": true,
+  "supported_dependencies": ["C1", "C2", "C3"],
+  "modes": {
+    "standalone": {
+      "allowed_prediction_origins": ["simulated", "reference_model"],
+      "allowed_data_origins": ["synthetic"],
+      "allow_external_adapters": false,
+      "allow_external_prediction_bundle": false,
+      "required_verified_dependencies": []
+    },
+    "hybrid": {
+      "allowed_prediction_origins": [
+        "simulated",
+        "reference_model",
+        "external_model"
+      ],
+      "allowed_data_origins": ["synthetic", "external", "mixed"],
+      "allow_external_adapters": true,
+      "allow_external_prediction_bundle": true,
+      "required_verified_dependencies": []
+    },
+    "integrated": {
+      "allowed_prediction_origins": ["external_model"],
+      "allowed_data_origins": ["external"],
+      "allow_external_adapters": true,
+      "allow_external_prediction_bundle": true,
+      "required_verified_dependencies": ["C3"]
+    }
+  }
+}
