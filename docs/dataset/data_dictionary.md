@@ -6101,3 +6101,251 @@ remain unestablished.
 
 Phase 2 Step 2 - Reference Model Feature
 Inventory and Eligibility.
+
+---
+
+## Phase 2 Step 2 - Reference Model Feature Inventory
+
+### Version Information
+
+- Data dictionary version: 0.26.0
+- Configuration version: reference-features-v1.0.0
+- Feature schema ID: c4-reference-features
+- Feature schema version: 1.0.0
+- Target ID: REF-TARGET001
+- Previous regression baseline: 1096
+
+### Purpose
+
+Defines the eligible numerical feature
+representation for controlled independent
+reference model experiments.
+
+### Implementation Files
+
+| Path                                            | Responsibility                             |
+| ----------------------------------------------- | ------------------------------------------ |
+| configs/modeling/reference_feature_config.json  | Feature definitions and eligibility policy |
+| scripts/modeling/reference_features.py          | Inventory and feature vector validation    |
+| scripts/modeling/validate_reference_features.py | Runtime validation                         |
+| tests/modeling/test_reference_features.py       | Automated tests                            |
+| docs/modeling/reference_feature_strategy.md     | Architecture and research methodology      |
+
+### DS10 Inspection Findings
+
+The DS10 generator uses predefined scenario
+trajectories and random noise to generate
+simulated scores.
+
+Actual text, image and behavioral measurement
+features are not available.
+
+DS10 is not suitable as-is for the proposed
+supervised reference model.
+
+Its original simulation and integration
+testing purposes remain unchanged.
+
+### DS10 Field Classification
+
+| Field                     | Classification        |
+| ------------------------- | --------------------- |
+| record_type               | metadata              |
+| window_id                 | metadata              |
+| participant_id            | metadata              |
+| language                  | evaluation_group      |
+| scenario_name             | prohibited            |
+| split                     | partition_metadata    |
+| sequence_index            | prohibited            |
+| window_start              | temporal_metadata     |
+| window_end                | temporal_metadata     |
+| simulated_modality_mask   | availability_metadata |
+| available_modality_count  | availability_metadata |
+| availability_status       | availability_metadata |
+| simulation_status         | simulation_metadata   |
+| simulated_score           | prohibited            |
+| previous_valid_window_id  | temporal_metadata     |
+| score_change              | prohibited            |
+| actual_evidence_available | provenance_metadata   |
+| is_trained_model          | provenance_metadata   |
+| data_origin               | provenance_metadata   |
+| is_clinical_assessment    | provenance_metadata   |
+
+DS10 model feature allowlist: empty.
+
+DS10 supervised training eligibility: False.
+
+### Proposed DS11 Dataset
+
+| Property                | Value                               |
+| ----------------------- | ----------------------------------- |
+| Dataset ID              | DS11                                |
+| Name                    | Synthetic Reference Model Benchmark |
+| Status                  | Proposed                            |
+| Data origin             | synthetic                           |
+| Prediction target       | REF-TARGET001                       |
+| Numerical feature count | 12                                  |
+| Clinical assessment     | False                               |
+| Dataset generated       | False                               |
+
+### Feature Configuration Fields
+
+| Field                  | Type    | Description                         |
+| ---------------------- | ------- | ----------------------------------- |
+| config_version         | string  | Configuration version               |
+| feature_schema_id      | string  | Feature schema identifier           |
+| feature_schema_version | string  | Feature schema version              |
+| source_dataset         | string  | Proposed DS11 benchmark             |
+| dataset_status         | string  | Proposed dataset status             |
+| target_id              | string  | Reference target identifier         |
+| data_origin            | string  | Synthetic origin                    |
+| allow_unknown_features | boolean | False                               |
+| allow_missing_features | boolean | True                                |
+| allow_boolean_values   | boolean | False                               |
+| missing_value          | null    | Missing measurement representation  |
+| is_clinical_assessment | boolean | False                               |
+| ds10_training_eligible | boolean | False                               |
+| ds10_feature_allowlist | array   | Empty allowlist                     |
+| ds10_field_inventory   | object  | Existing DS10 field classifications |
+| features               | array   | Ordered feature definitions         |
+
+### Feature Definition Fields
+
+| Field    | Type   | Description                   |
+| -------- | ------ | ----------------------------- |
+| name     | string | Unique numerical feature name |
+| modality | string | text, image or behavior       |
+| minimum  | number | Inclusive lower bound         |
+| maximum  | number | Inclusive upper bound         |
+| unit     | string | Measurement unit              |
+
+### Ordered Feature Inventory
+
+| Index | Feature                        | Modality | Minimum | Maximum |
+| ----- | ------------------------------ | -------- | ------- | ------- |
+| 0     | text_sentiment_score           | text     | -1      | 1       |
+| 1     | text_negative_affect_score     | text     | 0       | 1       |
+| 2     | text_positive_affect_score     | text     | 0       | 1       |
+| 3     | text_topic_variability         | text     | 0       | 1       |
+| 4     | image_ocr_sentiment_score      | image    | -1      | 1       |
+| 5     | image_visual_affect_score      | image    | 0       | 1       |
+| 6     | image_content_variability      | image    | 0       | 1       |
+| 7     | image_ocr_text_density         | image    | 0       | 1       |
+| 8     | behavior_posting_frequency     | behavior | 0       | 100     |
+| 9     | behavior_activity_variability  | behavior | 0       | 1       |
+| 10    | behavior_interaction_frequency | behavior | 0       | 100     |
+| 11    | behavior_posting_regularity    | behavior | 0       | 1       |
+
+All features are proposed synthetic
+benchmark measurements.
+
+### Ordered Vector Fields
+
+| Field                   | Type    | Description                            |
+| ----------------------- | ------- | -------------------------------------- |
+| feature_schema_id       | string  | Feature schema identifier              |
+| feature_schema_version  | string  | Feature schema version                 |
+| feature_names           | array   | Ordered feature names                  |
+| values                  | array   | Numerical values or null               |
+| availability_mask       | array   | Binary feature availability            |
+| available_feature_count | integer | Available measurement count            |
+| missing_feature_count   | integer | Missing measurement count              |
+| available_modalities    | array   | Modalities containing available values |
+| modality_feature_counts | object  | Available feature counts by modality   |
+| input_status            | string  | available or insufficient_input        |
+
+### DS10 Inspection Output Fields
+
+| Field                        | Type    | Description                     |
+| ---------------------------- | ------- | ------------------------------- |
+| dataset_id                   | string  | DS10                            |
+| record_count                 | integer | Inspected nonblank records      |
+| expected_field_count         | integer | Expected field inventory size   |
+| observed_field_count         | integer | Observed unique fields          |
+| unexpected_fields            | array   | Unexpected record fields        |
+| missing_fields               | array   | Missing required fields         |
+| invalid_records              | integer | Records failing selected checks |
+| inventory_matches            | boolean | Inventory verification result   |
+| eligible_model_features      | array   | Empty allowlist                 |
+| supervised_training_eligible | boolean | False                           |
+| decision                     | string  | Suitability decision            |
+
+### Missing Value Semantics
+
+Null represents a missing measurement.
+
+Zero represents an available measurement.
+
+All configured feature keys are required.
+
+Unknown keys are rejected.
+
+All-missing vectors are marked as
+insufficient_input.
+
+### Target Leakage Policy
+
+Only explicitly allowlisted feature values
+may enter the ordered numerical vector.
+
+Direct target fields, identifiers, simulated
+scores, scenario identities and future
+information are excluded.
+
+Indirect target leakage and generator-level
+dependencies remain subject to assessment.
+
+### Dataset Preservation
+
+The existing DS10 temporal window file
+is inspected in read-only mode.
+
+The runtime validator compares file
+SHA256 digests before and after inspection.
+
+DS11 generation is not performed.
+
+### Implementation Verification
+
+Status: PENDING LOCAL VALIDATION
+
+| Verification                 | Result        |
+| ---------------------------- | ------------- |
+| Feature configuration        | Pending       |
+| DS10 records inspected       | Pending       |
+| DS10 observed fields         | Pending       |
+| DS10 training exclusion      | Pending       |
+| Feature allowlist            | Pending       |
+| Proposed feature count       | 12            |
+| Deterministic feature order  | Pending       |
+| Missing modality handling    | Pending       |
+| Prohibited feature rejection | Pending       |
+| Numerical range validation   | Pending       |
+| DS10 asset preservation      | Pending       |
+| Previous regression baseline | 1096          |
+| Additional modeling tests    | Pending       |
+| Cumulative regression tests  | Pending       |
+| DS11 generation              | Not performed |
+| Model training               | Not performed |
+| Generator-level leakage      | Not evaluated |
+| Clinical assessment          | False         |
+
+### Research Limitations
+
+The proposed numerical features are
+experimental synthetic measurements.
+
+Their relationship to actual mental health
+outcomes has not been established.
+
+Feature allowlist validation does not
+establish complete leakage prevention.
+
+Actual dataset generation, label suitability,
+preprocessing and model evaluation remain
+pending.
+
+### Next Implementation Step
+
+Phase 2 Step 3 - Dataset and Label Suitability
+and Synthetic Reference Benchmark Generation.

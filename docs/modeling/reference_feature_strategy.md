@@ -1,0 +1,249 @@
+# Component 4 - Reference Model Feature Strategy
+
+## 1. Document Information
+
+- Project: J26-IT-388
+- Component: C4
+- Phase: 2
+- Step: 2
+- Configuration version: reference-features-v1.0.0
+- Feature schema ID: c4-reference-features
+- Feature schema version: 1.0.0
+- Previous regression baseline: 1096
+- Implementation verification: Pending local validation
+
+## 2. Purpose
+
+Establishes a versioned feature inventory,
+explicit feature eligibility policy and
+ordered numerical representation for
+independent reference model development.
+
+## 3. DS10 Source Inspection
+
+The DS10 inspection included example records,
+generation configuration, generation manifest
+and generator source code.
+
+DS10 contains 300 synthetic participants
+and 3600 temporal windows according to
+the supplied generation manifest.
+
+The generator creates simulated scores
+from predefined scenario trajectories
+and bounded random noise.
+
+Modality availability masks represent
+simulated availability rather than
+measured modality content.
+
+## 4. DS10 Suitability Decision
+
+Status: NOT_SUITABLE_AS_IS.
+
+DS10 does not contain eligible numerical
+measurement features for the proposed
+reference model.
+
+Its existing simulated scores must not
+be treated as independent research labels.
+
+DS10 remains suitable for its original
+simulation and technical testing purposes.
+
+The original dataset will be preserved.
+
+## 5. Proposed DS11 Benchmark
+
+Dataset ID: DS11.
+
+Proposed name: Synthetic Reference Model Benchmark.
+
+The benchmark will contain synthetic numerical
+measurements and separately stored reference
+labels.
+
+DS11 generation is not performed in this step.
+
+## 6. Feature Schema
+
+Feature schema ID: c4-reference-features.
+
+Feature schema version: 1.0.0.
+
+The initial feature representation contains
+12 numerical features across three modalities.
+
+## 7. Text Features
+
+- text_sentiment_score
+- text_negative_affect_score
+- text_positive_affect_score
+- text_topic_variability
+
+## 8. Image Features
+
+- image_ocr_sentiment_score
+- image_visual_affect_score
+- image_content_variability
+- image_ocr_text_density
+
+## 9. Behavioral Features
+
+- behavior_posting_frequency
+- behavior_activity_variability
+- behavior_interaction_frequency
+- behavior_posting_regularity
+
+## 10. Feature Interpretation
+
+All proposed feature values are synthetic
+benchmark measurements.
+
+They are not validated clinical indicators
+or actual extracted social media measurements.
+
+The feature definitions must not be used
+to infer a real person's mental health status.
+
+## 11. Feature Eligibility
+
+Only explicitly allowlisted numerical
+features may enter the model input vector.
+
+Unknown feature keys are rejected.
+
+Metadata, identifiers, labels, simulated
+predictions and future information are
+excluded from the input representation.
+
+## 12. Missing Feature Handling
+
+A missing measurement is represented by null.
+
+Zero represents an available numerical value.
+
+Every configured feature key must be present,
+even when its value is null.
+
+All-missing vectors are marked as
+insufficient_input.
+
+No imputation is performed in this step.
+
+## 13. Numerical Validation
+
+Feature values must satisfy configured
+inclusive numerical bounds.
+
+Boolean values, strings, non-finite values
+and unsupported data types are rejected.
+
+## 14. Deterministic Feature Order
+
+Feature order is defined by the configuration
+array rather than dictionary insertion order.
+
+The same feature mapping produces the same
+ordered vector regardless of input key order.
+
+## 15. Feature Availability
+
+The ordered vector includes a binary
+availability mask, available and missing
+feature counts, available modalities and
+per-modality feature counts.
+
+Availability metadata is not automatically
+included in the model input values.
+
+## 16. Target Leakage Prevention
+
+The explicit allowlist prevents direct
+inclusion of unauthorized target-related
+fields in the numerical representation.
+
+This does not establish the absence of
+indirect or generator-level target leakage.
+
+Generator dependencies and preprocessing
+must be assessed separately.
+
+## 17. Dataset Preservation
+
+The implementation reads the existing DS10
+temporal window file without intentionally
+modifying it.
+
+The runtime validator compares SHA256
+digests before and after inspection.
+
+This check covers the temporal window file
+during the validation run.
+
+## 18. Architecture
+
+DS10 inspection
+-> Feature eligibility decision
+-> Separate DS11 benchmark proposal
+-> Versioned feature configuration
+-> Feature value validation
+-> Ordered vector construction
+-> Future dataset generation
+-> Future preprocessing and model training
+
+## 19. Research Relevance
+
+The fixed feature schema supports controlled
+model comparison, later feature attribution,
+modality aggregation and evidence alignment.
+
+Actual SHAP and LIME generation remains pending.
+
+## 20. Validation Commands
+
+    python scripts/modeling/validate_reference_features.py
+
+    python -m pytest tests/modeling/test_reference_features.py -v
+
+    python -m pytest tests/dataset tests/architecture tests/modeling -q
+
+## 21. Verification Status
+
+Status: PENDING LOCAL VALIDATION.
+
+Previous verified regression baseline: 1096.
+
+DS10 source inspection: Completed.
+
+DS10 full-record inventory validation: Pending.
+
+Proposed numerical features: 12.
+
+DS11 dataset generation: Not performed.
+
+Model training: Not performed.
+
+Generator-level leakage: Not evaluated.
+
+Clinical assessment: False.
+
+## 22. Current Limitations
+
+The proposed features are synthetic
+experimental design choices.
+
+Their empirical or clinical validity has
+not been established.
+
+Feature range validation does not prove
+source authenticity or measurement validity.
+
+The DS11 generator, label alignment,
+participant partitions and preprocessing
+pipeline remain pending.
+
+## 23. Next Implementation Step
+
+Phase 2 Step 3 - Dataset and Label Suitability
+and Synthetic Reference Benchmark Generation.

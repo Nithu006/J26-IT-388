@@ -1,0 +1,124 @@
+{
+  "config_version": "reference-features-v1.0.0",
+  "feature_schema_id": "c4-reference-features",
+  "feature_schema_version": "1.0.0",
+  "source_dataset": "DS11",
+  "dataset_status": "proposed",
+  "target_id": "REF-TARGET001",
+  "data_origin": "synthetic",
+  "allow_unknown_features": false,
+  "allow_missing_features": true,
+  "allow_boolean_values": false,
+  "missing_value": null,
+  "is_clinical_assessment": false,
+  "ds10_training_eligible": false,
+  "ds10_feature_allowlist": [],
+  "ds10_field_inventory": {
+    "record_type": "metadata",
+    "window_id": "metadata",
+    "participant_id": "metadata",
+    "language": "evaluation_group",
+    "scenario_name": "prohibited",
+    "split": "partition_metadata",
+    "sequence_index": "prohibited",
+    "window_start": "temporal_metadata",
+    "window_end": "temporal_metadata",
+    "simulated_modality_mask": "availability_metadata",
+    "available_modality_count": "availability_metadata",
+    "availability_status": "availability_metadata",
+    "simulation_status": "simulation_metadata",
+    "simulated_score": "prohibited",
+    "previous_valid_window_id": "temporal_metadata",
+    "score_change": "prohibited",
+    "actual_evidence_available": "provenance_metadata",
+    "is_trained_model": "provenance_metadata",
+    "data_origin": "provenance_metadata",
+    "is_clinical_assessment": "provenance_metadata"
+  },
+  "features": [
+    {
+      "name": "text_sentiment_score",
+      "modality": "text",
+      "minimum": -1.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "text_negative_affect_score",
+      "modality": "text",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "text_positive_affect_score",
+      "modality": "text",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "text_topic_variability",
+      "modality": "text",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_ocr_sentiment_score",
+      "modality": "image",
+      "minimum": -1.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_visual_affect_score",
+      "modality": "image",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_content_variability",
+      "modality": "image",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_ocr_text_density",
+      "modality": "image",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "behavior_posting_frequency",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "unit": "posts_per_week"
+    },
+    {
+      "name": "behavior_activity_variability",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "behavior_interaction_frequency",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "unit": "interactions_per_week"
+    },
+    {
+      "name": "behavior_posting_regularity",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    }
+  ]
+}
