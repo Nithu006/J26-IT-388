@@ -1,0 +1,78 @@
+{
+  "interface_version": "phase1-readiness-v1.0.0",
+  "project_id": "J26-IT-388",
+  "component_id": "C4",
+  "phase": "1.2",
+  "step": 13,
+  "overall_status": "READY_WITH_LIMITATIONS",
+  "phase1_technical_foundation_complete": true,
+  "phase2_independent_development_ready": true,
+  "actual_external_integration_ready": false,
+  "clinical_deployment_ready": false,
+  "requirements_count": 30,
+  "requirements_by_component": {
+    "C1": 8,
+    "C2": 8,
+    "C3": 14
+  },
+  "checks": [
+    {
+      "check": "integration_requirements",
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "check": "canonical_contract_inventory",
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "check": "independence_report",
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "check": "regression_suite",
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "check": "existing_validators",
+      "status": "PASS",
+      "errors": []
+    }
+  ],
+  "regression": {
+    "exit_code": 0,
+    "passed": 1053,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "validator_exit_codes": {
+    "execution_mode_manager": 0,
+    "integration_gateway": 0,
+    "dataset_quality": 0
+  },
+  "monitored_assets": 41,
+  "asset_manifest_digest": "e3b872d73fc0084be501a1a84f6645d4467b5e8a152bc18daa84d9d45318fcd6",
+  "verification_boundaries": {
+    "actual_upstream_compatibility": "NOT_VERIFIED",
+    "actual_trained_model_execution": false,
+    "actual_explanation_generation": false,
+    "clinical_assessment": false,
+    "synthetic_data_is_clinical_ground_truth": false
+  },
+  "next_phase": "Phase 2 - Independent Reference Model",
+  "limitations": [
+    "External component compatibility is unverified.",
+    "Regression results establish tested software behavior.",
+    "Synthetic data is not clinical ground truth.",
+    "Actual model training and explanation evaluation remain pending.",
+    "Report digests are not authenticated signatures.",
+    "Phase 2 readiness does not imply research or ethics approval."
+  ],
+  "report_digest": "a3e39c3004efdda0e9543a01d40360fab166ad91414d976de1e18fbc0571fc99"
+}
