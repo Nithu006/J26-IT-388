@@ -1,0 +1,332 @@
+{
+  "report_version": "1.0.0",
+  "interface_version": "integration-independence-v1.0.0",
+  "project_id": "J26-IT-388",
+  "component_id": "C4",
+  "phase": "1.2",
+  "step": 12,
+  "previous_regression_baseline": 905,
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "summary": {
+    "total_scenarios": 18,
+    "passed": 18,
+    "failed": 0,
+    "asset_preservation": true,
+    "assets_before": 41,
+    "assets_after": 41
+  },
+  "asset_integrity": {
+    "before_digest": "e3b872d73fc0084be501a1a84f6645d4467b5e8a152bc18daa84d9d45318fcd6",
+    "after_digest": "e3b872d73fc0084be501a1a84f6645d4467b5e8a152bc18daa84d9d45318fcd6",
+    "changes": {
+      "added": [],
+      "removed": [],
+      "modified": []
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "IIT001",
+      "name": "Standalone with unknown dependencies",
+      "category": "independence",
+      "status": "PASS",
+      "details": {
+        "active_mode": "standalone",
+        "external_dependencies_verified": 0,
+        "prediction_status": "generated",
+        "score": 0.2
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT002",
+      "name": "Standalone with unavailable dependencies",
+      "category": "independence",
+      "status": "PASS",
+      "details": {
+        "unavailable_dependencies": 3,
+        "prediction_status": "generated",
+        "active_mode": "standalone"
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT003",
+      "name": "All mock scenario positions",
+      "category": "independence",
+      "status": "PASS",
+      "details": {
+        "scenarios": 6,
+        "positions_validated": 36,
+        "scores": {
+          "gradual_increase": [
+            0.2,
+            0.28,
+            0.39,
+            0.51,
+            0.63,
+            0.74
+          ],
+          "gradual_decrease": [
+            0.76,
+            0.64,
+            0.53,
+            0.4,
+            0.29,
+            0.21
+          ],
+          "stable_low": [
+            0.22,
+            0.21,
+            0.23,
+            0.22,
+            0.2,
+            0.22
+          ],
+          "sudden_increase_recovery": [
+            0.2,
+            0.22,
+            0.81,
+            0.62,
+            0.38,
+            0.25
+          ],
+          "fluctuating": [
+            0.25,
+            0.6,
+            0.35,
+            0.67,
+            0.3,
+            0.48
+          ],
+          "persistent_elevated": [
+            0.7,
+            0.72,
+            0.69,
+            0.75,
+            0.73,
+            0.74
+          ]
+        },
+        "actual_longitudinal_inference": false
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT004",
+      "name": "Deterministic cross-layer execution",
+      "category": "reproducibility",
+      "status": "PASS",
+      "details": {
+        "prediction_id": "MOCK-PRD-2392421a72b4fe780bcc368c4ccc30c4",
+        "context_id": "MODE-CTX-518f1cb0145cebc0d5d0ab7f85b45a5d",
+        "deterministic": true
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT005",
+      "name": "Partial modality availability",
+      "category": "missing_input",
+      "status": "PASS",
+      "details": {
+        "available_features": 2,
+        "available_modalities": [
+          "behavior"
+        ],
+        "prediction_status": "generated"
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT006",
+      "name": "Complete feature unavailability",
+      "category": "missing_input",
+      "status": "PASS",
+      "details": {
+        "available_features": 0,
+        "prediction_status": "insufficient_input",
+        "score": null
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT007",
+      "name": "Canonical contract consistency",
+      "category": "contract_integrity",
+      "status": "PASS",
+      "details": {
+        "validated_boundaries": [
+          "observation",
+          "feature_set",
+          "prediction",
+          "model_capability",
+          "model_alignment"
+        ],
+        "boundary_count": 5,
+        "contract_consistency": true
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT008",
+      "name": "Execution provenance linkage",
+      "category": "provenance",
+      "status": "PASS",
+      "details": {
+        "request_id": "MOCK-REQ001",
+        "route_id": "c4-mock-provider",
+        "context_id": "MODE-CTX-518f1cb0145cebc0d5d0ab7f85b45a5d",
+        "receipt_id": "GW-RCP-c31b13da6f3a00aa37b602ccf58786ba",
+        "state_digest": "fa55f7ff468109f1b8f6fffa0c8781946a87ae518ac29d1f94511cfd36495e35",
+        "fallback_used": false
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT009",
+      "name": "Standalone external adapter isolation",
+      "category": "mode_isolation",
+      "status": "PASS",
+      "details": {
+        "adapter_execution_count": 0,
+        "external_route_blocked": true
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT010",
+      "name": "Unverified integrated transition",
+      "category": "mode_isolation",
+      "status": "PASS",
+      "details": {
+        "transition_rejected": true,
+        "active_mode": "standalone",
+        "state_preserved": true
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT011",
+      "name": "Hybrid selective integration",
+      "category": "external_fixture",
+      "status": "PASS",
+      "details": {
+        "active_mode": "hybrid",
+        "adapted_component": "C1",
+        "C2_readiness": "unknown",
+        "C3_readiness": "unknown",
+        "fixture_only": true
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT012",
+      "name": "Integrated external prediction bundle",
+      "category": "external_fixture",
+      "status": "PASS",
+      "details": {
+        "active_mode": "integrated",
+        "prediction_origin": "external_model",
+        "receipt_count": 2,
+        "fixture_only": true,
+        "actual_model_execution": false
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT013",
+      "name": "Integrated dependency readiness loss",
+      "category": "failure_isolation",
+      "status": "PASS",
+      "details": {
+        "execution_blocked": true,
+        "active_mode_preserved": true,
+        "automatic_fallback": false
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT014",
+      "name": "Explicit standalone recovery",
+      "category": "recovery",
+      "status": "PASS",
+      "details": {
+        "previous_mode": "integrated",
+        "recovered_mode": "standalone",
+        "prediction_status": "generated",
+        "explicit_transition": true
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT015",
+      "name": "Provider failure without substitution",
+      "category": "failure_isolation",
+      "status": "PASS",
+      "details": {
+        "selected_provider_executions": 0,
+        "alternative_provider_executions": 0,
+        "failure_type": "GatewayExecutionError",
+        "silent_fallback": false
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT016",
+      "name": "Partial external bundle failure",
+      "category": "failure_isolation",
+      "status": "PASS",
+      "details": {
+        "bundle_success": false,
+        "failure_stage": "capability_adaptation",
+        "completed_receipts": 1,
+        "automatic_retry": false
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT017",
+      "name": "Simulated explanation eligibility",
+      "category": "research_integrity",
+      "status": "PASS",
+      "details": {
+        "prediction_origin": "simulated",
+        "eligible_explanation_methods": 0,
+        "actual_attribution_generated": false
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "IIT018",
+      "name": "Input and response preservation",
+      "category": "data_integrity",
+      "status": "PASS",
+      "details": {
+        "request_preserved": true,
+        "response_isolation": true,
+        "asset_preservation_checked_by_runner": true
+      },
+      "error": null
+    }
+  ],
+  "verification_boundaries": {
+    "actual_upstream_compatibility": "NOT_VERIFIED",
+    "actual_trained_model_execution": false,
+    "actual_explanation_generation": false,
+    "clinical_assessment": false,
+    "external_readiness_fixture_only": true,
+    "real_world_generalization": "NOT_EVALUATED"
+  },
+  "limitations": [
+    "External integration uses hypothetical fixtures.",
+    "Mock scores are not trained-model predictions.",
+    "Scenario positions are not actual longitudinal inference.",
+    "Asset hashes cover selected local directories only.",
+    "Asset preservation is measured during this run.",
+    "No clinical or expert validation is established.",
+    "No actual SHAP or LIME attribution is generated.",
+    "No network or concurrent execution testing is performed."
+  ],
+  "report_digest": "66db5d17bc957adc52c23220c89e9ae706617632bfe542c58e63be0dac852f57"
+}
