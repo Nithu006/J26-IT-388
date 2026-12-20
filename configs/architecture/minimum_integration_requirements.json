@@ -1,0 +1,86 @@
+{
+  "requirements_version": "minimum-integration-v1.0.0",
+  "project_id": "J26-IT-388",
+  "component_id": "C4",
+  "development_strategy": "standalone_first",
+  "silent_fallback_allowed": false,
+  "components": {
+    "C1": {
+      "dependency_type": "indirect",
+      "verification_status": "unverified",
+      "requirements": {
+        "C1-REQ001": "Stable participant and observation identifiers",
+        "C1-REQ002": "Text evidence identifiers",
+        "C1-REQ003": "Language metadata",
+        "C1-REQ004": "Event and availability timestamps",
+        "C1-REQ005": "Named numerical text features",
+        "C1-REQ006": "Extraction method and version",
+        "C1-REQ007": "Missing feature and evidence status",
+        "C1-REQ008": "Feature to source evidence traceability"
+      }
+    },
+    "C2": {
+      "dependency_type": "indirect",
+      "verification_status": "unverified",
+      "requirements": {
+        "C2-REQ001": "Stable participant and observation identifiers",
+        "C2-REQ002": "Observation window boundaries",
+        "C2-REQ003": "Behavioral evidence identifiers",
+        "C2-REQ004": "Named behavioral features",
+        "C2-REQ005": "Feature units and aggregation methods",
+        "C2-REQ006": "Extraction method and version",
+        "C2-REQ007": "Missing data and availability status",
+        "C2-REQ008": "Prediction cutoff and temporal provenance"
+      }
+    },
+    "C3": {
+      "dependency_type": "direct",
+      "verification_status": "unverified",
+      "requirements": {
+        "C3-REQ001": "Canonical prediction identifiers",
+        "C3-REQ002": "Participant observation and feature linkage",
+        "C3-REQ003": "Target definitions and score semantics",
+        "C3-REQ004": "Model identity version and family",
+        "C3-REQ005": "Ordered model input features",
+        "C3-REQ006": "Preprocessing pipeline and version",
+        "C3-REQ007": "Missing input handling policy",
+        "C3-REQ008": "Callable prediction interface",
+        "C3-REQ009": "Model artifact or controlled model access",
+        "C3-REQ010": "Suitable background or reference data",
+        "C3-REQ011": "Model capability declaration",
+        "C3-REQ012": "Reproducible prediction example",
+        "C3-REQ013": "Feature modality and evidence mapping",
+        "C3-REQ014": "Runtime environment and dependencies"
+      }
+    }
+  },
+  "canonical_contracts": {
+    "observation": "observation-v1.0.0",
+    "feature_set": "feature-v1.0.0",
+    "prediction": "prediction-v1.0.0",
+    "model_capability": "model-capability-v1.0.0",
+    "explanation": "explanation-v1.0.0"
+  },
+  "acceptance_gates": [
+    "data_contract_acceptance",
+    "feature_alignment",
+    "prediction_reproducibility",
+    "explainability_compatibility",
+    "research_evaluation"
+  ],
+  "phase2_prerequisites": {
+    "minimum_regression_baseline": 988,
+    "expected_independence_scenarios": 18,
+    "require_asset_preservation": true,
+    "require_zero_scenario_failures": true,
+    "require_zero_regression_failures": true,
+    "require_verified_external_dependencies": false
+  },
+  "research_boundaries": {
+    "actual_upstream_compatibility": "NOT_VERIFIED",
+    "actual_trained_model_execution": false,
+    "actual_explanation_generation": false,
+    "clinical_assessment": false,
+    "synthetic_data_is_clinical_ground_truth": false
+  }
+}
