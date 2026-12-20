@@ -1,0 +1,52 @@
+{
+  "config_version": "reference-target-v1.0.0",
+  "target_schema_id": "c4-reference-targets",
+  "target_schema_version": "1.0.0",
+  "target_id": "REF-TARGET001",
+  "target_name": "synthetic_elevated_state",
+  "learning_task": "binary_classification",
+  "prediction_unit": "participant_observation_window",
+  "prediction_horizon": "current_window",
+  "label_definition": {
+    "source": "synthetic_reference_state",
+    "source_minimum": 0.0,
+    "source_maximum": 1.0,
+    "positive_threshold": 0.6,
+    "positive_operator": "greater_than_or_equal",
+    "negative_class": 0,
+    "positive_class": 1,
+    "missing_label_policy": "exclude_from_supervised_training"
+  },
+  "output_definition": {
+    "score_semantics": "probability",
+    "positive_class": 1,
+    "calibration_status": "not_evaluated"
+  },
+  "dataset_policy": {
+    "candidate_dataset": "DS10",
+    "dataset_suitability": "pending",
+    "allow_simulated_prediction_as_label": false,
+    "allow_real_person_assessment": false,
+    "allow_synthetic_as_clinical_ground_truth": false,
+    "require_label_provenance": true,
+    "require_participant_split": true,
+    "require_train_only_preprocessing": true
+  },
+  "prohibited_feature_categories": [
+    "synthetic_reference_state",
+    "target_label",
+    "simulated_prediction",
+    "scenario_identity",
+    "participant_identity",
+    "split_assignment",
+    "future_information",
+    "downstream_explanation"
+  ],
+  "candidate_models": ["logistic_regression", "random_forest"],
+  "research_boundaries": {
+    "data_origin": "synthetic",
+    "clinical_assessment": false,
+    "clinical_validation": false,
+    "empirical_label_validation": false
+  }
+}
