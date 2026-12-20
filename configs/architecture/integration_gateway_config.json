@@ -1,0 +1,19 @@
+{
+  "config_version": "integration-gateway-config-v1.0.0",
+  "interface_version": "integration-gateway-v1.0.0",
+  "routing_strategy": "explicit",
+  "default_execution_mode": "standalone",
+  "supported_execution_modes": ["standalone", "hybrid", "integrated"],
+  "allow_silent_fallback": false,
+  "allow_automatic_retry": false,
+  "allow_duplicate_registration": false,
+  "require_contract_validation": true,
+  "require_descriptor_consistency": true,
+  "record_execution_receipts": true,
+  "record_raw_payloads_in_receipts": false,
+  "supported_operations": [
+    "prediction",
+    "adaptation",
+    "external_prediction_bundle"
+  ]
+}

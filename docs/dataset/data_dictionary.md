@@ -4627,3 +4627,322 @@ are deferred to later implementation steps.
 ### Next Implementation Step
 
 Phase 1.2 Step 10 - Integration Gateway.
+
+---
+
+## Phase 1.2 Step 10 - Integration Gateway
+
+### Version Information
+
+- Data dictionary version: 0.21.0
+- Gateway interface: integration-gateway-v1.0.0
+- Configuration: integration-gateway-config-v1.0.0
+- Previous verified regression baseline: 646 tests
+
+### Purpose
+
+The Integration Gateway provides a common
+execution interface for registered prediction
+providers and external adapters.
+
+It reuses existing canonical contract
+validation and execution boundaries.
+
+### Implementation Files
+
+| Path                                                 | Purpose                              |
+| ---------------------------------------------------- | ------------------------------------ |
+| configs/architecture/integration_gateway_config.json | Gateway policy configuration         |
+| scripts/architecture/integration_gateway.py          | Registry and execution orchestration |
+| scripts/architecture/validate_integration_gateway.py | Gateway validation                   |
+| tests/architecture/test_integration_gateway.py       | Automated tests                      |
+| docs/architecture/integration_gateway.md             | Architecture documentation           |
+
+### Gateway Operations
+
+| Operation                  | Description                                           |
+| -------------------------- | ----------------------------------------------------- |
+| prediction                 | Execute a registered prediction provider              |
+| adaptation                 | Execute a registered external adapter                 |
+| external_prediction_bundle | Coordinate prediction and model capability adaptation |
+
+### Registry Structures
+
+The gateway maintains separate in-memory
+registries for prediction providers and
+external adapters.
+
+Each registered route retains its implementation
+instance and validated descriptor snapshot.
+
+Duplicate identifiers within the same registry
+are rejected.
+
+### ExecutionReceipt Fields
+
+| Field            | Type           | Description                                |
+| ---------------- | -------------- | ------------------------------------------ |
+| receipt_id       | string         | Deterministic execution receipt identifier |
+| gateway_version  | string         | Gateway interface version                  |
+| operation        | string         | prediction or adaptation                   |
+| request_id       | string         | Original request identifier                |
+| route_id         | string         | Executed provider or adapter identifier    |
+| route_version    | string         | Registered implementation version          |
+| execution_mode   | string or null | Prediction mode or null for adaptation     |
+| execution_status | string         | completed for successful execution         |
+| input_digest     | string         | SHA-256 execution input digest             |
+| output_digest    | string         | SHA-256 execution output digest            |
+| fallback_used    | boolean        | False                                      |
+| retry_count      | integer        | Zero                                       |
+
+### GatewayPredictionResult Fields
+
+| Field    | Type               | Description                   |
+| -------- | ------------------ | ----------------------------- |
+| response | PredictionResponse | Validated provider response   |
+| receipt  | ExecutionReceipt   | Prediction execution metadata |
+
+### GatewayAdaptationResult Fields
+
+| Field   | Type             | Description                    |
+| ------- | ---------------- | ------------------------------ |
+| result  | AdapterResult    | Validated canonical adaptation |
+| receipt | ExecutionReceipt | Adapter execution metadata     |
+
+### ExternalPredictionBundleRequest Fields
+
+| Field                 | Type           | Description                      |
+| --------------------- | -------------- | -------------------------------- |
+| bundle_id             | string         | Bundle correlation identifier    |
+| prediction_adapter_id | string         | Registered C3 prediction adapter |
+| capability_adapter_id | string         | Registered C3 capability adapter |
+| prediction_record     | ExternalRecord | External prediction payload      |
+| capability_record     | ExternalRecord | External capability payload      |
+| observation           | object         | Canonical observation            |
+| feature_set           | object         | Canonical feature set            |
+
+### GatewayBundleResult Fields
+
+| Field                 | Type          | Description                      |
+| --------------------- | ------------- | -------------------------------- |
+| bundle_id             | string        | Original bundle identifier       |
+| prediction            | object        | Validated canonical prediction   |
+| model_capability      | object        | Validated canonical capability   |
+| prediction_adaptation | AdapterResult | Prediction mapping result        |
+| capability_adaptation | AdapterResult | Capability mapping result        |
+| receipts              | tuple         | Two completed execution receipts |
+| bundle_digest         | string        | SHA-256 bundle digest            |
+
+### Error Categories
+
+| Exception                 | Description                           |
+| ------------------------- | ------------------------------------- |
+| GatewayConfigurationError | Invalid gateway configuration         |
+| GatewayRegistrationError  | Invalid or duplicate registration     |
+| GatewayRoutingError       | Unknown or unsupported route          |
+| GatewayRequestError       | Invalid gateway request               |
+| GatewayDescriptorError    | Registered descriptor inconsistency   |
+| GatewayExecutionError     | Provider or adapter execution failure |
+| GatewayBundleError        | External bundle execution failure     |
+
+### GatewayExecutionError Metadata
+
+| Field      | Type   | Description               |
+| ---------- | ------ | ------------------------- |
+| operation  | string | Failed operation          |
+| route_id   | string | Selected route            |
+| request_id | string | Request identifier        |
+| cause_type | string | Underlying exception type |
+
+### GatewayBundleError Metadata
+
+| Field              | Type   | Description                    |
+| ------------------ | ------ | ------------------------------ |
+| bundle_id          | string | Failed bundle identifier       |
+| stage              | string | Failed execution stage         |
+| cause_type         | string | Underlying exception type      |
+| completed_receipts | tuple  | Receipts from completed stages |
+
+### Execution Rules
+
+- Route selection is explicit.
+- Existing canonical validators remain active.
+- Registered descriptors must remain consistent.
+- Original input records are preserved.
+- Successful results include execution receipts.
+- Silent fallback is prohibited.
+- Automatic retries are prohibited.
+- Partial bundles are not returned as successful
+  completed bundles.
+
+### Execution Status Semantics
+
+A completed gateway execution indicates
+successful return of a valid canonical result.
+
+It does not imply that a prediction was generated.
+
+Prediction status remains independently defined
+by the canonical prediction contract.
+
+### Digest and Provenance Rules
+
+Execution digests use SHA-256 over deterministic
+JSON serialization.
+
+Receipts retain request and route identifiers
+without embedding raw evidence payloads.
+
+Receipt identifiers are deterministic and
+are not unique execution event identifiers.
+
+Digests do not independently establish
+source authenticity, authorization or consent.
+
+### Dataset Preservation
+
+No existing DS01 through DS10 dataset records
+are intentionally modified.
+
+No canonical dataset schemas are changed.
+
+Validation reuses existing mock provider and
+hypothetical external adapter fixtures.
+
+### Research Integrity
+
+The gateway performs software orchestration
+and canonical validation.
+
+It does not independently execute a trained
+model, calculate actual SHAP or LIME values,
+or establish clinical validity.
+
+Hypothetical external fixtures remain restricted
+to technical integration testing.
+
+### Implementation Verification
+
+Status: COMPLETED
+
+The Integration Gateway implementation was
+successfully validated in the J26-IT-388
+development workspace.
+
+#### Gateway Validation Results
+
+| Validation                       | Result |
+| -------------------------------- | ------ |
+| Gateway validator                | PASSED |
+| Provider registration            | PASSED |
+| Standalone prediction            | PASSED |
+| Deterministic execution          | PASSED |
+| Execution receipt                | PASSED |
+| Insufficient input handling      | PASSED |
+| Duplicate registration rejection | PASSED |
+| Unknown route rejection          | PASSED |
+| Unavailable provider handling    | PASSED |
+| External prediction bundle       | PASSED |
+| Model alignment                  | PASSED |
+| Partial bundle failure handling  | PASSED |
+
+#### External Adapter Execution
+
+| Component | Record type      | Result |
+| --------- | ---------------- | ------ |
+| C1        | Observation      | PASSED |
+| C1        | Feature set      | PASSED |
+| C2        | Observation      | PASSED |
+| C2        | Feature set      | PASSED |
+| C3        | Prediction       | PASSED |
+| C3        | Model capability | PASSED |
+
+#### Gateway Runtime Verification
+
+| Property                       | Result                     |
+| ------------------------------ | -------------------------- |
+| Interface version              | integration-gateway-v1.0.0 |
+| Registered providers           | 1                          |
+| Registered adapters            | 6                          |
+| Hypothetical adapter cases     | 6/6 passed                 |
+| Standalone example score       | 0.2                        |
+| Successful bundle receipts     | 2                          |
+| Routing strategy               | Explicit                   |
+| Silent fallback                | Disabled                   |
+| Automatic retry                | Disabled                   |
+| Actual upstream compatibility  | NOT VERIFIED               |
+| Actual trained model execution | False                      |
+| Clinical assessment            | False                      |
+
+The standalone example score is generated by
+the deterministic mock prediction provider.
+
+It does not represent a trained-model prediction,
+clinical probability or validated mental health
+risk estimate.
+
+#### Automated Regression Results
+
+| Metric                          | Result        |
+| ------------------------------- | ------------- |
+| Previous verified baseline      | 646 tests     |
+| Net increase in automated tests | 114           |
+| Cumulative passing tests        | 760           |
+| Failed tests                    | 0             |
+| Execution duration              | 54.48 seconds |
+
+The combined dataset and architecture regression
+suite completed without reported failures.
+
+Separate execution of the previous standalone
+mock and external adapter validators was not
+independently confirmed in the supplied output.
+
+#### Dataset Quality Audit
+
+| Metric         | Result                |
+| -------------- | --------------------- |
+| Total checks   | 16                    |
+| Passed         | 9                     |
+| Failed         | 0                     |
+| Warnings       | 1                     |
+| Not evaluated  | 6                     |
+| Overall status | PASS_WITH_LIMITATIONS |
+
+The existing synthetic scenario overlap warning
+remains documented under DQ010.
+
+DQ011 through DQ016 remain unevaluated pending
+the relevant model development, integration
+and research evaluation phases.
+
+#### Research Integrity
+
+Successful gateway validation establishes tested
+software orchestration, explicit routing,
+canonical validation reuse, execution receipt
+generation and hypothetical adapter integration.
+
+It does not establish actual upstream component
+compatibility, predictive accuracy, explanation
+fidelity or clinical validity.
+
+Execution receipts are deterministic integrity
+metadata rather than authenticated audit records
+or unique execution event identifiers.
+
+### Limitations
+
+Registries and execution receipts are
+currently in-memory structures.
+
+No persistent execution history, concurrency
+management, authentication, network transport
+or transactional rollback is implemented.
+
+Automatic execution mode selection is deferred
+to Phase 1.2 Step 11.
+
+### Next Implementation Step
+
+Phase 1.2 Step 11 - Execution Mode Management.
