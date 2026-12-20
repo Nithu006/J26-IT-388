@@ -5856,3 +5856,196 @@ constitute institutional or ethics approval.
 ### Next Implementation Phase
 
 Phase 2 - Independent Reference Model Development.
+
+---
+
+## Phase 2 Step 1 - Reference Model Target Definition
+
+### Version Information
+
+- Data dictionary version: 0.25.0
+- Configuration version: reference-target-v1.0.0
+- Target schema ID: c4-reference-targets
+- Target schema version: 1.0.0
+- Target ID: REF-TARGET001
+- Previous verified regression baseline: 1053
+
+### Purpose
+
+Establishes a versioned experimental target
+definition and deterministic synthetic label
+generation rule for independent reference
+model development.
+
+### Implementation Files
+
+| Path                                          | Responsibility                          |
+| --------------------------------------------- | --------------------------------------- |
+| configs/modeling/reference_target_config.json | Target definition and research policies |
+| scripts/modeling/reference_target.py          | Label generation and validation         |
+| scripts/modeling/validate_reference_target.py | Runtime target validation               |
+| tests/modeling/test_reference_target.py       | Automated target and label tests        |
+| docs/modeling/reference_target_strategy.md    | Architecture and research methodology   |
+
+### Target Definition
+
+| Property           | Value                          |
+| ------------------ | ------------------------------ |
+| target_id          | REF-TARGET001                  |
+| target_name        | synthetic_elevated_state       |
+| learning_task      | binary_classification          |
+| prediction_unit    | participant_observation_window |
+| prediction_horizon | current_window                 |
+| negative_class     | 0                              |
+| positive_class     | 1                              |
+| positive_threshold | 0.60                           |
+| score_semantics    | probability                    |
+| calibration_status | not_evaluated                  |
+
+### Target Configuration Fields
+
+| Field                         | Type   | Description                                |
+| ----------------------------- | ------ | ------------------------------------------ |
+| config_version                | string | Versioned target configuration             |
+| target_schema_id              | string | Reference target schema identifier         |
+| target_schema_version         | string | Target schema version                      |
+| target_id                     | string | Target identifier                          |
+| target_name                   | string | Experimental target name                   |
+| learning_task                 | string | Binary classification                      |
+| prediction_unit               | string | Participant observation window             |
+| prediction_horizon            | string | Current window                             |
+| label_definition              | object | Synthetic label generation rule            |
+| output_definition             | object | Model output semantics                     |
+| dataset_policy                | object | Dataset suitability and usage restrictions |
+| prohibited_feature_categories | array  | Information excluded from model inputs     |
+| candidate_models              | array  | Proposed baseline models                   |
+| research_boundaries           | object | Research interpretation restrictions       |
+
+### Label Definition Fields
+
+| Field                | Type    | Description                      |
+| -------------------- | ------- | -------------------------------- |
+| source               | string  | synthetic_reference_state        |
+| source_minimum       | number  | Inclusive minimum of 0.0         |
+| source_maximum       | number  | Inclusive maximum of 1.0         |
+| positive_threshold   | number  | Experimental threshold of 0.60   |
+| positive_operator    | string  | greater_than_or_equal            |
+| negative_class       | integer | 0                                |
+| positive_class       | integer | 1                                |
+| missing_label_policy | string  | exclude_from_supervised_training |
+
+### Generated Label Record Fields
+
+| Field                  | Type            | Description                          |
+| ---------------------- | --------------- | ------------------------------------ |
+| target_schema_id       | string          | Target schema identifier             |
+| target_schema_version  | string          | Target schema version                |
+| target_id              | string          | Target identifier                    |
+| participant_id         | string          | Synthetic participant identifier     |
+| observation_id         | string          | Observation identifier               |
+| label_value            | integer or null | Binary label or unavailable label    |
+| label_status           | string          | available or missing                 |
+| label_provenance       | object          | Label source and generation metadata |
+| data_origin            | string          | synthetic                            |
+| is_clinical_assessment | boolean         | False                                |
+
+### Label Provenance Fields
+
+| Field            | Type           | Description                       |
+| ---------------- | -------------- | --------------------------------- |
+| source_kind      | string         | synthetic_reference_state         |
+| source_record_id | string         | Declared source record identifier |
+| rule_version     | string         | Label generation rule version     |
+| reference_state  | number or null | Synthetic reference state         |
+
+The reference state is retained for label
+reproducibility and must not be included
+in the model feature matrix.
+
+### Label Value Semantics
+
+| Value | Meaning                      |
+| ----- | ---------------------------- |
+| 0     | Non-elevated synthetic state |
+| 1     | Elevated synthetic state     |
+| null  | Missing label                |
+
+These values do not represent clinical
+diagnoses or validated mental health states.
+
+### Label Generation Rules
+
+1. Reference states must be finite numeric values.
+2. Boolean values are not accepted as numeric states.
+3. Valid reference states range from 0.0 to 1.0.
+4. Values below 0.60 produce label 0.
+5. Values at or above 0.60 produce label 1.
+6. Null reference states produce missing labels.
+7. Unsupported label sources are rejected.
+8. Non-synthetic data origins are rejected.
+
+### Dataset Suitability
+
+DS10 remains a candidate dataset.
+
+Supervised training suitability is pending.
+
+No existing dataset records are automatically
+converted into supervised learning labels.
+
+### Target Leakage Policy
+
+Direct label information, reference states,
+simulated predictions, scenario identities,
+participant identities, split assignments,
+future information and downstream explanation
+outputs are prohibited model inputs.
+
+The actual feature allowlist and generator-level
+leakage assessment remain pending.
+
+### Dataset Preservation
+
+Existing DS01 through DS10 assets are not
+intentionally modified by this implementation.
+
+No persistent label dataset is generated.
+
+### Implementation Verification
+
+Status: PENDING LOCAL VALIDATION
+
+| Verification                    | Result      |
+| ------------------------------- | ----------- |
+| Target configuration            | Pending     |
+| Label boundary validation       | Pending     |
+| Label provenance validation     | Pending     |
+| Missing label handling          | Pending     |
+| Unsupported source rejection    | Pending     |
+| Previous regression baseline    | 1053 passed |
+| Additional modeling tests       | Pending     |
+| Cumulative regression tests     | Pending     |
+| Dataset suitability             | Pending     |
+| Actual dataset labels generated | 0           |
+| Model training performed        | False       |
+| Clinical assessment             | False       |
+
+### Research Limitations
+
+The synthetic threshold is an experimental
+design choice.
+
+Declared label provenance does not prove
+independent source validity.
+
+Synthetic benchmark labels must not be
+represented as clinical ground truth.
+
+Actual predictive validity, explanation
+effectiveness and empirical generalization
+remain unestablished.
+
+### Next Implementation Step
+
+Phase 2 Step 2 - Reference Model Feature
+Inventory and Eligibility.
