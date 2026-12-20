@@ -6419,3 +6419,257 @@ pending.
 
 Phase 2 Step 3 - Dataset and Label Suitability
 and Synthetic Reference Benchmark Generation.
+
+---
+
+## Phase 2 Step 3 - DS11 Synthetic Reference Benchmark
+
+### Version Information
+
+- Data dictionary version: 0.27.0
+- Dataset ID: DS11
+- Dataset version: 1.0.0
+- Generator version: 1.0.0
+- Configuration: reference-benchmark-v1.0.0
+- Target ID: REF-TARGET001
+- Feature schema ID: c4-reference-features
+- Previous regression baseline: 1151
+
+### Dataset Purpose
+
+Provides a controlled synthetic numerical
+benchmark for independent reference model
+training and subsequent explainability research.
+
+The dataset does not contain clinical
+ground truth or actual social media measurements.
+
+### Implementation Files
+
+| File                                             | Responsibility                        |
+| ------------------------------------------------ | ------------------------------------- |
+| configs/modeling/reference_benchmark_config.json | Benchmark generation parameters       |
+| scripts/modeling/generate_reference_benchmark.py | Deterministic dataset generation      |
+| scripts/modeling/validate_reference_benchmark.py | Integrity and suitability assessment  |
+| tests/modeling/test_reference_benchmark.py       | Automated validation tests            |
+| docs/modeling/reference_benchmark_strategy.md    | Research methodology and architecture |
+
+### Generated Dataset Files
+
+Directory: data/synthetic/reference_benchmark
+
+| File                     | Expected Records |
+| ------------------------ | ---------------- |
+| participants.jsonl       | 300              |
+| feature_records.jsonl    | 3600             |
+| label_records.jsonl      | 3600             |
+| generation_manifest.json | One manifest     |
+
+### Participant Record Fields
+
+| Field                  | Type    | Description                             |
+| ---------------------- | ------- | --------------------------------------- |
+| participant_id         | string  | Unique synthetic participant identifier |
+| language               | string  | en, si or ta evaluation metadata        |
+| data_origin            | string  | synthetic                               |
+| is_clinical_assessment | boolean | False                                   |
+
+### Feature Record Fields
+
+| Field                  | Type    | Description                               |
+| ---------------------- | ------- | ----------------------------------------- |
+| observation_id         | string  | Unique observation identifier             |
+| participant_id         | string  | Participant reference                     |
+| sequence_index         | integer | Zero-based temporal sequence              |
+| window_start           | string  | UTC observation start                     |
+| window_end             | string  | UTC observation end                       |
+| feature_schema_id      | string  | Reference feature schema identifier       |
+| feature_schema_version | string  | Feature schema version                    |
+| feature_values         | object  | Twelve allowlisted numerical measurements |
+| availability_mask      | array   | Ordered binary availability values        |
+| available_modalities   | array   | Available modality names                  |
+| input_status           | string  | available or insufficient_input           |
+| data_origin            | string  | synthetic                                 |
+| is_clinical_assessment | boolean | False                                     |
+
+### Feature Value Representation
+
+The feature_values object uses the
+12-feature inventory established in
+Phase 2 Step 2.
+
+Missing values are represented by null.
+
+Feature ranges and units remain unchanged.
+
+### Label Record Fields
+
+| Field                  | Type    | Description                         |
+| ---------------------- | ------- | ----------------------------------- |
+| target_schema_id       | string  | Reference target schema identifier  |
+| target_schema_version  | string  | Target schema version               |
+| target_id              | string  | REF-TARGET001                       |
+| participant_id         | string  | Participant reference               |
+| observation_id         | string  | Feature observation reference       |
+| label_value            | integer | Binary synthetic label              |
+| label_status           | string  | available                           |
+| label_provenance       | object  | Synthetic label derivation metadata |
+| data_origin            | string  | synthetic                           |
+| is_clinical_assessment | boolean | False                               |
+
+### Label Provenance Fields
+
+| Field            | Type   | Description                         |
+| ---------------- | ------ | ----------------------------------- |
+| source_kind      | string | synthetic_reference_state           |
+| source_record_id | string | Logical generated state identifier  |
+| rule_version     | string | reference-target-v1.0.0             |
+| reference_state  | number | Artificial latent state from 0 to 1 |
+
+The source_record_id identifies a logical
+generated state. It does not reference a
+separate persisted source record.
+
+The reference_state must never be included
+in the numerical model input representation.
+
+### Reference Label Rule
+
+Reference state below 0.60: class 0.
+
+Reference state at least 0.60: class 1.
+
+The threshold is an experimental generation
+rule and not a clinical threshold.
+
+### Generation Manifest Fields
+
+| Field                     | Type    | Description                    |
+| ------------------------- | ------- | ------------------------------ |
+| dataset_id                | string  | DS11                           |
+| dataset_version           | string  | Dataset version                |
+| dataset_status            | string  | generated                      |
+| generator_version         | string  | Generator version              |
+| config_digest             | string  | Benchmark configuration SHA256 |
+| feature_config_digest     | string  | Feature configuration SHA256   |
+| target_config_digest      | string  | Target configuration SHA256    |
+| random_seed               | integer | Base generation seed           |
+| record_counts             | object  | Record counts by filename      |
+| file_digests              | object  | Dataset file SHA256 values     |
+| data_origin               | string  | synthetic                      |
+| is_clinical_assessment    | boolean | False                          |
+| actual_evidence_available | boolean | False                          |
+| participant_split_created | boolean | False                          |
+| model_training_performed  | boolean | False                          |
+| manifest_digest           | string  | Digest of manifest body        |
+
+### Dataset Suitability Report
+
+Reports are stored under reports/modeling.
+
+- reference_benchmark_report.json
+- reference_benchmark_report.md
+
+### Suitability Summary Fields
+
+| Field                        | Type    | Description                             |
+| ---------------------------- | ------- | --------------------------------------- |
+| participant_count            | integer | Synthetic participant count             |
+| observation_count            | integer | Feature observation count               |
+| label_count                  | integer | Reference label count                   |
+| eligible_observation_count   | integer | Observations with available features    |
+| excluded_all_missing_count   | integer | All-missing observations                |
+| language_counts              | object  | Participant counts by language          |
+| class_counts                 | object  | Label distribution                      |
+| eligible_class_counts        | object  | Eligible observation label distribution |
+| eligible_positive_rate       | number  | Positive class proportion               |
+| input_status_counts          | object  | Observation availability distribution   |
+| modality_availability_counts | object  | Available windows by modality           |
+| feature_statistics           | object  | Per-feature numerical diagnostics       |
+| shortcut_warnings            | array   | Selected artificial shortcut warnings   |
+
+### Feature Statistics Fields
+
+| Field                    | Type           | Description                          |
+| ------------------------ | -------------- | ------------------------------------ |
+| available_count          | integer        | Available measurement count          |
+| missing_count            | integer        | Missing measurement count            |
+| minimum                  | number         | Observed minimum                     |
+| maximum                  | number         | Observed maximum                     |
+| mean                     | number         | Observed arithmetic mean             |
+| standard_deviation       | number         | Population standard deviation        |
+| target_correlation       | number or null | Marginal Pearson correlation         |
+| perfect_class_separation | boolean        | Single-feature separation diagnostic |
+
+### Dataset Suitability Status
+
+PASS_WITH_LIMITATIONS indicates successful
+integrity checks and no warnings under
+the configured shortcut diagnostics.
+
+REQUIRES_REVIEW indicates that one or more
+diagnostic warnings require investigation.
+
+Neither status establishes clinical
+validity or complete leakage prevention.
+
+### Supervised Observation Eligibility
+
+An observation is initially eligible when:
+
+- Its reference label is available.
+- Its feature record passes validation.
+- At least one numerical feature is available.
+
+Participant partitioning and final training
+eligibility remain subject to subsequent
+implementation steps.
+
+### Implementation Verification
+
+Status: PENDING LOCAL VALIDATION
+
+| Verification                      | Result        |
+| --------------------------------- | ------------- |
+| Benchmark configuration           | Pending       |
+| Generated participants            | Pending       |
+| Generated feature records         | Pending       |
+| Generated label records           | Pending       |
+| Manifest integrity                | Pending       |
+| Feature-label alignment           | Pending       |
+| Deterministic regeneration        | Pending       |
+| Direct feature allowlist          | Pending       |
+| Existing asset preservation       | Pending       |
+| Eligible observations             | Pending       |
+| Excluded all-missing observations | Pending       |
+| Class distribution                | Pending       |
+| Feature shortcut diagnostics      | Pending       |
+| Dataset suitability               | Pending       |
+| Previous regression baseline      | 1151          |
+| Additional modeling tests         | Pending       |
+| Cumulative regression tests       | Pending       |
+| Participant split                 | Not created   |
+| Model training                    | Not performed |
+| Clinical assessment               | False         |
+
+### Research Limitations
+
+All measurements and labels are synthetic.
+
+Features and labels share an artificial
+latent reference state.
+
+The benchmark supports controlled
+software and modeling experiments only.
+
+Preprocessing leakage and cross-split
+leakage remain unevaluated.
+
+The absence of shortcut warnings does
+not establish complete target leakage
+prevention.
+
+### Next Implementation Step
+
+Phase 2 Step 4 - Participant-Level Dataset
+Splitting and Cross-Split Leakage Assessment.

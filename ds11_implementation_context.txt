@@ -1,0 +1,1360 @@
+﻿=== REFERENCE TARGET CONFIGURATION ===
+{
+  "config_version": "reference-target-v1.0.0",
+  "target_schema_id": "c4-reference-targets",
+  "target_schema_version": "1.0.0",
+  "target_id": "REF-TARGET001",
+  "target_name": "synthetic_elevated_state",
+  "learning_task": "binary_classification",
+  "prediction_unit": "participant_observation_window",
+  "prediction_horizon": "current_window",
+  "label_definition": {
+    "source": "synthetic_reference_state",
+    "source_minimum": 0.0,
+    "source_maximum": 1.0,
+    "positive_threshold": 0.6,
+    "positive_operator": "greater_than_or_equal",
+    "negative_class": 0,
+    "positive_class": 1,
+    "missing_label_policy": "exclude_from_supervised_training"
+  },
+  "output_definition": {
+    "score_semantics": "probability",
+    "positive_class": 1,
+    "calibration_status": "not_evaluated"
+  },
+  "dataset_policy": {
+    "candidate_dataset": "DS10",
+    "dataset_suitability": "pending",
+    "allow_simulated_prediction_as_label": false,
+    "allow_real_person_assessment": false,
+    "allow_synthetic_as_clinical_ground_truth": false,
+    "require_label_provenance": true,
+    "require_participant_split": true,
+    "require_train_only_preprocessing": true
+  },
+  "prohibited_feature_categories": [
+    "synthetic_reference_state",
+    "target_label",
+    "simulated_prediction",
+    "scenario_identity",
+    "participant_identity",
+    "split_assignment",
+    "future_information",
+    "downstream_explanation"
+  ],
+  "candidate_models": ["logistic_regression", "random_forest"],
+  "research_boundaries": {
+    "data_origin": "synthetic",
+    "clinical_assessment": false,
+    "clinical_validation": false,
+    "empirical_label_validation": false
+  }
+}
+
+
+=== REFERENCE TARGET IMPLEMENTATION ===
+
+from __future__ import annotations
+
+import json
+import math
+
+from copy import deepcopy
+from pathlib import Path
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+
+CONFIG_PATH = (
+    ROOT_DIR
+    / "configs"
+    / "modeling"
+    / "reference_target_config.json"
+)
+
+CONFIG_VERSION = "reference-target-v1.0.0"
+
+TARGET_ID = "REF-TARGET001"
+
+TARGET_SCHEMA_ID = "c4-reference-targets"
+
+TARGET_SCHEMA_VERSION = "1.0.0"
+
+LABEL_SOURCE = "synthetic_reference_state"
+
+EXPECTED_PROHIBITED_CATEGORIES = {
+    "synthetic_reference_state",
+    "target_label",
+    "simulated_prediction",
+    "scenario_identity",
+    "participant_identity",
+    "split_assignment",
+    "future_information",
+    "downstream_explanation",
+}
+
+
+class TargetConfigurationError(ValueError):
+    pass
+
+
+class InvalidLabelSourceError(ValueError):
+    pass
+
+
+def load_config(path=CONFIG_PATH):
+
+    with Path(path).open(
+        "r",
+        encoding="utf-8-sig",
+    ) as handle:
+
+        return json.load(handle)
+
+
+def is_finite_number(value):
+
+    return (
+        type(value) in (int, float)
+        and math.isfinite(value)
+    )
+
+
+def exact_equal(first, second):
+
+    return json.dumps(
+        first,
+        sort_keys=True,
+        allow_nan=False,
+    ) == json.dumps(
+        second,
+        sort_keys=True,
+        allow_nan=False,
+    )
+
+
+def validate_config(config):
+
+    if not isinstance(config, dict):
+
+        return ["Configuration must be an object."]
+
+    errors = []
+
+    expected = {
+        "config_version": CONFIG_VERSION,
+        "target_schema_id": TARGET_SCHEMA_ID,
+        "target_schema_version": TARGET_SCHEMA_VERSION,
+        "target_id": TARGET_ID,
+        "target_name": "synthetic_elevated_state",
+        "learning_task": "binary_classification",
+        "prediction_unit": "participant_observation_window",
+        "prediction_horizon": "current_window",
+        "label_definition": {
+            "source": LABEL_SOURCE,
+            "source_minimum": 0.0,
+            "source_maximum": 1.0,
+            "positive_threshold": 0.60,
+            "positive_operator": "greater_than_or_equal",
+            "negative_class": 0,
+            "positive_class": 1,
+            "missing_label_policy":
+                "exclude_from_supervised_training",
+        },
+        "output_definition": {
+            "score_semantics": "probability",
+            "positive_class": 1,
+            "calibration_status": "not_evaluated",
+        },
+        "dataset_policy": {
+            "candidate_dataset": "DS10",
+            "dataset_suitability": "pending",
+            "allow_simulated_prediction_as_label": False,
+            "allow_real_person_assessment": False,
+            "allow_synthetic_as_clinical_ground_truth": False,
+            "require_label_provenance": True,
+            "require_participant_split": True,
+            "require_train_only_preprocessing": True,
+        },
+        "candidate_models": [
+            "logistic_regression",
+            "random_forest",
+        ],
+        "research_boundaries": {
+            "data_origin": "synthetic",
+            "clinical_assessment": False,
+            "clinical_validation": False,
+            "empirical_label_validation": False,
+        },
+    }
+
+    expected_fields = set(expected) | {
+        "prohibited_feature_categories"
+    }
+
+    if set(config) != expected_fields:
+
+        errors.append(
+            "Unexpected configuration fields."
+        )
+
+    for key, value in expected.items():
+
+        try:
+
+            matches = exact_equal(
+                config.get(key),
+                value,
+            )
+
+        except (TypeError, ValueError):
+
+            matches = False
+
+        if not matches:
+
+            errors.append(
+                f"Invalid configuration field: {key}"
+            )
+
+    categories = config.get(
+        "prohibited_feature_categories"
+    )
+
+    if (
+        not isinstance(categories, list)
+        or not all(
+            isinstance(item, str)
+            for item in categories
+        )
+    ):
+
+        errors.append(
+            "Invalid prohibited feature categories."
+        )
+
+    elif (
+        len(categories) != len(set(categories))
+        or set(categories)
+        != EXPECTED_PROHIBITED_CATEGORIES
+    ):
+
+        errors.append(
+            "Prohibited feature category mismatch."
+        )
+
+    return errors
+
+
+def require_valid_config(config):
+
+    errors = validate_config(config)
+
+    if errors:
+
+        raise TargetConfigurationError(
+            "; ".join(errors)
+        )
+
+
+def derive_binary_label(
+    reference_state,
+    config=None,
+):
+
+    if config is None:
+
+        config = load_config()
+
+    require_valid_config(config)
+
+    if reference_state is None:
+
+        return None
+
+    if not is_finite_number(reference_state):
+
+        raise InvalidLabelSourceError(
+            "Reference state must be finite numeric data."
+        )
+
+    definition = config["label_definition"]
+
+    minimum = definition["source_minimum"]
+
+    maximum = definition["source_maximum"]
+
+    if not minimum <= reference_state <= maximum:
+
+        raise InvalidLabelSourceError(
+            "Reference state outside permitted range."
+        )
+
+    threshold = definition["positive_threshold"]
+
+    return (
+        definition["positive_class"]
+        if reference_state >= threshold
+        else definition["negative_class"]
+    )
+
+
+def build_label_record(
+    participant_id,
+    observation_id,
+    reference_state,
+    source_record_id,
+    source_kind,
+    data_origin,
+    config=None,
+):
+
+    if config is None:
+
+        config = load_config()
+
+    require_valid_config(config)
+
+    identifiers = {
+        "participant_id": participant_id,
+        "observation_id": observation_id,
+        "source_record_id": source_record_id,
+    }
+
+    for name, value in identifiers.items():
+
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+        ):
+
+            raise InvalidLabelSourceError(
+                f"Invalid identifier: {name}"
+            )
+
+    if source_kind != LABEL_SOURCE:
+
+        raise InvalidLabelSourceError(
+            "Unsupported label source."
+        )
+
+    if data_origin != "synthetic":
+
+        raise InvalidLabelSourceError(
+            "Only synthetic benchmark labels are supported."
+        )
+
+    label = derive_binary_label(
+        reference_state,
+        config,
+    )
+
+    return {
+        "target_schema_id": config[
+            "target_schema_id"
+        ],
+        "target_schema_version": config[
+            "target_schema_version"
+        ],
+        "target_id": config["target_id"],
+        "participant_id": participant_id,
+        "observation_id": observation_id,
+        "label_value": label,
+        "label_status": (
+            "available"
+            if label is not None
+            else "missing"
+        ),
+        "label_provenance": {
+            "source_kind": source_kind,
+            "source_record_id": source_record_id,
+            "rule_version": CONFIG_VERSION,
+            "reference_state": reference_state,
+        },
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+    }
+
+
+def validate_label_record(
+    record,
+    config=None,
+):
+
+    if config is None:
+
+        config = load_config()
+
+    require_valid_config(config)
+
+    if not isinstance(record, dict):
+
+        return ["Label record must be an object."]
+
+    provenance = record.get("label_provenance")
+
+    if not isinstance(provenance, dict):
+
+        return ["Missing label provenance."]
+
+    try:
+
+        expected = build_label_record(
+            participant_id=record.get(
+                "participant_id"
+            ),
+            observation_id=record.get(
+                "observation_id"
+            ),
+            reference_state=provenance.get(
+                "reference_state"
+            ),
+            source_record_id=provenance.get(
+                "source_record_id"
+            ),
+            source_kind=provenance.get(
+                "source_kind"
+            ),
+            data_origin=record.get(
+                "data_origin"
+            ),
+            config=config,
+        )
+
+        if not exact_equal(record, expected):
+
+            return [
+                "Label record does not match "
+                "the configured label rule."
+            ]
+
+    except (
+        InvalidLabelSourceError,
+        TypeError,
+        ValueError,
+    ) as error:
+
+        return [str(error)]
+
+    return []
+
+
+def get_target_definition(config=None):
+
+    if config is None:
+
+        config = load_config()
+
+    require_valid_config(config)
+
+    return deepcopy(config)
+
+
+=== REFERENCE TARGET TESTS ===
+
+import sys
+
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+
+sys.path.insert(
+    0,
+    str(ROOT_DIR / "scripts" / "modeling"),
+)
+
+
+from reference_target import (
+    load_config,
+    validate_config,
+    derive_binary_label,
+    build_label_record,
+    validate_label_record,
+    get_target_definition,
+    TargetConfigurationError,
+    InvalidLabelSourceError,
+)
+
+
+@pytest.fixture
+def config():
+
+    return load_config()
+
+
+@pytest.fixture
+def label_inputs(config):
+
+    return {
+        "participant_id": "TEST-P001",
+        "observation_id": "TEST-OBS001",
+        "reference_state": 0.65,
+        "source_record_id": "TEST-STATE001",
+        "source_kind": "synthetic_reference_state",
+        "data_origin": "synthetic",
+        "config": config,
+    }
+
+
+def test_valid_configuration(config):
+
+    assert validate_config(config) == []
+
+
+@pytest.mark.parametrize(
+    "state,expected",
+    [
+        (0.0, 0),
+        (0.25, 0),
+        (0.599999, 0),
+        (0.60, 1),
+        (0.75, 1),
+        (1.0, 1),
+        (None, None),
+    ],
+)
+def test_label_boundaries(
+    state,
+    expected,
+    config,
+):
+
+    assert derive_binary_label(
+        state,
+        config,
+    ) == expected
+
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        -0.01,
+        1.01,
+        True,
+        False,
+        "0.60",
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+        [],
+        {},
+    ],
+)
+def test_invalid_reference_states(
+    state,
+    config,
+):
+
+    with pytest.raises(InvalidLabelSourceError):
+
+        derive_binary_label(
+            state,
+            config,
+        )
+
+
+def test_threshold_change_requires_new_config(config):
+
+    config["label_definition"][
+        "positive_threshold"
+    ] = 0.70
+
+    with pytest.raises(TargetConfigurationError):
+
+        derive_binary_label(0.65, config)
+
+
+def test_simulated_label_policy(config):
+
+    config["dataset_policy"][
+        "allow_simulated_prediction_as_label"
+    ] = True
+
+    assert validate_config(config)
+
+
+def test_clinical_claim_rejected(config):
+
+    config["research_boundaries"][
+        "clinical_validation"
+    ] = True
+
+    assert validate_config(config)
+
+
+def test_missing_prohibited_category(config):
+
+    config[
+        "prohibited_feature_categories"
+    ].remove("target_label")
+
+    assert validate_config(config)
+
+
+def test_valid_label_record(
+    label_inputs,
+    config,
+):
+
+    record = build_label_record(**label_inputs)
+
+    assert record["label_value"] == 1
+
+    assert record["label_status"] == "available"
+
+    assert validate_label_record(
+        record,
+        config,
+    ) == []
+
+
+def test_missing_label_record(label_inputs):
+
+    label_inputs["reference_state"] = None
+
+    record = build_label_record(**label_inputs)
+
+    assert record["label_value"] is None
+
+    assert record["label_status"] == "missing"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "simulated_prediction",
+        "model_prediction",
+        "unknown",
+        "",
+    ],
+)
+def test_unsupported_label_source(
+    label_inputs,
+    source,
+):
+
+    label_inputs["source_kind"] = source
+
+    with pytest.raises(InvalidLabelSourceError):
+
+        build_label_record(**label_inputs)
+
+
+@pytest.mark.parametrize(
+    "origin",
+    ["external", "mixed", "unknown"],
+)
+def test_unsupported_data_origin(
+    label_inputs,
+    origin,
+):
+
+    label_inputs["data_origin"] = origin
+
+    with pytest.raises(InvalidLabelSourceError):
+
+        build_label_record(**label_inputs)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "participant_id",
+        "observation_id",
+        "source_record_id",
+    ],
+)
+def test_missing_identifiers(
+    label_inputs,
+    field,
+):
+
+    label_inputs[field] = ""
+
+    with pytest.raises(InvalidLabelSourceError):
+
+        build_label_record(**label_inputs)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("label_value", 0),
+        ("label_value", True),
+        ("label_status", "missing"),
+        ("target_id", "UNKNOWN"),
+        ("is_clinical_assessment", True),
+    ],
+)
+def test_modified_label_rejected(
+    label_inputs,
+    config,
+    field,
+    value,
+):
+
+    record = build_label_record(**label_inputs)
+
+    record[field] = value
+
+    assert validate_label_record(
+        record,
+        config,
+    )
+
+
+def test_modified_reference_state(
+    label_inputs,
+    config,
+):
+
+    record = build_label_record(**label_inputs)
+
+    record["label_provenance"][
+        "reference_state"
+    ] = 0.20
+
+    assert validate_label_record(
+        record,
+        config,
+    )
+
+
+def test_deterministic_label_generation(label_inputs):
+
+    assert build_label_record(
+        **label_inputs
+    ) == build_label_record(
+        **label_inputs
+    )
+
+
+def test_input_preservation(label_inputs):
+
+    original = deepcopy(label_inputs)
+
+    build_label_record(**label_inputs)
+
+    assert label_inputs == original
+
+
+def test_defensive_configuration_copy(config):
+
+    copied = get_target_definition(config)
+
+    copied["target_id"] = "MODIFIED"
+
+    assert config["target_id"] == "REF-TARGET001"
+
+
+=== REFERENCE FEATURE CONFIGURATION ===
+{
+  "config_version": "reference-features-v1.0.0",
+  "feature_schema_id": "c4-reference-features",
+  "feature_schema_version": "1.0.0",
+  "source_dataset": "DS11",
+  "dataset_status": "proposed",
+  "target_id": "REF-TARGET001",
+  "data_origin": "synthetic",
+  "allow_unknown_features": false,
+  "allow_missing_features": true,
+  "allow_boolean_values": false,
+  "missing_value": null,
+  "is_clinical_assessment": false,
+  "ds10_training_eligible": false,
+  "ds10_feature_allowlist": [],
+  "ds10_field_inventory": {
+    "record_type": "metadata",
+    "window_id": "metadata",
+    "participant_id": "metadata",
+    "language": "evaluation_group",
+    "scenario_name": "prohibited",
+    "split": "partition_metadata",
+    "sequence_index": "prohibited",
+    "window_start": "temporal_metadata",
+    "window_end": "temporal_metadata",
+    "simulated_modality_mask": "availability_metadata",
+    "available_modality_count": "availability_metadata",
+    "availability_status": "availability_metadata",
+    "simulation_status": "simulation_metadata",
+    "simulated_score": "prohibited",
+    "previous_valid_window_id": "temporal_metadata",
+    "score_change": "prohibited",
+    "actual_evidence_available": "provenance_metadata",
+    "is_trained_model": "provenance_metadata",
+    "data_origin": "provenance_metadata",
+    "is_clinical_assessment": "provenance_metadata"
+  },
+  "features": [
+    {
+      "name": "text_sentiment_score",
+      "modality": "text",
+      "minimum": -1.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "text_negative_affect_score",
+      "modality": "text",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "text_positive_affect_score",
+      "modality": "text",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "text_topic_variability",
+      "modality": "text",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_ocr_sentiment_score",
+      "modality": "image",
+      "minimum": -1.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_visual_affect_score",
+      "modality": "image",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_content_variability",
+      "modality": "image",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "image_ocr_text_density",
+      "modality": "image",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "behavior_posting_frequency",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "unit": "posts_per_week"
+    },
+    {
+      "name": "behavior_activity_variability",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    },
+    {
+      "name": "behavior_interaction_frequency",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "unit": "interactions_per_week"
+    },
+    {
+      "name": "behavior_posting_regularity",
+      "modality": "behavior",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "unit": "normalized_score"
+    }
+  ]
+}
+
+
+=== REFERENCE FEATURE IMPLEMENTATION ===
+
+from __future__ import annotations
+
+import json
+import math
+
+from copy import deepcopy
+from pathlib import Path
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+
+CONFIG_PATH = (
+    ROOT_DIR
+    / "configs"
+    / "modeling"
+    / "reference_feature_config.json"
+)
+
+DS10_PATH = (
+    ROOT_DIR
+    / "data"
+    / "synthetic"
+    / "expanded"
+    / "temporal_windows.jsonl"
+)
+
+CONFIG_VERSION = "reference-features-v1.0.0"
+
+MODALITIES = ("text", "image", "behavior")
+
+FEATURE_DEFINITIONS = (
+    ("text_sentiment_score", "text", -1, 1, "normalized_score"),
+    ("text_negative_affect_score", "text", 0, 1, "normalized_score"),
+    ("text_positive_affect_score", "text", 0, 1, "normalized_score"),
+    ("text_topic_variability", "text", 0, 1, "normalized_score"),
+    ("image_ocr_sentiment_score", "image", -1, 1, "normalized_score"),
+    ("image_visual_affect_score", "image", 0, 1, "normalized_score"),
+    ("image_content_variability", "image", 0, 1, "normalized_score"),
+    ("image_ocr_text_density", "image", 0, 1, "normalized_score"),
+    ("behavior_posting_frequency", "behavior", 0, 100, "posts_per_week"),
+    ("behavior_activity_variability", "behavior", 0, 1, "normalized_score"),
+    ("behavior_interaction_frequency", "behavior", 0, 100, "interactions_per_week"),
+    ("behavior_posting_regularity", "behavior", 0, 1, "normalized_score"),
+)
+
+DS10_FIELD_INVENTORY = {
+    "record_type": "metadata",
+    "window_id": "metadata",
+    "participant_id": "metadata",
+    "language": "evaluation_group",
+    "scenario_name": "prohibited",
+    "split": "partition_metadata",
+    "sequence_index": "prohibited",
+    "window_start": "temporal_metadata",
+    "window_end": "temporal_metadata",
+    "simulated_modality_mask": "availability_metadata",
+    "available_modality_count": "availability_metadata",
+    "availability_status": "availability_metadata",
+    "simulation_status": "simulation_metadata",
+    "simulated_score": "prohibited",
+    "previous_valid_window_id": "temporal_metadata",
+    "score_change": "prohibited",
+    "actual_evidence_available": "provenance_metadata",
+    "is_trained_model": "provenance_metadata",
+    "data_origin": "provenance_metadata",
+    "is_clinical_assessment": "provenance_metadata",
+}
+
+
+class FeatureConfigurationError(ValueError):
+    pass
+
+
+class InvalidFeatureInputError(ValueError):
+    pass
+
+
+def load_config(path=CONFIG_PATH):
+
+    with Path(path).open(
+        encoding="utf-8-sig"
+    ) as handle:
+
+        return json.load(handle)
+
+
+def expected_configuration():
+
+    features = [
+        {
+            "name": name,
+            "modality": modality,
+            "minimum": float(minimum),
+            "maximum": float(maximum),
+            "unit": unit,
+        }
+        for name, modality, minimum, maximum, unit
+        in FEATURE_DEFINITIONS
+    ]
+
+    return {
+        "config_version": CONFIG_VERSION,
+        "feature_schema_id": "c4-reference-features",
+        "feature_schema_version": "1.0.0",
+        "source_dataset": "DS11",
+        "dataset_status": "proposed",
+        "target_id": "REF-TARGET001",
+        "data_origin": "synthetic",
+        "allow_unknown_features": False,
+        "allow_missing_features": True,
+        "allow_boolean_values": False,
+        "missing_value": None,
+        "is_clinical_assessment": False,
+        "ds10_training_eligible": False,
+        "ds10_feature_allowlist": [],
+        "ds10_field_inventory": deepcopy(
+            DS10_FIELD_INVENTORY
+        ),
+        "features": features,
+    }
+
+
+def validate_config(config):
+
+    if not isinstance(config, dict):
+
+        return ["Configuration must be an object."]
+
+    expected = expected_configuration()
+
+    errors = []
+
+    if set(config) != set(expected):
+
+        errors.append(
+            "Unexpected configuration fields."
+        )
+
+    for key, expected_value in expected.items():
+
+        try:
+
+            actual = json.dumps(
+                config.get(key),
+                sort_keys=True,
+                allow_nan=False,
+            )
+
+            required = json.dumps(
+                expected_value,
+                sort_keys=True,
+                allow_nan=False,
+            )
+
+            matches = actual == required
+
+        except (TypeError, ValueError):
+
+            matches = False
+
+        if not matches:
+
+            errors.append(
+                f"Invalid configuration field: {key}"
+            )
+
+    return errors
+
+
+def require_valid_config(config):
+
+    errors = validate_config(config)
+
+    if errors:
+
+        raise FeatureConfigurationError(
+            "; ".join(errors)
+        )
+
+
+def resolve_config(config=None):
+
+    if config is None:
+
+        config = load_config()
+
+    require_valid_config(config)
+
+    return config
+
+
+def get_feature_order(config=None):
+
+    config = resolve_config(config)
+
+    return [
+        feature["name"]
+        for feature in config["features"]
+    ]
+
+
+def validate_feature_values(
+    values,
+    config=None,
+):
+
+    config = resolve_config(config)
+
+    if not isinstance(values, dict):
+
+        return ["Feature values must be an object."]
+
+    errors = []
+
+    expected_names = set(
+        get_feature_order(config)
+    )
+
+    actual_names = set(values)
+
+    missing = expected_names - actual_names
+
+    unknown = actual_names - expected_names
+
+    if missing:
+
+        errors.append(
+            f"Missing feature keys: "
+            f"{sorted(missing)}"
+        )
+
+    if unknown:
+
+        errors.append(
+            f"Unknown or prohibited feature keys: "
+            f"{sorted(map(str, unknown))}"
+        )
+
+    for definition in config["features"]:
+
+        name = definition["name"]
+
+        if name not in values:
+
+            continue
+
+        value = values[name]
+
+        if value is None:
+
+            continue
+
+        if type(value) not in (int, float):
+
+            errors.append(
+                f"Invalid numeric type: {name}"
+            )
+
+            continue
+
+        if not (
+            definition["minimum"]
+            <= value
+            <= definition["maximum"]
+        ):
+
+            errors.append(
+                f"Value outside permitted range: {name}"
+            )
+
+            continue
+
+        if not math.isfinite(value):
+
+            errors.append(
+                f"Non-finite value: {name}"
+            )
+
+    return errors
+
+
+def build_ordered_vector(
+    values,
+    config=None,
+):
+
+    config = resolve_config(config)
+
+    errors = validate_feature_values(
+        values,
+        config,
+    )
+
+    if errors:
+
+        raise InvalidFeatureInputError(
+            "; ".join(errors)
+        )
+
+    names = get_feature_order(config)
+
+    vector = [
+        float(values[name])
+        if values[name] is not None
+        else None
+        for name in names
+    ]
+
+    mask = [
+        int(value is not None)
+        for value in vector
+    ]
+
+    modality_counts = {
+        modality: 0
+        for modality in MODALITIES
+    }
+
+    for definition, available in zip(
+        config["features"],
+        mask,
+    ):
+
+        modality_counts[
+            definition["modality"]
+        ] += available
+
+    return {
+        "feature_schema_id": config[
+            "feature_schema_id"
+        ],
+        "feature_schema_version": config[
+            "feature_schema_version"
+        ],
+        "feature_names": names,
+        "values": vector,
+        "availability_mask": mask,
+        "available_feature_count": sum(mask),
+        "missing_feature_count": (
+            len(mask) - sum(mask)
+        ),
+        "available_modalities": [
+            modality
+            for modality in MODALITIES
+            if modality_counts[modality] > 0
+        ],
+        "modality_feature_counts": modality_counts,
+        "input_status": (
+            "available"
+            if any(mask)
+            else "insufficient_input"
+        ),
+    }
+
+
+def inspect_ds10(path=DS10_PATH, config=None):
+
+    config = resolve_config(config)
+
+    expected_fields = set(
+        config["ds10_field_inventory"]
+    )
+
+    observed_fields = set()
+
+    record_count = 0
+
+    invalid_records = 0
+
+    unexpected_fields = set()
+
+    missing_fields = set()
+
+    with Path(path).open(
+        encoding="utf-8-sig"
+    ) as handle:
+
+        for line in handle:
+
+            if not line.strip():
+
+                continue
+
+            record_count += 1
+
+            try:
+
+                record = json.loads(line)
+
+            except json.JSONDecodeError:
+
+                invalid_records += 1
+
+                continue
+
+            if not isinstance(record, dict):
+
+                invalid_records += 1
+
+                continue
+
+            fields = set(record)
+
+            observed_fields.update(fields)
+
+            unexpected_fields.update(
+                fields - expected_fields
+            )
+
+            missing_fields.update(
+                expected_fields - fields
+            )
+
+            if (
+                fields != expected_fields
+                or record.get("record_type")
+                != "temporal_window"
+                or record.get("data_origin")
+                != "synthetic"
+                or record.get(
+                    "actual_evidence_available"
+                ) is not False
+                or record.get(
+                    "is_trained_model"
+                ) is not False
+                or record.get(
+                    "is_clinical_assessment"
+                ) is not False
+            ):
+
+                invalid_records += 1
+
+    inventory_matches = (
+        record_count > 0
+        and invalid_records == 0
+        and observed_fields == expected_fields
+    )
+
+    return {
+        "dataset_id": "DS10",
+        "record_count": record_count,
+        "expected_field_count": len(
+            expected_fields
+        ),
+        "observed_field_count": len(
+            observed_fields
+        ),
+        "unexpected_fields": sorted(
+            unexpected_fields
+        ),
+        "missing_fields": sorted(
+            missing_fields
+        ),
+        "invalid_records": invalid_records,
+        "inventory_matches": inventory_matches,
+        "eligible_model_features": [],
+        "supervised_training_eligible": False,
+        "decision": (
+            "NOT_SUITABLE_AS_IS"
+            if inventory_matches
+            else "REQUIRES_REASSESSMENT"
+        ),
+    }
+
+
+def make_example_feature_values(config=None):
+
+    config = resolve_config(config)
+
+    return {
+        feature["name"]: (
+            feature["minimum"]
+            + feature["maximum"]
+        ) / 2
+        for feature in config["features"]
+    }
+

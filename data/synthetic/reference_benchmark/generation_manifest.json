@@ -1,0 +1,26 @@
+{
+  "actual_evidence_available": false,
+  "config_digest": "967ccc01d80ae4f1e37c1dfe74bdc47b52dc85b8a29be2bde0d9c397c72fe21c",
+  "data_origin": "synthetic",
+  "dataset_id": "DS11",
+  "dataset_status": "generated",
+  "dataset_version": "1.0.0",
+  "feature_config_digest": "c561fa9d6e9f78ab1ee93c49e2ba46056406a043b818ef61ef1ca31cf946a880",
+  "file_digests": {
+    "feature_records.jsonl": "ccd3a046cf2e76f259a4b4ec8989212a5bb3adec972d8a2ad28936ddfc11fef6",
+    "label_records.jsonl": "22aef04229495db4ba178075e3f7a82490dcc49205cfce810dbbcfaf09a0e954",
+    "participants.jsonl": "284be4ed0b187b2fe65883fb77ee671e59a2fa6ef369354d9a546a03322afea3"
+  },
+  "generator_version": "1.0.0",
+  "is_clinical_assessment": false,
+  "manifest_digest": "bcfe31dc1f7c16913dd8b47daa8ee6ea565b52ecf5c04a380613c840c33e520c",
+  "model_training_performed": false,
+  "participant_split_created": false,
+  "random_seed": 42,
+  "record_counts": {
+    "feature_records.jsonl": 3600,
+    "label_records.jsonl": 3600,
+    "participants.jsonl": 300
+  },
+  "target_config_digest": "4904bc9fd22db5191efc876995500b7fc6259c30cfc7fad144056882b1da87bc"
+}

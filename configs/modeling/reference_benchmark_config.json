@@ -1,0 +1,31 @@
+{
+  "config_version": "reference-benchmark-v1.0.0",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "random_seed": 42,
+  "participant_count": 300,
+  "windows_per_participant": 12,
+  "start_date": "2025-01-01",
+  "window_days": 7,
+  "languages": ["en", "si", "ta"],
+  "target_id": "REF-TARGET001",
+  "feature_schema_id": "c4-reference-features",
+  "state_parameters": {
+    "baseline_minimum": 0.2,
+    "baseline_maximum": 0.85,
+    "temporal_noise": 0.12,
+    "persistence": 0.65
+  },
+  "measurement_parameters": {
+    "participant_noise": 0.08,
+    "measurement_noise": 0.18
+  },
+  "missingness_parameters": {
+    "text_probability": 0.1,
+    "image_probability": 0.3,
+    "behavior_probability": 0.1,
+    "all_missing_probability": 0.03
+  },
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}
