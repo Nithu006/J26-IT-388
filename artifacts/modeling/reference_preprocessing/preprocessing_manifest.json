@@ -1,0 +1,43 @@
+{
+  "configuration_digest": "a50f5938afe747034c9678194f7afbd4bee4ae660f6d6c4a6bf56c87520cc92a",
+  "data_origin": "synthetic",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "eligible_counts": {
+    "test": 527,
+    "train": 2453,
+    "validation": 522
+  },
+  "excluded_counts": {
+    "test": 13,
+    "train": 67,
+    "validation": 18
+  },
+  "fit_partition": "train",
+  "is_clinical_assessment": false,
+  "manifest_digest": "bd4a3bf18716f1608b0154c75e1734b7fef05a9659135047030100d63544f573",
+  "model_training_performed": false,
+  "parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+  "parameters_file_digest": "bc25bc82012472821a8d88b970641088a9d249b0c3a89636c78ce90da78e537a",
+  "preprocessing_fitted": true,
+  "preprocessing_version": "1.0.0",
+  "source_digests": {
+    "benchmark": {
+      "feature_records.jsonl": "ccd3a046cf2e76f259a4b4ec8989212a5bb3adec972d8a2ad28936ddfc11fef6",
+      "generation_manifest.json": "17f6f101a0caee79174df958fd649e73a64fc61f0c57a3efff7ac897fecb3a69",
+      "label_records.jsonl": "22aef04229495db4ba178075e3f7a82490dcc49205cfce810dbbcfaf09a0e954",
+      "participants.jsonl": "284be4ed0b187b2fe65883fb77ee671e59a2fa6ef369354d9a546a03322afea3"
+    },
+    "configuration": {
+      "features": "105c5dd29a070ed0165418ca610aef0b75f825edd8d4f5aa7025cdad2726fc7d",
+      "preprocessing": "6fbcfd2bd050f50356050635514b844260eea603c9e0014660cbe6e6819f9bf6",
+      "target": "48f28e5635a53c342635265e3ce257cfc31a49155c030f895ddbc24b4880893c"
+    },
+    "partitions": {
+      "observation_assignments.jsonl": "763ddb86b47d8194a2f6225831299a859a75996291e9ce55a13f656a33ebacef",
+      "participant_assignments.jsonl": "840474ba9904c658e18ac92cf1d2dcbd43c13c54066e761e8389526ce17abb56",
+      "split_manifest.json": "eeae9d1d60dc5ed35b204d0a4f56828e246e0f76cc6d75c26683a5c640a05ddc"
+    }
+  },
+  "split_version": "1.0.0"
+}
