@@ -1,0 +1,214 @@
+{
+  "dataset_id": "DS11",
+  "deterministic_fit": "PASS",
+  "eligible_counts": {
+    "test": 527,
+    "train": 2453,
+    "validation": 522
+  },
+  "excluded_counts": {
+    "test": 13,
+    "train": 67,
+    "validation": 18
+  },
+  "feature_count": 12,
+  "feature_statistics": [
+    {
+      "feature_name": "text_sentiment_score",
+      "training_mean": -0.010071559111292417,
+      "training_median": -0.0039675000000000005,
+      "training_missing_count": 257,
+      "training_observed_count": 2196,
+      "training_scale": 0.4092184883756604
+    },
+    {
+      "feature_name": "text_negative_affect_score",
+      "training_mean": 0.502646354871589,
+      "training_median": 0.5036935,
+      "training_missing_count": 257,
+      "training_observed_count": 2196,
+      "training_scale": 0.2185542164089077
+    },
+    {
+      "feature_name": "text_positive_affect_score",
+      "training_mean": 0.5056691153689358,
+      "training_median": 0.5021260000000001,
+      "training_missing_count": 257,
+      "training_observed_count": 2196,
+      "training_scale": 0.2012234182749821
+    },
+    {
+      "feature_name": "text_topic_variability",
+      "training_mean": 0.45813217998369277,
+      "training_median": 0.4620295,
+      "training_missing_count": 257,
+      "training_observed_count": 2196,
+      "training_scale": 0.18838549596588935
+    },
+    {
+      "feature_name": "image_ocr_sentiment_score",
+      "training_mean": -0.07541142723195993,
+      "training_median": -0.077924,
+      "training_missing_count": 764,
+      "training_observed_count": 1689,
+      "training_scale": 0.3468051951039952
+    },
+    {
+      "feature_name": "image_visual_affect_score",
+      "training_mean": 0.4361147207501012,
+      "training_median": 0.438987,
+      "training_missing_count": 764,
+      "training_observed_count": 1689,
+      "training_scale": 0.1730185905064956
+    },
+    {
+      "feature_name": "image_content_variability",
+      "training_mean": 0.47555240236445157,
+      "training_median": 0.474996,
+      "training_missing_count": 764,
+      "training_observed_count": 1689,
+      "training_scale": 0.16312073355658935
+    },
+    {
+      "feature_name": "image_ocr_text_density",
+      "training_mean": 0.5121485784753395,
+      "training_median": 0.512197,
+      "training_missing_count": 764,
+      "training_observed_count": 1689,
+      "training_scale": 0.16358287474798058
+    },
+    {
+      "feature_name": "behavior_posting_frequency",
+      "training_mean": 35.6614592837343,
+      "training_median": 35.022527999999994,
+      "training_missing_count": 223,
+      "training_observed_count": 2230,
+      "training_scale": 18.759462659354046
+    },
+    {
+      "feature_name": "behavior_activity_variability",
+      "training_mean": 0.4690956810028549,
+      "training_median": 0.4671885,
+      "training_missing_count": 223,
+      "training_observed_count": 2230,
+      "training_scale": 0.2116515213867516
+    },
+    {
+      "feature_name": "behavior_interaction_frequency",
+      "training_mean": 44.98016802466357,
+      "training_median": 45.3460545,
+      "training_missing_count": 223,
+      "training_observed_count": 2230,
+      "training_scale": 19.248992294695366
+    },
+    {
+      "feature_name": "behavior_posting_regularity",
+      "training_mean": 0.48061652221769213,
+      "training_median": 0.47835300000000003,
+      "training_missing_count": 223,
+      "training_observed_count": 2230,
+      "training_scale": 0.2089299862962639
+    }
+  ],
+  "fit_isolation": {
+    "held_out_fit_invariance": "PASS",
+    "held_out_values_modified": 10428,
+    "label_fit_invariance": "PASS"
+  },
+  "fit_observation_count": 2453,
+  "fit_participant_count": 210,
+  "fit_partition": "train",
+  "manifest_integrity": "PASS",
+  "numerical_verification": {
+    "training_availability_verification": "PASS",
+    "training_mean_verification": "PASS",
+    "training_median_verification": "PASS",
+    "training_variance_verification": "PASS"
+  },
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "preprocessing_version": "1.0.0",
+  "report_digest": "c08eeae51af2f97034005e4fabb00758b64f7a9afce58da4fa709e6e19a8243c",
+  "report_version": "1.0.0",
+  "source_preservation": "PASS",
+  "transformations": {
+    "logistic_regression": {
+      "test": {
+        "availability_mask_preserved": true,
+        "finite_output": true,
+        "imputed_value_count": 1072,
+        "label_alignment_preserved": true,
+        "shape": [
+          527,
+          12
+        ],
+        "sklearn_equivalence": "PASS"
+      },
+      "train": {
+        "availability_mask_preserved": true,
+        "finite_output": true,
+        "imputed_value_count": 4976,
+        "label_alignment_preserved": true,
+        "shape": [
+          2453,
+          12
+        ],
+        "sklearn_equivalence": "PASS"
+      },
+      "validation": {
+        "availability_mask_preserved": true,
+        "finite_output": true,
+        "imputed_value_count": 1088,
+        "label_alignment_preserved": true,
+        "shape": [
+          522,
+          12
+        ],
+        "sklearn_equivalence": "PASS"
+      }
+    },
+    "random_forest": {
+      "test": {
+        "availability_mask_preserved": true,
+        "finite_output": true,
+        "imputed_value_count": 1072,
+        "label_alignment_preserved": true,
+        "shape": [
+          527,
+          12
+        ],
+        "sklearn_equivalence": "PASS"
+      },
+      "train": {
+        "availability_mask_preserved": true,
+        "finite_output": true,
+        "imputed_value_count": 4976,
+        "label_alignment_preserved": true,
+        "shape": [
+          2453,
+          12
+        ],
+        "sklearn_equivalence": "PASS"
+      },
+      "validation": {
+        "availability_mask_preserved": true,
+        "finite_output": true,
+        "imputed_value_count": 1088,
+        "label_alignment_preserved": true,
+        "shape": [
+          522,
+          12
+        ],
+        "sklearn_equivalence": "PASS"
+      }
+    }
+  },
+  "verification_boundaries": {
+    "actual_content_leakage": "NOT_EVALUATED",
+    "clinical_assessment": false,
+    "complete_target_leakage_prevention": "NOT_ESTABLISHED",
+    "ds11_preprocessing_leakage_checks": "PASS",
+    "empirical_generalization": "NOT_EVALUATED",
+    "model_training_performed": false,
+    "preprocessing_fitted": true
+  }
+}
