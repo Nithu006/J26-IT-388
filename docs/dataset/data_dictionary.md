@@ -6786,3 +6786,223 @@ prevention.
 
 Phase 2 Step 4 - Participant-Level Dataset
 Splitting and Cross-Split Leakage Assessment.
+
+---
+
+## Phase 2 Step 6 - Logistic Regression Reference Model
+
+### Version Information
+
+- Data dictionary version: 0.30.0
+- Dataset: DS11
+- Dataset version: 1.0.0
+- Model: c4-reference-logistic
+- Model version: 1.0.0
+- Configuration: reference-logistic-v1.0.0
+- Previous regression baseline: 1301
+
+### Purpose
+
+Defines the first independently trained
+reference classification model for
+Component 4 explainability research.
+
+### Implementation Files
+
+| File                                            | Responsibility                   |
+| ----------------------------------------------- | -------------------------------- |
+| configs/modeling/reference_logistic_config.json | Model configuration              |
+| scripts/modeling/reference_logistic.py          | Training and prediction          |
+| scripts/modeling/validate_reference_logistic.py | Model verification and reporting |
+| tests/modeling/test_reference_logistic.py       | Automated tests                  |
+| docs/modeling/reference_logistic_strategy.md    | Research methodology             |
+
+### Generated Artifacts
+
+Directory:
+artifacts/modeling/reference_logistic
+
+| File                  | Responsibility             |
+| --------------------- | -------------------------- |
+| model_parameters.json | Learned model parameters   |
+| model_manifest.json   | Model and source integrity |
+
+### Model Training Representation
+
+| Property                 | Value               |
+| ------------------------ | ------------------- |
+| Algorithm                | Logistic regression |
+| Feature count            | 12                  |
+| Training observations    | 2453                |
+| Training participants    | 210                 |
+| Validation observations  | 522                 |
+| Validation participants  | 45                  |
+| Positive class           | 1                   |
+| Classification threshold | 0.50                |
+| Preprocessing profile    | logistic_regression |
+| Score semantics          | probability         |
+| Calibration status       | not_evaluated       |
+| Prediction origin        | reference_model     |
+| Data origin              | synthetic           |
+
+### Model Parameter Fields
+
+| Field                           | Type    | Description                    |
+| ------------------------------- | ------- | ------------------------------ |
+| model_id                        | string  | Reference model identifier     |
+| model_version                   | string  | Model version                  |
+| model_family                    | string  | linear                         |
+| algorithm                       | string  | logistic_regression            |
+| feature_schema_id               | string  | Feature schema identity        |
+| feature_schema_version          | string  | Feature schema version         |
+| feature_names                   | array   | Ordered numerical features     |
+| feature_count                   | integer | 12                             |
+| target_schema_id                | string  | Target schema identity         |
+| target_schema_version           | string  | Target schema version          |
+| target_id                       | string  | REF-TARGET001                  |
+| classes                         | array   | Binary classes 0 and 1         |
+| positive_class                  | integer | 1                              |
+| coefficients                    | array   | 12 learned coefficients        |
+| intercept                       | number  | Learned model intercept        |
+| iterations                      | integer | Fitted solver iteration count  |
+| hyperparameters                 | object  | Fixed training configuration   |
+| classification_threshold        | number  | 0.50                           |
+| training_partition              | string  | train                          |
+| training_observation_count      | integer | 2453                           |
+| training_participant_count      | integer | 210                            |
+| training_matrix_digest          | string  | Training matrix SHA256         |
+| preprocessing_id                | string  | Preprocessor identity          |
+| preprocessing_version           | string  | Preprocessor version           |
+| preprocessing_profile           | string  | logistic_regression            |
+| preprocessing_parameters_digest | string  | Fitted preprocessing identity  |
+| score_semantics                 | string  | probability                    |
+| calibration_status              | string  | not_evaluated                  |
+| prediction_origin               | string  | reference_model                |
+| is_trained_model                | boolean | True after successful training |
+| data_origin                     | string  | synthetic                      |
+| is_clinical_assessment          | boolean | False                          |
+| library_versions                | object  | Numerical library versions     |
+| model_digest                    | string  | Model parameter body SHA256    |
+
+### Model Manifest Fields
+
+| Field                                | Type    | Description                    |
+| ------------------------------------ | ------- | ------------------------------ |
+| dataset_id                           | string  | DS11                           |
+| dataset_version                      | string  | Benchmark version              |
+| split_version                        | string  | Partition version              |
+| model_id                             | string  | Model identity                 |
+| model_version                        | string  | Model version                  |
+| configuration_digest                 | string  | Model configuration SHA256     |
+| source_digests                       | object  | Source file integrity metadata |
+| model_digest                         | string  | Model parameter identity       |
+| model_file_digest                    | string  | Parameter file SHA256          |
+| preprocessing_parameters_digest      | string  | Preprocessing identity         |
+| training_matrix_digest               | string  | Training matrix SHA256         |
+| validation_matrix_digest             | string  | Validation matrix SHA256       |
+| training_partition                   | string  | train                          |
+| evaluation_partition                 | string  | validation                     |
+| training_observation_count           | integer | 2453                           |
+| validation_observation_count         | integer | 522                            |
+| test_predictive_evaluation_performed | boolean | False                          |
+| model_training_performed             | boolean | True after training            |
+| data_origin                          | string  | synthetic                      |
+| is_clinical_assessment               | boolean | False                          |
+| manifest_digest                      | string  | Manifest body SHA256           |
+
+### Evaluation Metric Fields
+
+| Field                    | Type    | Description                    |
+| ------------------------ | ------- | ------------------------------ |
+| observation_count        | integer | Evaluated observations         |
+| classification_threshold | number  | Binary prediction threshold    |
+| accuracy                 | number  | Correct prediction proportion  |
+| precision                | number  | Positive predictive precision  |
+| recall                   | number  | Positive class sensitivity     |
+| specificity              | number  | Negative class recall          |
+| f1                       | number  | Precision-recall harmonic mean |
+| roc_auc                  | number  | ROC ranking discrimination     |
+| average_precision        | number  | Precision-recall summary       |
+| brier_score              | number  | Mean squared probability error |
+| log_loss                 | number  | Probability prediction loss    |
+| confusion_matrix         | object  | TN, FP, FN and TP counts       |
+
+### Coefficient Summary Fields
+
+| Field                | Type   | Description                  |
+| -------------------- | ------ | ---------------------------- |
+| feature_name         | string | Canonical feature identifier |
+| coefficient          | number | Learned model coefficient    |
+| absolute_coefficient | number | Coefficient magnitude        |
+| direction            | string | positive, negative or zero   |
+
+Coefficients are global fitted model
+parameters rather than individual
+explanation attributions.
+
+### Probability Output
+
+The model reconstructs positive class
+probability estimates from the fitted
+coefficients and intercept.
+
+The estimates are bounded between
+zero and one.
+
+Probability calibration remains
+not evaluated.
+
+### Validation Reports
+
+Directory: reports/modeling
+
+- reference_logistic_report.json
+- reference_logistic_report.md
+
+### Implementation Verification
+
+Status: PENDING LOCAL VALIDATION
+
+| Verification                 | Result        |
+| ---------------------------- | ------------- |
+| Model configuration          | Pending       |
+| Preprocessing alignment      | Pending       |
+| Training membership          | Pending       |
+| Model convergence            | Pending       |
+| Model parameter integrity    | Pending       |
+| Probability reconstruction   | Pending       |
+| Scikit-learn equivalence     | Pending       |
+| Model reconstruction         | Pending       |
+| Validation isolation         | Pending       |
+| Source preservation          | Pending       |
+| Training metrics             | Pending       |
+| Validation metrics           | Pending       |
+| Majority-class comparison    | Pending       |
+| Previous regression baseline | 1301          |
+| Additional modeling tests    | Pending       |
+| Cumulative regression tests  | Pending       |
+| Test predictive evaluation   | Not performed |
+| Actual SHAP generation       | Not performed |
+| Actual LIME generation       | Not performed |
+| Clinical assessment          | False         |
+
+### Research Limitations
+
+The reference model operates exclusively
+on the synthetic DS11 benchmark.
+
+The model is not clinically validated
+and must not be used to assess real
+individuals.
+
+Coefficient associations do not
+establish causality.
+
+Complete target leakage prevention
+and empirical generalization remain
+unestablished.
+
+### Next Implementation Step
+
+Phase 2 Step 7 - Random Forest
+Reference Model Training.
