@@ -1,0 +1,4334 @@
+﻿
+=================================================================
+FILE: configs/modeling/reference_preprocessing_config.json
+=================================================================
+{
+  "config_version": "reference-preprocessing-v1.0.0",
+  "preprocessing_id": "c4-reference-preprocessor",
+  "preprocessing_version": "1.0.0",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "split_version": "1.0.0",
+  "feature_schema_id": "c4-reference-features",
+  "feature_schema_version": "1.0.0",
+  "target_id": "REF-TARGET001",
+  "fit_partition": "train",
+  "transform_partitions": ["train", "validation", "test"],
+  "imputation_strategy": "median",
+  "profiles": {
+    "logistic_regression": {
+      "scaling": "standard"
+    },
+    "random_forest": {
+      "scaling": "none"
+    }
+  },
+  "include_missingness_indicators": false,
+  "preserve_original_availability_mask": true,
+  "exclude_all_missing_observations": true,
+  "reject_all_missing_training_feature": true,
+  "allow_held_out_fit": false,
+  "allow_unknown_features": false,
+  "allow_nonfinite_output": false,
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}
+
+=================================================================
+FILE: configs/modeling/reference_logistic_config.json
+=================================================================
+{
+  "config_version": "reference-logistic-v1.0.0",
+  "model_id": "c4-reference-logistic",
+  "model_version": "1.0.0",
+  "model_family": "linear",
+  "algorithm": "logistic_regression",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "split_version": "1.0.0",
+  "feature_schema_id": "c4-reference-features",
+  "feature_schema_version": "1.0.0",
+  "target_schema_id": "c4-reference-targets",
+  "target_schema_version": "1.0.0",
+  "target_id": "REF-TARGET001",
+  "preprocessing_id": "c4-reference-preprocessor",
+  "preprocessing_version": "1.0.0",
+  "preprocessing_profile": "logistic_regression",
+  "training_partition": "train",
+  "evaluation_partition": "validation",
+  "allow_test_evaluation": false,
+  "hyperparameters": {
+    "solver": "lbfgs",
+    "alpha": 1.0,
+    "l1_ratio": 0.0,
+    "max_iter": 1000,
+    "tol": 0.0001,
+    "random_state": 42,
+    "class_weight": null,
+    "fit_intercept": true
+  },
+  "classification_threshold": 0.5,
+  "positive_class": 1,
+  "score_semantics": "probability",
+  "calibration_status": "not_evaluated",
+  "prediction_origin": "reference_model",
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}
+
+=================================================================
+FILE: scripts/modeling/reference_preprocessing.py
+=================================================================
+
+from __future__ import annotations
+
+import json
+import sys
+
+from pathlib import Path
+
+import numpy as np
+import sklearn
+
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+
+import reference_features as rf
+import reference_target as rt
+
+from reference_split import (
+    ROOT_DIR,
+    BENCHMARK_DIR,
+    OUTPUT_DIR as SPLIT_DIR,
+    ASSIGNMENT_FILES,
+    PARTITIONS,
+    load_benchmark,
+    snapshot_benchmark,
+    stable_digest,
+    canonical_json,
+    file_digest,
+    read_json,
+    read_jsonl,
+    write_json,
+    require,
+)
+
+from validate_reference_split import (
+    assess_split,
+    unique_index,
+)
+
+
+CONFIG_PATH = (
+    ROOT_DIR
+    / "configs/modeling/reference_preprocessing_config.json"
+)
+
+OUTPUT_DIR = (
+    ROOT_DIR
+    / "artifacts/modeling/reference_preprocessing"
+)
+
+CONFIG_VERSION = "reference-preprocessing-v1.0.0"
+
+PROFILES = (
+    "logistic_regression",
+    "random_forest",
+)
+
+EXPECTED_COUNTS = {
+    "train": 2453,
+    "validation": 522,
+    "test": 527,
+}
+
+EXPECTED_PARTICIPANTS = {
+    "train": 210,
+    "validation": 45,
+    "test": 45,
+}
+
+
+def load_config(path=CONFIG_PATH):
+
+    with Path(path).open(
+        encoding="utf-8-sig"
+    ) as handle:
+
+        return json.load(handle)
+
+
+def expected_configuration():
+
+    return {
+        "config_version": CONFIG_VERSION,
+        "preprocessing_id": "c4-reference-preprocessor",
+        "preprocessing_version": "1.0.0",
+        "dataset_id": "DS11",
+        "dataset_version": "1.0.0",
+        "split_version": "1.0.0",
+        "feature_schema_id": "c4-reference-features",
+        "feature_schema_version": "1.0.0",
+        "target_id": "REF-TARGET001",
+        "fit_partition": "train",
+        "transform_partitions": [
+            "train",
+            "validation",
+            "test",
+        ],
+        "imputation_strategy": "median",
+        "profiles": {
+            "logistic_regression": {
+                "scaling": "standard",
+            },
+            "random_forest": {
+                "scaling": "none",
+            },
+        },
+        "include_missingness_indicators": False,
+        "preserve_original_availability_mask": True,
+        "exclude_all_missing_observations": True,
+        "reject_all_missing_training_feature": True,
+        "allow_held_out_fit": False,
+        "allow_unknown_features": False,
+        "allow_nonfinite_output": False,
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+    }
+
+
+def validate_config(config):
+
+    try:
+
+        if canonical_json(config) != canonical_json(
+            expected_configuration()
+        ):
+
+            return [
+                "Unexpected preprocessing configuration."
+            ]
+
+    except (TypeError, ValueError):
+
+        return ["Invalid preprocessing configuration."]
+
+    return []
+
+
+def require_valid_config(config):
+
+    errors = validate_config(config)
+
+    if errors:
+
+        raise ValueError("; ".join(errors))
+
+
+def snapshot_sources(
+    benchmark_dir=BENCHMARK_DIR,
+    split_dir=SPLIT_DIR,
+):
+
+    split_dir = Path(split_dir)
+
+    return {
+        "benchmark": snapshot_benchmark(
+            benchmark_dir
+        ),
+        "partitions": {
+            name: file_digest(split_dir / name)
+            for name in (
+                *ASSIGNMENT_FILES,
+                "split_manifest.json",
+            )
+        },
+        "configuration": {
+            "preprocessing": file_digest(CONFIG_PATH),
+            "features": file_digest(rf.CONFIG_PATH),
+            "target": file_digest(rt.CONFIG_PATH),
+        },
+    }
+
+
+def build_partition_rows(records, assignments):
+
+    feature_config = rf.load_config()
+
+    target_config = rt.load_config()
+
+    feature_names = rf.get_feature_order(
+        feature_config
+    )
+
+    participants = unique_index(
+        records["participants.jsonl"],
+        "participant_id",
+    )
+
+    features = unique_index(
+        records["feature_records.jsonl"],
+        "observation_id",
+    )
+
+    labels = unique_index(
+        records["label_records.jsonl"],
+        "observation_id",
+    )
+
+    participant_assignments = unique_index(
+        assignments["participant_assignments.jsonl"],
+        "participant_id",
+    )
+
+    observation_assignments = unique_index(
+        assignments["observation_assignments.jsonl"],
+        "observation_id",
+    )
+
+    require(
+        set(participants)
+        == set(participant_assignments),
+        "Participant coverage mismatch.",
+    )
+
+    require(
+        set(features)
+        == set(labels)
+        == set(observation_assignments),
+        "Observation coverage mismatch.",
+    )
+
+    result = {
+        partition: []
+        for partition in PARTITIONS
+    }
+
+    excluded = {
+        partition: []
+        for partition in PARTITIONS
+    }
+
+    for observation_id in sorted(features):
+
+        feature = features[observation_id]
+
+        label = labels[observation_id]
+
+        assignment = observation_assignments[
+            observation_id
+        ]
+
+        participant_id = feature["participant_id"]
+
+        require(
+            participant_id in participants,
+            "Unknown participant.",
+        )
+
+        require(
+            participant_id
+            == label["participant_id"]
+            == assignment["participant_id"],
+            "Participant alignment mismatch.",
+        )
+
+        partition = assignment["partition"]
+
+        require(
+            partition in PARTITIONS,
+            "Invalid partition.",
+        )
+
+        require(
+            participant_assignments[
+                participant_id
+            ]["partition"] == partition,
+            "Participant partition mismatch.",
+        )
+
+        require(
+            not rt.validate_label_record(
+                label,
+                target_config,
+            ),
+            "Invalid label record.",
+        )
+
+        vector = rf.build_ordered_vector(
+            feature["feature_values"],
+            feature_config,
+        )
+
+        require(
+            vector["feature_names"] == feature_names,
+            "Feature order mismatch.",
+        )
+
+        require(
+            vector["input_status"]
+            == feature["input_status"],
+            "Feature input status mismatch.",
+        )
+
+        eligible = (
+            vector["input_status"] == "available"
+        )
+
+        require(
+            type(assignment["supervised_eligible"])
+            is bool
+            and assignment["supervised_eligible"]
+            == eligible,
+            "Eligibility mismatch.",
+        )
+
+        if not eligible:
+
+            excluded[partition].append(
+                observation_id
+            )
+
+            continue
+
+        require(
+            type(label["label_value"]) is int
+            and label["label_value"] in (0, 1),
+            "Invalid supervised label.",
+        )
+
+        result[partition].append({
+            "observation_id": observation_id,
+            "participant_id": participant_id,
+            "partition": partition,
+            "language": participants[
+                participant_id
+            ]["language"],
+            "feature_values": dict(
+                feature["feature_values"]
+            ),
+            "availability_mask": list(
+                vector["availability_mask"]
+            ),
+            "label": label["label_value"],
+        })
+
+    for partition in PARTITIONS:
+
+        require(
+            len(result[partition])
+            == EXPECTED_COUNTS[partition],
+            f"Unexpected eligible count: {partition}",
+        )
+
+    return result, excluded
+
+
+def load_verified_partitions(
+    benchmark_dir=BENCHMARK_DIR,
+    split_dir=SPLIT_DIR,
+):
+
+    split_dir = Path(split_dir)
+
+    before = snapshot_sources(
+        benchmark_dir,
+        split_dir,
+    )
+
+    report = assess_split(
+        split_dir,
+        benchmark_dir,
+    )
+
+    require(
+        report["overall_status"]
+        == "PASS_WITH_LIMITATIONS",
+        "Partition validation gate failed.",
+    )
+
+    records = load_benchmark(benchmark_dir)
+
+    assignments = {
+        name: read_jsonl(split_dir / name)
+        for name in ASSIGNMENT_FILES
+    }
+
+    rows, excluded = build_partition_rows(
+        records,
+        assignments,
+    )
+
+    require(
+        before == snapshot_sources(
+            benchmark_dir,
+            split_dir,
+        ),
+        "Source files changed during loading.",
+    )
+
+    return rows, excluded
+
+
+def rows_to_matrix(rows):
+
+    feature_config = rf.load_config()
+
+    feature_names = rf.get_feature_order(
+        feature_config
+    )
+
+    require(
+        bool(rows),
+        "Empty observation collection.",
+    )
+
+    matrix = []
+
+    masks = []
+
+    seen_ids = set()
+
+    for row in rows:
+
+        observation_id = row["observation_id"]
+
+        require(
+            observation_id not in seen_ids,
+            "Duplicate observation.",
+        )
+
+        seen_ids.add(observation_id)
+
+        vector = rf.build_ordered_vector(
+            row["feature_values"],
+            feature_config,
+        )
+
+        require(
+            vector["feature_names"] == feature_names,
+            "Feature order mismatch.",
+        )
+
+        require(
+            vector["input_status"] == "available",
+            "All-missing observation is not eligible.",
+        )
+
+        require(
+            vector["availability_mask"]
+            == row["availability_mask"],
+            "Availability mask mismatch.",
+        )
+
+        matrix.append([
+            np.nan if value is None else value
+            for value in vector["values"]
+        ])
+
+        masks.append(
+            vector["availability_mask"]
+        )
+
+    return (
+        np.asarray(matrix, dtype=np.float64),
+        np.asarray(masks, dtype=np.int8),
+    )
+
+
+def fit_source_digest(rows):
+
+    # Labels and language metadata do not influence
+    # the preprocessing fit-source digest.
+
+    ordered = sorted(
+        rows,
+        key=lambda row: row["observation_id"],
+    )
+
+    return stable_digest([
+        {
+            "observation_id": row["observation_id"],
+            "participant_id": row["participant_id"],
+            "feature_values": row["feature_values"],
+        }
+        for row in ordered
+    ])
+
+
+def _fit_training_rows(rows, config):
+
+    # Internal numerical fitting function.
+    # Public workflow must use fit_from_partitions.
+
+    require_valid_config(config)
+
+    require(
+        len(rows) == EXPECTED_COUNTS["train"],
+        "Unexpected training row count.",
+    )
+
+    require(
+        all(
+            row["partition"] == "train"
+            for row in rows
+        ),
+        "Non-training row supplied for fitting.",
+    )
+
+    rows = sorted(
+        rows,
+        key=lambda row: row["observation_id"],
+    )
+
+    matrix, masks = rows_to_matrix(rows)
+
+    require(
+        not np.isnan(matrix).all(axis=0).any(),
+        "A training feature is entirely missing.",
+    )
+
+    imputer = SimpleImputer(
+        strategy="median"
+    )
+
+    imputed = imputer.fit_transform(matrix)
+
+    scaler = StandardScaler()
+
+    scaler.fit(imputed)
+
+    require(
+        np.isfinite(imputed).all(),
+        "Nonfinite imputed training values.",
+    )
+
+    parameters = {
+        "preprocessing_id": config[
+            "preprocessing_id"
+        ],
+        "preprocessing_version": config[
+            "preprocessing_version"
+        ],
+        "feature_schema_id": config[
+            "feature_schema_id"
+        ],
+        "feature_schema_version": config[
+            "feature_schema_version"
+        ],
+        "feature_names": rf.get_feature_order(),
+        "feature_count": matrix.shape[1],
+        "fit_partition": "train",
+        "fit_observation_count": len(rows),
+        "fit_participant_count": len({
+            row["participant_id"]
+            for row in rows
+        }),
+        "fit_source_digest": fit_source_digest(rows),
+        "imputation_strategy": "median",
+        "imputation_medians": (
+            imputer.statistics_.tolist()
+        ),
+        "training_observed_counts": (
+            masks.sum(axis=0).tolist()
+        ),
+        "training_missing_counts": (
+            (1 - masks).sum(axis=0).tolist()
+        ),
+        "scaling_mean": scaler.mean_.tolist(),
+        "scaling_variance": scaler.var_.tolist(),
+        "scaling_scale": scaler.scale_.tolist(),
+        "profiles": config["profiles"],
+        "include_missingness_indicators": False,
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+        "library_versions": {
+            "numpy": np.__version__,
+            "scikit_learn": sklearn.__version__,
+        },
+    }
+
+    parameters["parameters_digest"] = stable_digest(
+        parameters
+    )
+
+    validate_parameters(parameters)
+
+    return parameters
+
+
+def fit_from_partitions(
+    partitions,
+    split_dir=SPLIT_DIR,
+    config=None,
+):
+
+    if config is None:
+
+        config = load_config()
+
+    require_valid_config(config)
+
+    require(
+        set(partitions) == set(PARTITIONS),
+        "Unexpected partition inventory.",
+    )
+
+    split_dir = Path(split_dir)
+
+    manifest = read_json(
+        split_dir / "split_manifest.json"
+    )
+
+    body = dict(manifest)
+
+    digest = body.pop("manifest_digest", None)
+
+    require(
+        stable_digest(body) == digest,
+        "Invalid split manifest digest.",
+    )
+
+    for filename in ASSIGNMENT_FILES:
+
+        require(
+            file_digest(split_dir / filename)
+            == manifest[
+                "assignment_file_digests"
+            ][filename],
+            "Partition assignment digest mismatch.",
+        )
+
+    assignments = unique_index(
+        read_jsonl(
+            split_dir
+            / "observation_assignments.jsonl"
+        ),
+        "observation_id",
+    )
+
+    expected_ids = {
+        observation_id
+        for observation_id, assignment
+        in assignments.items()
+        if assignment["partition"] == "train"
+        and assignment["supervised_eligible"]
+    }
+
+    training_rows = partitions["train"]
+
+    require(
+        {
+            row["observation_id"]
+            for row in training_rows
+        } == expected_ids,
+        "Training membership mismatch.",
+    )
+
+    for row in training_rows:
+
+        assignment = assignments[
+            row["observation_id"]
+        ]
+
+        require(
+            row["participant_id"]
+            == assignment["participant_id"],
+            "Training participant mismatch.",
+        )
+
+    return _fit_training_rows(
+        training_rows,
+        config,
+    )
+
+
+def validate_parameters(parameters):
+
+    body = dict(parameters)
+
+    digest = body.pop(
+        "parameters_digest",
+        None,
+    )
+
+    require(
+        stable_digest(body) == digest,
+        "Parameter digest mismatch.",
+    )
+
+    require(
+        parameters["feature_names"]
+        == rf.get_feature_order(),
+        "Parameter feature order mismatch.",
+    )
+
+    require(
+        parameters["feature_count"] == 12,
+        "Unexpected feature count.",
+    )
+
+    require(
+        parameters["fit_partition"] == "train",
+        "Invalid parameter fit source.",
+    )
+
+    require(
+        parameters["fit_observation_count"]
+        == EXPECTED_COUNTS["train"],
+        "Invalid fit observation count.",
+    )
+
+    require(
+        parameters["fit_participant_count"]
+        == EXPECTED_PARTICIPANTS["train"],
+        "Invalid fit participant count.",
+    )
+
+    require(
+        parameters["preprocessing_id"]
+        == "c4-reference-preprocessor"
+        and parameters["preprocessing_version"]
+        == "1.0.0",
+        "Unsupported preprocessing version.",
+    )
+
+    require(
+        parameters["feature_schema_id"]
+        == "c4-reference-features"
+        and parameters["feature_schema_version"]
+        == "1.0.0",
+        "Unsupported feature schema.",
+    )
+
+    require(
+        parameters["profiles"]
+        == expected_configuration()["profiles"],
+        "Invalid preprocessing profiles.",
+    )
+
+    require(
+        parameters["imputation_strategy"] == "median"
+        and parameters[
+            "include_missingness_indicators"
+        ] is False,
+        "Invalid preprocessing policy.",
+    )
+
+    require(
+        parameters["data_origin"] == "synthetic"
+        and parameters["is_clinical_assessment"]
+        is False,
+        "Invalid research boundary.",
+    )
+
+    for field in (
+        "imputation_medians",
+        "scaling_mean",
+        "scaling_variance",
+        "scaling_scale",
+    ):
+
+        values = np.asarray(
+            parameters[field],
+            dtype=np.float64,
+        )
+
+        require(
+            values.shape == (12,)
+            and np.isfinite(values).all(),
+            f"Invalid parameter vector: {field}",
+        )
+
+    require(
+        np.all(
+            np.asarray(
+                parameters["scaling_scale"]
+            ) > 0
+        ),
+        "Invalid scaling denominator.",
+    )
+
+    require(
+        np.all(
+            np.asarray(
+                parameters["scaling_variance"]
+            ) >= 0
+        ),
+        "Invalid training variance.",
+    )
+
+    for observed, missing in zip(
+        parameters["training_observed_counts"],
+        parameters["training_missing_counts"],
+        strict=True,
+    ):
+
+        require(
+            type(observed) is int
+            and type(missing) is int
+            and observed > 0
+            and missing >= 0
+            and observed + missing
+            == EXPECTED_COUNTS["train"],
+            "Invalid feature availability counts.",
+        )
+
+
+def transform_rows(
+    rows,
+    parameters,
+    profile,
+):
+
+    validate_parameters(parameters)
+
+    require(
+        profile in PROFILES,
+        "Unsupported preprocessing profile.",
+    )
+
+    matrix, masks = rows_to_matrix(rows)
+
+    medians = np.asarray(
+        parameters["imputation_medians"],
+        dtype=np.float64,
+    )
+
+    transformed = np.where(
+        np.isnan(matrix),
+        medians,
+        matrix,
+    )
+
+    if profile == "logistic_regression":
+
+        mean = np.asarray(
+            parameters["scaling_mean"]
+        )
+
+        scale = np.asarray(
+            parameters["scaling_scale"]
+        )
+
+        transformed = (
+            transformed - mean
+        ) / scale
+
+    require(
+        transformed.shape == (len(rows), 12),
+        "Unexpected transformed matrix shape.",
+    )
+
+    require(
+        np.isfinite(transformed).all(),
+        "Nonfinite transformed output.",
+    )
+
+    return {
+        "profile": profile,
+        "feature_names": list(
+            parameters["feature_names"]
+        ),
+        "observation_ids": [
+            row["observation_id"]
+            for row in rows
+        ],
+        "participant_ids": [
+            row["participant_id"]
+            for row in rows
+        ],
+        "languages": [
+            row["language"]
+            for row in rows
+        ],
+        "X": transformed,
+        "y": np.asarray([
+            row["label"]
+            for row in rows
+        ], dtype=np.int64),
+        "availability_mask": masks,
+        "parameters_digest": parameters[
+            "parameters_digest"
+        ],
+    }
+
+
+def write_preprocessing(
+    output_dir=OUTPUT_DIR,
+    benchmark_dir=BENCHMARK_DIR,
+    split_dir=SPLIT_DIR,
+):
+
+    output_dir = Path(output_dir)
+
+    if output_dir.exists():
+
+        raise FileExistsError(
+            f"Preprocessing directory already exists: "
+            f"{output_dir}"
+        )
+
+    config = load_config()
+
+    before = snapshot_sources(
+        benchmark_dir,
+        split_dir,
+    )
+
+    partitions, excluded = load_verified_partitions(
+        benchmark_dir,
+        split_dir,
+    )
+
+    parameters = fit_from_partitions(
+        partitions,
+        split_dir,
+        config,
+    )
+
+    for profile in PROFILES:
+
+        for partition in PARTITIONS:
+
+            transform_rows(
+                partitions[partition],
+                parameters,
+                profile,
+            )
+
+    require(
+        before == snapshot_sources(
+            benchmark_dir,
+            split_dir,
+        ),
+        "Source files changed during preprocessing.",
+    )
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=False,
+    )
+
+    parameter_path = (
+        output_dir
+        / "preprocessing_parameters.json"
+    )
+
+    write_json(
+        parameter_path,
+        parameters,
+    )
+
+    manifest = {
+        "dataset_id": "DS11",
+        "dataset_version": "1.0.0",
+        "split_version": "1.0.0",
+        "preprocessing_version": "1.0.0",
+        "configuration_digest": stable_digest(config),
+        "source_digests": before,
+        "parameters_digest": parameters[
+            "parameters_digest"
+        ],
+        "parameters_file_digest": file_digest(
+            parameter_path
+        ),
+        "eligible_counts": {
+            partition: len(partitions[partition])
+            for partition in PARTITIONS
+        },
+        "excluded_counts": {
+            partition: len(excluded[partition])
+            for partition in PARTITIONS
+        },
+        "fit_partition": "train",
+        "preprocessing_fitted": True,
+        "model_training_performed": False,
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+    }
+
+    manifest["manifest_digest"] = stable_digest(
+        manifest
+    )
+
+    write_json(
+        output_dir
+        / "preprocessing_manifest.json",
+        manifest,
+    )
+
+    return manifest
+
+
+def main():
+
+    print("=" * 65)
+    print("C4 - TRAINING-ONLY PREPROCESSING")
+    print("=" * 65)
+
+    try:
+
+        manifest = write_preprocessing()
+
+        print("Preprocessing fit: PASSED")
+
+        print(
+            "Eligible counts:",
+            manifest["eligible_counts"],
+        )
+
+        print(
+            "Excluded counts:",
+            manifest["excluded_counts"],
+        )
+
+        print("Fit partition: train")
+        print("Feature count: 12")
+        print("Preprocessing fitted: true")
+        print("Model training performed: false")
+        print("Clinical assessment: false")
+
+        print("Output:", OUTPUT_DIR)
+
+        return 0
+
+    except Exception as error:
+
+        print(
+            f"PREPROCESSING FAILED: "
+            f"{type(error).__name__}: {error}"
+        )
+
+        return 1
+
+
+if __name__ == "__main__":
+
+    sys.exit(main())
+
+=================================================================
+FILE: scripts/modeling/validate_reference_preprocessing.py
+=================================================================
+
+from __future__ import annotations
+
+import sys
+
+from copy import deepcopy
+from pathlib import Path
+
+import numpy as np
+
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+
+import reference_features as rf
+
+from reference_preprocessing import (
+    ROOT_DIR,
+    BENCHMARK_DIR,
+    SPLIT_DIR,
+    OUTPUT_DIR,
+    PARTITIONS,
+    PROFILES,
+    EXPECTED_COUNTS,
+    load_config,
+    snapshot_sources,
+    load_verified_partitions,
+    fit_from_partitions,
+    fit_source_digest,
+    rows_to_matrix,
+    transform_rows,
+    validate_parameters,
+    stable_digest,
+    file_digest,
+    read_json,
+    write_json,
+    require,
+)
+
+
+REPORT_DIR = ROOT_DIR / "reports/modeling"
+
+
+def perturb_held_out(partitions):
+
+    modified = deepcopy(partitions)
+
+    feature_config = rf.load_config()
+
+    definitions = {
+        feature["name"]: feature
+        for feature in feature_config["features"]
+    }
+
+    changed = 0
+
+    for partition in ("validation", "test"):
+
+        for row in modified[partition]:
+
+            for name, value in row[
+                "feature_values"
+            ].items():
+
+                if value is None:
+
+                    continue
+
+                definition = definitions[name]
+
+                minimum = definition["minimum"]
+
+                maximum = definition["maximum"]
+
+                replacement = (
+                    maximum
+                    if value != maximum
+                    else minimum
+                )
+
+                row["feature_values"][
+                    name
+                ] = replacement
+
+                changed += 1
+
+    require(
+        changed > 0,
+        "Held-out perturbation changed no values.",
+    )
+
+    return modified, changed
+
+
+def verify_fit_isolation(
+    partitions,
+    parameters,
+    split_dir=SPLIT_DIR,
+):
+
+    modified, changed = perturb_held_out(
+        partitions
+    )
+
+    require(
+        fit_source_digest(
+            modified["train"]
+        ) == fit_source_digest(
+            partitions["train"]
+        ),
+        "Training source changed unexpectedly.",
+    )
+
+    repeated = fit_from_partitions(
+        modified,
+        split_dir,
+    )
+
+    require(
+        repeated == parameters,
+        "Held-out perturbation influenced fitting.",
+    )
+
+    # Preprocessing must also be independent
+    # of target labels.
+
+    changed_labels = deepcopy(partitions)
+
+    for partition in PARTITIONS:
+
+        for row in changed_labels[partition]:
+
+            row["label"] = 1 - row["label"]
+
+    label_independent = fit_from_partitions(
+        changed_labels,
+        split_dir,
+    )
+
+    require(
+        label_independent == parameters,
+        "Target labels influenced preprocessing.",
+    )
+
+    return {
+        "held_out_values_modified": changed,
+        "held_out_fit_invariance": "PASS",
+        "label_fit_invariance": "PASS",
+    }
+
+
+def verify_numerical_parameters(
+    training_rows,
+    parameters,
+):
+
+    matrix, masks = rows_to_matrix(
+        training_rows
+    )
+
+    expected_medians = np.nanmedian(
+        matrix,
+        axis=0,
+    )
+
+    np.testing.assert_allclose(
+        parameters["imputation_medians"],
+        expected_medians,
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    imputed = np.where(
+        np.isnan(matrix),
+        expected_medians,
+        matrix,
+    )
+
+    np.testing.assert_allclose(
+        parameters["scaling_mean"],
+        imputed.mean(axis=0),
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    np.testing.assert_allclose(
+        parameters["scaling_variance"],
+        imputed.var(axis=0),
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    require(
+        parameters["training_observed_counts"]
+        == masks.sum(axis=0).tolist(),
+        "Training observed counts mismatch.",
+    )
+
+    require(
+        parameters["training_missing_counts"]
+        == (1 - masks).sum(axis=0).tolist(),
+        "Training missing counts mismatch.",
+    )
+
+    return {
+        "training_median_verification": "PASS",
+        "training_mean_verification": "PASS",
+        "training_variance_verification": "PASS",
+        "training_availability_verification": "PASS",
+    }
+
+
+def verify_transformations(
+    partitions,
+    parameters,
+):
+
+    before = stable_digest(parameters)
+
+    training_matrix, _ = rows_to_matrix(
+        partitions["train"]
+    )
+
+    # Independently reconstruct the sklearn
+    # training-only transformation.
+
+    imputer = SimpleImputer(
+        strategy="median"
+    )
+
+    imputed_training = imputer.fit_transform(
+        training_matrix
+    )
+
+    scaler = StandardScaler()
+
+    scaler.fit(imputed_training)
+
+    results = {}
+
+    for profile in PROFILES:
+
+        results[profile] = {}
+
+        for partition in PARTITIONS:
+
+            rows = partitions[partition]
+
+            raw, original_masks = rows_to_matrix(
+                rows
+            )
+
+            transformed = transform_rows(
+                rows,
+                parameters,
+                profile,
+            )
+
+            matrix = transformed["X"]
+
+            expected = imputer.transform(raw)
+
+            if profile == "logistic_regression":
+
+                expected = scaler.transform(
+                    expected
+                )
+
+            np.testing.assert_allclose(
+                matrix,
+                expected,
+                rtol=1e-10,
+                atol=1e-12,
+            )
+
+            require(
+                matrix.shape == (
+                    EXPECTED_COUNTS[partition],
+                    12,
+                ),
+                "Unexpected matrix dimensions.",
+            )
+
+            require(
+                np.isfinite(matrix).all(),
+                "Nonfinite output.",
+            )
+
+            require(
+                np.array_equal(
+                    original_masks,
+                    transformed["availability_mask"],
+                ),
+                "Original availability mask changed.",
+            )
+
+            require(
+                transformed["y"].tolist()
+                == [row["label"] for row in rows],
+                "Label alignment changed.",
+            )
+
+            if profile == "random_forest":
+
+                observed = original_masks == 1
+
+                np.testing.assert_array_equal(
+                    matrix[observed],
+                    raw[observed],
+                )
+
+            if (
+                profile == "logistic_regression"
+                and partition == "train"
+            ):
+
+                np.testing.assert_allclose(
+                    matrix.mean(axis=0),
+                    np.zeros(12),
+                    atol=1e-9,
+                )
+
+                expected_std = np.where(
+                    np.asarray(
+                        parameters["scaling_variance"]
+                    ) == 0,
+                    0.0,
+                    1.0,
+                )
+
+                np.testing.assert_allclose(
+                    matrix.std(axis=0),
+                    expected_std,
+                    atol=1e-9,
+                )
+
+            results[profile][partition] = {
+                "shape": list(matrix.shape),
+                "finite_output": True,
+                "availability_mask_preserved": True,
+                "label_alignment_preserved": True,
+                "sklearn_equivalence": "PASS",
+                "imputed_value_count": int(
+                    (original_masks == 0).sum()
+                ),
+            }
+
+    require(
+        stable_digest(parameters) == before,
+        "Transform operation mutated parameters.",
+    )
+
+    return results
+
+
+def assess_preprocessing(
+    output_dir=OUTPUT_DIR,
+    benchmark_dir=BENCHMARK_DIR,
+    split_dir=SPLIT_DIR,
+):
+
+    output_dir = Path(output_dir)
+
+    config = load_config()
+
+    before = snapshot_sources(
+        benchmark_dir,
+        split_dir,
+    )
+
+    parameters_path = (
+        output_dir
+        / "preprocessing_parameters.json"
+    )
+
+    parameters = read_json(parameters_path)
+
+    manifest = read_json(
+        output_dir
+        / "preprocessing_manifest.json"
+    )
+
+    body = dict(manifest)
+
+    digest = body.pop(
+        "manifest_digest",
+        None,
+    )
+
+    require(
+        stable_digest(body) == digest,
+        "Manifest digest mismatch.",
+    )
+
+    validate_parameters(parameters)
+
+    require(
+        manifest["source_digests"] == before,
+        "Source digest mismatch.",
+    )
+
+    require(
+        manifest["configuration_digest"]
+        == stable_digest(config),
+        "Configuration digest mismatch.",
+    )
+
+    require(
+        manifest["parameters_file_digest"]
+        == file_digest(parameters_path),
+        "Parameter file digest mismatch.",
+    )
+
+    require(
+        manifest["parameters_digest"]
+        == parameters["parameters_digest"],
+        "Parameter identity mismatch.",
+    )
+
+    partitions, excluded = load_verified_partitions(
+        benchmark_dir,
+        split_dir,
+    )
+
+    expected_manifest = {
+        "dataset_id": "DS11",
+        "dataset_version": "1.0.0",
+        "split_version": "1.0.0",
+        "preprocessing_version": "1.0.0",
+        "configuration_digest": stable_digest(config),
+        "source_digests": before,
+        "parameters_digest": parameters[
+            "parameters_digest"
+        ],
+        "parameters_file_digest": file_digest(
+            parameters_path
+        ),
+        "eligible_counts": {
+            partition: len(partitions[partition])
+            for partition in PARTITIONS
+        },
+        "excluded_counts": {
+            partition: len(excluded[partition])
+            for partition in PARTITIONS
+        },
+        "fit_partition": "train",
+        "preprocessing_fitted": True,
+        "model_training_performed": False,
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+    }
+
+    require(
+        body == expected_manifest,
+        "Unexpected preprocessing manifest metadata.",
+    )
+
+    repeated = fit_from_partitions(
+        partitions,
+        split_dir,
+        config,
+    )
+
+    require(
+        repeated == parameters,
+        "Deterministic parameter reconstruction failed.",
+    )
+
+    isolation = verify_fit_isolation(
+        partitions,
+        parameters,
+        split_dir,
+    )
+
+    numerical = verify_numerical_parameters(
+        partitions["train"],
+        parameters,
+    )
+
+    transformations = verify_transformations(
+        partitions,
+        parameters,
+    )
+
+    require(
+        before == snapshot_sources(
+            benchmark_dir,
+            split_dir,
+        ),
+        "Source assets changed during validation.",
+    )
+
+    report = {
+        "report_version": "1.0.0",
+        "dataset_id": "DS11",
+        "preprocessing_version": "1.0.0",
+        "overall_status": "PASS_WITH_LIMITATIONS",
+        "manifest_integrity": "PASS",
+        "deterministic_fit": "PASS",
+        "source_preservation": "PASS",
+        "fit_partition": "train",
+        "fit_observation_count": parameters[
+            "fit_observation_count"
+        ],
+        "fit_participant_count": parameters[
+            "fit_participant_count"
+        ],
+        "feature_count": parameters["feature_count"],
+        "feature_statistics": [
+            {
+                "feature_name": name,
+                "training_median": parameters[
+                    "imputation_medians"
+                ][index],
+                "training_mean": parameters[
+                    "scaling_mean"
+                ][index],
+                "training_scale": parameters[
+                    "scaling_scale"
+                ][index],
+                "training_observed_count": parameters[
+                    "training_observed_counts"
+                ][index],
+                "training_missing_count": parameters[
+                    "training_missing_counts"
+                ][index],
+            }
+            for index, name in enumerate(
+                parameters["feature_names"]
+            )
+        ],
+        "eligible_counts": manifest["eligible_counts"],
+        "excluded_counts": manifest["excluded_counts"],
+        "fit_isolation": isolation,
+        "numerical_verification": numerical,
+        "transformations": transformations,
+        "verification_boundaries": {
+            "ds11_preprocessing_leakage_checks": "PASS",
+            "complete_target_leakage_prevention": (
+                "NOT_ESTABLISHED"
+            ),
+            "actual_content_leakage": "NOT_EVALUATED",
+            "empirical_generalization": "NOT_EVALUATED",
+            "preprocessing_fitted": True,
+            "model_training_performed": False,
+            "clinical_assessment": False,
+        },
+    }
+
+    report["report_digest"] = stable_digest(report)
+
+    return report
+
+
+def render_markdown(report):
+
+    lines = [
+        "# DS11 Reference Preprocessing Report",
+        "",
+        f"Status: {report['overall_status']}",
+        "",
+        "## Fit Source",
+        "",
+        "- Partition: train",
+        f"- Observations: {report['fit_observation_count']}",
+        f"- Participants: {report['fit_participant_count']}",
+        f"- Features: {report['feature_count']}",
+        "",
+        "## Integrity",
+        "",
+        "- Manifest integrity: PASS",
+        "- Deterministic fit: PASS",
+        "- Source preservation: PASS",
+        "",
+        "## Fit Isolation",
+        "",
+    ]
+
+    for key, value in report[
+        "fit_isolation"
+    ].items():
+
+        lines.append(
+            f"- {key}: {value}"
+        )
+
+    lines.extend([
+        "",
+        "## Training Feature Statistics",
+        "",
+        "| Feature | Median | Mean | Scale | Observed | Missing |",
+        "|---|---|---|---|---|---|",
+    ])
+
+    for feature in report["feature_statistics"]:
+
+        lines.append(
+            f"| {feature['feature_name']} | "
+            f"{feature['training_median']:.6f} | "
+            f"{feature['training_mean']:.6f} | "
+            f"{feature['training_scale']:.6f} | "
+            f"{feature['training_observed_count']} | "
+            f"{feature['training_missing_count']} |"
+        )
+
+    lines.extend([
+        "",
+        "## Transformed Matrix Summary",
+        "",
+        "| Profile | Partition | Rows | Features | Imputed Cells |",
+        "|---|---|---|---|---|",
+    ])
+
+    for profile, partitions in report[
+        "transformations"
+    ].items():
+
+        for partition, stats in partitions.items():
+
+            lines.append(
+                f"| {profile} | {partition} | "
+                f"{stats['shape'][0]} | "
+                f"{stats['shape'][1]} | "
+                f"{stats['imputed_value_count']} |"
+            )
+
+    lines.extend([
+        "",
+        "## Research Boundaries",
+        "",
+        "Training-only preprocessing was verified "
+        "for the tested DS11 workflow.",
+        "",
+        "Complete leakage prevention and clinical "
+        "validity have not been established.",
+        "",
+        "No predictive model was trained.",
+    ])
+
+    return "\n".join(lines) + "\n"
+
+
+def write_reports(report, output_dir=REPORT_DIR):
+
+    output_dir = Path(output_dir)
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    write_json(
+        output_dir
+        / "reference_preprocessing_report.json",
+        report,
+    )
+
+    (
+        output_dir
+        / "reference_preprocessing_report.md"
+    ).write_text(
+        render_markdown(report),
+        encoding="utf-8",
+    )
+
+
+def main():
+
+    print("=" * 65)
+    print("C4 - PREPROCESSING VALIDATION")
+    print("=" * 65)
+
+    try:
+
+        report = assess_preprocessing()
+
+        write_reports(report)
+
+        print("Manifest integrity: PASSED")
+        print("Deterministic fit: PASSED")
+        print("Source preservation: PASSED")
+
+        for key, value in report[
+            "fit_isolation"
+        ].items():
+
+            print(f"{key}: {value}")
+
+        for key, value in report[
+            "numerical_verification"
+        ].items():
+
+            print(f"{key}: {value}")
+
+        for profile, partitions in report[
+            "transformations"
+        ].items():
+
+            print(f"\nPROFILE: {profile}")
+
+            for partition, stats in partitions.items():
+
+                print(
+                    f"{partition}: "
+                    f"{stats['shape']}, "
+                    f"imputed cells="
+                    f"{stats['imputed_value_count']}"
+                )
+
+        print(
+            "\nOverall status:",
+            report["overall_status"],
+        )
+
+        print("Model training: NOT PERFORMED")
+        print("Clinical assessment: false")
+
+        return 0
+
+    except Exception as error:
+
+        print(
+            f"VALIDATION FAILED: "
+            f"{type(error).__name__}: {error}"
+        )
+
+        return 1
+
+
+if __name__ == "__main__":
+
+    sys.exit(main())
+
+=================================================================
+FILE: scripts/modeling/reference_logistic.py
+=================================================================
+
+from __future__ import annotations
+
+import json
+import sys
+import warnings
+
+from pathlib import Path
+
+import numpy as np
+import sklearn
+
+from scipy.special import expit
+
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import LogisticRegression
+
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+    average_precision_score,
+    brier_score_loss,
+    log_loss,
+    confusion_matrix,
+)
+
+import reference_features as rf
+
+from reference_preprocessing import (
+    ROOT_DIR,
+    OUTPUT_DIR as PREPROCESSING_DIR,
+    SPLIT_DIR,
+    EXPECTED_COUNTS,
+    load_verified_partitions,
+    fit_from_partitions,
+    transform_rows,
+    validate_parameters,
+    snapshot_sources,
+    stable_digest,
+    canonical_json,
+    file_digest,
+    read_json,
+    read_jsonl,
+    write_json,
+    require,
+)
+
+
+CONFIG_PATH = (
+    ROOT_DIR
+    / "configs/modeling/reference_logistic_config.json"
+)
+
+OUTPUT_DIR = (
+    ROOT_DIR
+    / "artifacts/modeling/reference_logistic"
+)
+
+CONFIG_VERSION = "reference-logistic-v1.0.0"
+
+MODEL_ID = "c4-reference-logistic"
+
+MODEL_VERSION = "1.0.0"
+
+PROFILE = "logistic_regression"
+
+DEVELOPMENT_PARTITIONS = (
+    "train",
+    "validation",
+)
+
+
+def load_config(path=CONFIG_PATH):
+
+    with Path(path).open(
+        encoding="utf-8-sig"
+    ) as handle:
+
+        return json.load(handle)
+
+
+def expected_configuration():
+
+    return {
+        "config_version": CONFIG_VERSION,
+        "model_id": MODEL_ID,
+        "model_version": MODEL_VERSION,
+        "model_family": "linear",
+        "algorithm": "logistic_regression",
+        "dataset_id": "DS11",
+        "dataset_version": "1.0.0",
+        "split_version": "1.0.0",
+        "feature_schema_id": "c4-reference-features",
+        "feature_schema_version": "1.0.0",
+        "target_schema_id": "c4-reference-targets",
+        "target_schema_version": "1.0.0",
+        "target_id": "REF-TARGET001",
+        "preprocessing_id": "c4-reference-preprocessor",
+        "preprocessing_version": "1.0.0",
+        "preprocessing_profile": PROFILE,
+        "training_partition": "train",
+        "evaluation_partition": "validation",
+        "allow_test_evaluation": False,
+        "hyperparameters": {
+            "solver": "lbfgs",
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
+            "max_iter": 1000,
+            "tol": 0.0001,
+            "random_state": 42,
+            "class_weight": None,
+            "fit_intercept": True,
+        },
+        "classification_threshold": 0.5,
+        "positive_class": 1,
+        "score_semantics": "probability",
+        "calibration_status": "not_evaluated",
+        "prediction_origin": "reference_model",
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+    }
+
+
+def validate_config(config):
+
+    try:
+
+        if canonical_json(config) != canonical_json(
+            expected_configuration()
+        ):
+
+            return [
+                "Unexpected logistic configuration."
+            ]
+
+    except (TypeError, ValueError):
+
+        return ["Invalid logistic configuration."]
+
+    return []
+
+
+def require_valid_config(config):
+
+    errors = validate_config(config)
+
+    if errors:
+
+        raise ValueError("; ".join(errors))
+
+
+def snapshot_model_sources():
+
+    return {
+        "dataset_sources": snapshot_sources(),
+        "preprocessing_artifacts": {
+            name: file_digest(
+                PREPROCESSING_DIR / name
+            )
+            for name in (
+                "preprocessing_parameters.json",
+                "preprocessing_manifest.json",
+            )
+        },
+        "model_configuration": file_digest(
+            CONFIG_PATH
+        ),
+    }
+
+
+def load_preprocessing_parameters():
+
+    parameters_path = (
+        PREPROCESSING_DIR
+        / "preprocessing_parameters.json"
+    )
+
+    parameters = read_json(parameters_path)
+
+    manifest = read_json(
+        PREPROCESSING_DIR
+        / "preprocessing_manifest.json"
+    )
+
+    body = dict(manifest)
+
+    digest = body.pop("manifest_digest", None)
+
+    require(
+        stable_digest(body) == digest,
+        "Invalid preprocessing manifest.",
+    )
+
+    validate_parameters(parameters)
+
+    require(
+        manifest["parameters_file_digest"]
+        == file_digest(parameters_path),
+        "Preprocessing file digest mismatch.",
+    )
+
+    require(
+        manifest["parameters_digest"]
+        == parameters["parameters_digest"],
+        "Preprocessing identity mismatch.",
+    )
+
+    require(
+        manifest["source_digests"]
+        == snapshot_sources(),
+        "Preprocessing source mismatch.",
+    )
+
+    require(
+        manifest["fit_partition"] == "train"
+        and manifest["preprocessing_fitted"] is True
+        and manifest["model_training_performed"] is False,
+        "Invalid preprocessing metadata.",
+    )
+
+    return parameters
+
+
+def load_development_data():
+
+    before = snapshot_model_sources()
+
+    parameters = load_preprocessing_parameters()
+
+    partitions, _ = load_verified_partitions()
+
+    reconstructed = fit_from_partitions(
+        partitions
+    )
+
+    require(
+        reconstructed == parameters,
+        "Preprocessing reconstruction mismatch.",
+    )
+
+    development = {}
+
+    for partition in DEVELOPMENT_PARTITIONS:
+
+        transformed = transform_rows(
+            partitions[partition],
+            parameters,
+            PROFILE,
+        )
+
+        transformed["partition"] = partition
+
+        development[partition] = transformed
+
+    require(
+        before == snapshot_model_sources(),
+        "Model source files changed during loading.",
+    )
+
+    return development, parameters
+
+
+def validate_development_matrix(
+    data,
+    expected_partition,
+):
+
+    require(
+        expected_partition
+        in DEVELOPMENT_PARTITIONS,
+        "Unsupported development partition.",
+    )
+
+    require(
+        data["partition"] == expected_partition,
+        "Unexpected development partition.",
+    )
+
+    require(
+        data["profile"] == PROFILE,
+        "Incorrect preprocessing profile.",
+    )
+
+    require(
+        data["feature_names"]
+        == rf.get_feature_order(),
+        "Feature order mismatch.",
+    )
+
+    X = data["X"]
+
+    y = data["y"]
+
+    expected_count = EXPECTED_COUNTS[
+        expected_partition
+    ]
+
+    require(
+        isinstance(X, np.ndarray)
+        and X.shape == (expected_count, 12),
+        "Invalid feature matrix dimensions.",
+    )
+
+    require(
+        np.isfinite(X).all(),
+        "Nonfinite feature matrix.",
+    )
+
+    require(
+        isinstance(y, np.ndarray)
+        and y.shape == (expected_count,),
+        "Invalid target dimensions.",
+    )
+
+    require(
+        np.issubdtype(y.dtype, np.integer)
+        and set(y.tolist()) == {0, 1},
+        "Invalid binary target values.",
+    )
+
+    ids = data["observation_ids"]
+
+    participant_ids = data["participant_ids"]
+
+    require(
+        len(ids) == expected_count
+        and len(set(ids)) == expected_count
+        and len(participant_ids) == expected_count,
+        "Invalid observation metadata.",
+    )
+
+    assignments = {
+        row["observation_id"]: row
+        for row in read_jsonl(
+            SPLIT_DIR
+            / "observation_assignments.jsonl"
+        )
+        if row["partition"] == expected_partition
+        and row["supervised_eligible"]
+    }
+
+    require(
+        set(ids) == set(assignments),
+        "Development observation membership mismatch.",
+    )
+
+    for observation_id, participant_id in zip(
+        ids,
+        participant_ids,
+        strict=True,
+    ):
+
+        require(
+            assignments[observation_id][
+                "participant_id"
+            ] == participant_id,
+            "Development participant mismatch.",
+        )
+
+
+def matrix_digest(data):
+
+    return stable_digest({
+        "partition": data["partition"],
+        "feature_names": data["feature_names"],
+        "observation_ids": data["observation_ids"],
+        "participant_ids": data["participant_ids"],
+        "X": data["X"].tolist(),
+        "y": data["y"].tolist(),
+        "parameters_digest": data[
+            "parameters_digest"
+        ],
+    })
+
+
+def train_logistic(
+    training_data,
+    preprocessing_parameters,
+    config=None,
+):
+
+    if config is None:
+
+        config = load_config()
+
+    require_valid_config(config)
+
+    validate_parameters(
+        preprocessing_parameters
+    )
+
+    validate_development_matrix(
+        training_data,
+        "train",
+    )
+
+    require(
+        training_data["parameters_digest"]
+        == preprocessing_parameters[
+            "parameters_digest"
+        ],
+        "Training preprocessing identity mismatch.",
+    )
+
+    classifier = LogisticRegression(
+        **config["hyperparameters"]
+    )
+
+    before = matrix_digest(training_data)
+
+    with warnings.catch_warnings():
+
+        warnings.simplefilter(
+            "error",
+            ConvergenceWarning,
+        )
+
+        classifier.fit(
+            training_data["X"],
+            training_data["y"],
+        )
+
+    require(
+        matrix_digest(training_data) == before,
+        "Training data mutated during fitting.",
+    )
+
+    require(
+        classifier.classes_.tolist() == [0, 1],
+        "Unexpected classifier class ordering.",
+    )
+
+    require(
+        classifier.coef_.shape == (1, 12)
+        and classifier.intercept_.shape == (1,),
+        "Unexpected fitted model dimensions.",
+    )
+
+    parameters = {
+        "model_id": MODEL_ID,
+        "model_version": MODEL_VERSION,
+        "model_family": "linear",
+        "algorithm": PROFILE,
+        "feature_schema_id": config[
+            "feature_schema_id"
+        ],
+        "feature_schema_version": config[
+            "feature_schema_version"
+        ],
+        "feature_names": list(
+            training_data["feature_names"]
+        ),
+        "feature_count": 12,
+        "target_schema_id": config[
+            "target_schema_id"
+        ],
+        "target_schema_version": config[
+            "target_schema_version"
+        ],
+        "target_id": config["target_id"],
+        "classes": [0, 1],
+        "positive_class": 1,
+        "coefficients": classifier.coef_[0].tolist(),
+        "intercept": float(
+            classifier.intercept_[0]
+        ),
+        "iterations": int(
+            classifier.n_iter_[0]
+        ),
+        "hyperparameters": config[
+            "hyperparameters"
+        ],
+        "classification_threshold": 0.5,
+        "training_partition": "train",
+        "training_observation_count": len(
+            training_data["y"]
+        ),
+        "training_participant_count": len(
+            set(training_data["participant_ids"])
+        ),
+        "training_matrix_digest": before,
+        "preprocessing_id": config[
+            "preprocessing_id"
+        ],
+        "preprocessing_version": config[
+            "preprocessing_version"
+        ],
+        "preprocessing_profile": PROFILE,
+        "preprocessing_parameters_digest": (
+            preprocessing_parameters[
+                "parameters_digest"
+            ]
+        ),
+        "score_semantics": "probability",
+        "calibration_status": "not_evaluated",
+        "prediction_origin": "reference_model",
+        "is_trained_model": True,
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+        "library_versions": {
+            "numpy": np.__version__,
+            "scikit_learn": sklearn.__version__,
+        },
+    }
+
+    parameters["model_digest"] = stable_digest(
+        parameters
+    )
+
+    validate_model_parameters(parameters)
+
+    reconstructed = predict_probability(
+        training_data["X"],
+        parameters,
+    )
+
+    np.testing.assert_allclose(
+        reconstructed,
+        classifier.predict_proba(
+            training_data["X"]
+        )[:, 1],
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    return parameters, classifier
+
+
+def validate_model_parameters(parameters):
+
+    body = dict(parameters)
+
+    digest = body.pop("model_digest", None)
+
+    require(
+        stable_digest(body) == digest,
+        "Model parameter digest mismatch.",
+    )
+
+    config = expected_configuration()
+
+    for field in (
+        "model_id",
+        "model_version",
+        "model_family",
+        "algorithm",
+        "feature_schema_id",
+        "feature_schema_version",
+        "target_schema_id",
+        "target_schema_version",
+        "target_id",
+        "preprocessing_id",
+        "preprocessing_version",
+        "preprocessing_profile",
+        "hyperparameters",
+        "classification_threshold",
+        "positive_class",
+        "score_semantics",
+        "calibration_status",
+        "prediction_origin",
+        "data_origin",
+        "is_clinical_assessment",
+    ):
+
+        require(
+            canonical_json(parameters[field])
+            == canonical_json(config[field]),
+            f"Unexpected model metadata: {field}",
+        )
+
+    require(
+        parameters["is_trained_model"] is True,
+        "Model is not marked as trained.",
+    )
+
+    require(
+        parameters["feature_names"]
+        == rf.get_feature_order()
+        and parameters["feature_count"] == 12,
+        "Invalid model feature metadata.",
+    )
+
+    require(
+        parameters["classes"] == [0, 1],
+        "Invalid class ordering.",
+    )
+
+    require(
+        parameters["training_partition"] == "train"
+        and parameters[
+            "training_observation_count"
+        ] == 2453
+        and parameters[
+            "training_participant_count"
+        ] == 210,
+        "Invalid training source metadata.",
+    )
+
+    coefficients = np.asarray(
+        parameters["coefficients"],
+        dtype=np.float64,
+    )
+
+    require(
+        coefficients.shape == (12,)
+        and np.isfinite(coefficients).all(),
+        "Invalid model coefficients.",
+    )
+
+    require(
+        type(parameters["intercept"]) in (int, float)
+        and np.isfinite(parameters["intercept"]),
+        "Invalid model intercept.",
+    )
+
+    require(
+        type(parameters["iterations"]) is int
+        and 0 < parameters["iterations"] <= 1000,
+        "Invalid iteration count.",
+    )
+
+
+def predict_probability(X, parameters):
+
+    validate_model_parameters(parameters)
+
+    X = np.asarray(
+        X,
+        dtype=np.float64,
+    )
+
+    require(
+        X.ndim == 2
+        and X.shape[1] == 12
+        and X.shape[0] > 0,
+        "Invalid prediction matrix dimensions.",
+    )
+
+    require(
+        np.isfinite(X).all(),
+        "Nonfinite prediction inputs.",
+    )
+
+    coefficients = np.asarray(
+        parameters["coefficients"],
+        dtype=np.float64,
+    )
+
+    logits = (
+        X @ coefficients
+        + parameters["intercept"]
+    )
+
+    require(
+        np.isfinite(logits).all(),
+        "Nonfinite model logits.",
+    )
+
+    probabilities = expit(logits)
+
+    require(
+        np.isfinite(probabilities).all()
+        and np.all(probabilities >= 0)
+        and np.all(probabilities <= 1),
+        "Invalid probability output.",
+    )
+
+    return probabilities
+
+
+def classify_probabilities(
+    probabilities,
+    threshold=0.5,
+):
+
+    probabilities = np.asarray(
+        probabilities,
+        dtype=np.float64,
+    )
+
+    require(
+        type(threshold) in (int, float)
+        and np.isfinite(threshold)
+        and 0 <= threshold <= 1,
+        "Invalid classification threshold.",
+    )
+
+    require(
+        probabilities.ndim == 1
+        and probabilities.size > 0
+        and np.isfinite(probabilities).all()
+        and np.all(probabilities >= 0)
+        and np.all(probabilities <= 1),
+        "Invalid probability values.",
+    )
+
+    return (
+        probabilities >= threshold
+    ).astype(np.int64)
+
+
+def calculate_metrics(
+    y,
+    probabilities,
+    threshold=0.5,
+):
+
+    y = np.asarray(y)
+
+    probabilities = np.asarray(
+        probabilities,
+        dtype=np.float64,
+    )
+
+    require(
+        y.ndim == 1
+        and y.shape == probabilities.shape
+        and np.issubdtype(y.dtype, np.integer)
+        and set(y.tolist()) == {0, 1},
+        "Invalid metric target values.",
+    )
+
+    predictions = classify_probabilities(
+        probabilities,
+        threshold,
+    )
+
+    tn, fp, fn, tp = confusion_matrix(
+        y,
+        predictions,
+        labels=[0, 1],
+    ).ravel()
+
+    metrics = {
+        "observation_count": int(len(y)),
+        "classification_threshold": threshold,
+        "accuracy": float(
+            accuracy_score(y, predictions)
+        ),
+        "precision": float(
+            precision_score(
+                y,
+                predictions,
+                zero_division=0,
+            )
+        ),
+        "recall": float(
+            recall_score(
+                y,
+                predictions,
+                zero_division=0,
+            )
+        ),
+        "specificity": float(
+            tn / (tn + fp)
+        ),
+        "f1": float(
+            f1_score(
+                y,
+                predictions,
+                zero_division=0,
+            )
+        ),
+        "roc_auc": float(
+            roc_auc_score(y, probabilities)
+        ),
+        "average_precision": float(
+            average_precision_score(
+                y,
+                probabilities,
+            )
+        ),
+        "brier_score": float(
+            brier_score_loss(
+                y,
+                probabilities,
+            )
+        ),
+        "log_loss": float(
+            log_loss(
+                y,
+                probabilities,
+                labels=[0, 1],
+            )
+        ),
+        "confusion_matrix": {
+            "tn": int(tn),
+            "fp": int(fp),
+            "fn": int(fn),
+            "tp": int(tp),
+        },
+    }
+
+    return metrics
+
+
+def evaluate_development_partition(
+    data,
+    parameters,
+):
+
+    partition = data["partition"]
+
+    require(
+        partition in DEVELOPMENT_PARTITIONS,
+        "Test predictive evaluation is reserved.",
+    )
+
+    validate_development_matrix(
+        data,
+        partition,
+    )
+
+    require(
+        data["parameters_digest"]
+        == parameters[
+            "preprocessing_parameters_digest"
+        ],
+        "Evaluation preprocessing mismatch.",
+    )
+
+    probabilities = predict_probability(
+        data["X"],
+        parameters,
+    )
+
+    return calculate_metrics(
+        data["y"],
+        probabilities,
+        parameters["classification_threshold"],
+    )
+
+
+def write_model(output_dir=OUTPUT_DIR):
+
+    output_dir = Path(output_dir)
+
+    if output_dir.exists():
+
+        raise FileExistsError(
+            f"Model directory already exists: "
+            f"{output_dir}"
+        )
+
+    config = load_config()
+
+    before = snapshot_model_sources()
+
+    development, preprocessing = (
+        load_development_data()
+    )
+
+    parameters, classifier = train_logistic(
+        development["train"],
+        preprocessing,
+        config,
+    )
+
+    for partition in DEVELOPMENT_PARTITIONS:
+
+        data = development[partition]
+
+        probabilities = predict_probability(
+            data["X"],
+            parameters,
+        )
+
+        np.testing.assert_allclose(
+            probabilities,
+            classifier.predict_proba(
+                data["X"]
+            )[:, 1],
+            rtol=1e-10,
+            atol=1e-12,
+        )
+
+    require(
+        before == snapshot_model_sources(),
+        "Model source files changed during training.",
+    )
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=False,
+    )
+
+    parameter_path = (
+        output_dir
+        / "model_parameters.json"
+    )
+
+    write_json(
+        parameter_path,
+        parameters,
+    )
+
+    manifest = {
+        "dataset_id": "DS11",
+        "dataset_version": "1.0.0",
+        "split_version": "1.0.0",
+        "model_id": MODEL_ID,
+        "model_version": MODEL_VERSION,
+        "configuration_digest": stable_digest(config),
+        "source_digests": before,
+        "model_digest": parameters["model_digest"],
+        "model_file_digest": file_digest(
+            parameter_path
+        ),
+        "preprocessing_parameters_digest": (
+            preprocessing["parameters_digest"]
+        ),
+        "training_matrix_digest": matrix_digest(
+            development["train"]
+        ),
+        "validation_matrix_digest": matrix_digest(
+            development["validation"]
+        ),
+        "training_partition": "train",
+        "evaluation_partition": "validation",
+        "training_observation_count": 2453,
+        "validation_observation_count": 522,
+        "test_predictive_evaluation_performed": False,
+        "model_training_performed": True,
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+    }
+
+    manifest["manifest_digest"] = stable_digest(
+        manifest
+    )
+
+    write_json(
+        output_dir / "model_manifest.json",
+        manifest,
+    )
+
+    return manifest
+
+
+def main():
+
+    print("=" * 65)
+    print("C4 - LOGISTIC REGRESSION REFERENCE MODEL")
+    print("=" * 65)
+
+    try:
+
+        manifest = write_model()
+
+        print("Model training: PASSED")
+
+        print(
+            "Training observations:",
+            manifest["training_observation_count"],
+        )
+
+        print("Training partition: train")
+        print("Numerical features: 12")
+        print("Model trained: true")
+        print("Test predictive evaluation: false")
+        print("Clinical assessment: false")
+        print("Output:", OUTPUT_DIR)
+
+        return 0
+
+    except Exception as error:
+
+        print(
+            f"MODEL TRAINING FAILED: "
+            f"{type(error).__name__}: {error}"
+        )
+
+        return 1
+
+
+if __name__ == "__main__":
+
+    sys.exit(main())
+
+=================================================================
+FILE: scripts/modeling/validate_reference_logistic.py
+=================================================================
+
+from __future__ import annotations
+
+import sys
+
+from copy import deepcopy
+from pathlib import Path
+
+import numpy as np
+
+from reference_logistic import (
+    ROOT_DIR,
+    OUTPUT_DIR,
+    MODEL_ID,
+    MODEL_VERSION,
+    DEVELOPMENT_PARTITIONS,
+    load_config,
+    require_valid_config,
+    load_development_data,
+    snapshot_model_sources,
+    matrix_digest,
+    train_logistic,
+    validate_model_parameters,
+    predict_probability,
+    evaluate_development_partition,
+    calculate_metrics,
+    stable_digest,
+    file_digest,
+    read_json,
+    write_json,
+    require,
+)
+
+
+REPORT_DIR = ROOT_DIR / "reports/modeling"
+
+
+def verify_model_reconstruction(
+    persisted,
+    reconstructed,
+):
+
+    validate_model_parameters(persisted)
+
+    validate_model_parameters(reconstructed)
+
+    np.testing.assert_allclose(
+        persisted["coefficients"],
+        reconstructed["coefficients"],
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    np.testing.assert_allclose(
+        persisted["intercept"],
+        reconstructed["intercept"],
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    first = deepcopy(persisted)
+
+    second = deepcopy(reconstructed)
+
+    for record in (first, second):
+
+        record.pop("model_digest")
+        record.pop("coefficients")
+        record.pop("intercept")
+
+    require(
+        first == second,
+        "Model reconstruction metadata mismatch.",
+    )
+
+    return "PASS"
+
+
+def verify_probability_equivalence(
+    development,
+    parameters,
+    classifier,
+):
+
+    results = {}
+
+    for partition in DEVELOPMENT_PARTITIONS:
+
+        data = development[partition]
+
+        probabilities = predict_probability(
+            data["X"],
+            parameters,
+        )
+
+        expected = classifier.predict_proba(
+            data["X"]
+        )[:, 1]
+
+        np.testing.assert_allclose(
+            probabilities,
+            expected,
+            rtol=1e-10,
+            atol=1e-12,
+        )
+
+        results[partition] = {
+            "status": "PASS",
+            "maximum_absolute_difference": float(
+                np.max(
+                    np.abs(probabilities - expected)
+                )
+            ),
+        }
+
+    return results
+
+
+def verify_validation_isolation(
+    development,
+    preprocessing,
+    parameters,
+):
+
+    modified = deepcopy(development)
+
+    validation = modified["validation"]
+
+    validation["X"] = (
+        validation["X"] * -1.0 + 5.0
+    )
+
+    validation["y"] = (
+        1 - validation["y"]
+    )
+
+    require(
+        matrix_digest(validation)
+        != matrix_digest(
+            development["validation"]
+        ),
+        "Validation perturbation changed no data.",
+    )
+
+    require(
+        matrix_digest(modified["train"])
+        == matrix_digest(
+            development["train"]
+        ),
+        "Training matrix changed unexpectedly.",
+    )
+
+    repeated, _ = train_logistic(
+        modified["train"],
+        preprocessing,
+    )
+
+    verify_model_reconstruction(
+        parameters,
+        repeated,
+    )
+
+    return {
+        "status": "PASS",
+        "validation_feature_cells_modified": int(
+            np.count_nonzero(
+                validation["X"]
+                != development["validation"]["X"]
+            )
+        ),
+        "validation_labels_modified": int(
+            len(validation["y"])
+        ),
+        "training_matrix_unchanged": True,
+        "model_parameters_unchanged_within_tolerance": True,
+    }
+
+
+def build_coefficient_summary(parameters):
+
+    rows = []
+
+    for name, coefficient in zip(
+        parameters["feature_names"],
+        parameters["coefficients"],
+        strict=True,
+    ):
+
+        rows.append({
+            "feature_name": name,
+            "coefficient": coefficient,
+            "absolute_coefficient": abs(
+                coefficient
+            ),
+            "direction": (
+                "positive"
+                if coefficient > 0
+                else "negative"
+                if coefficient < 0
+                else "zero"
+            ),
+        })
+
+    return sorted(
+        rows,
+        key=lambda row: (
+            -row["absolute_coefficient"],
+            row["feature_name"],
+        ),
+    )
+
+
+def majority_baseline(
+    training_data,
+    validation_data,
+):
+
+    training_positive_rate = float(
+        training_data["y"].mean()
+    )
+
+    majority_class = int(
+        training_positive_rate >= 0.5
+    )
+
+    validation_accuracy = float(
+        np.mean(
+            validation_data["y"]
+            == majority_class
+        )
+    )
+
+    constant_probabilities = np.full(
+        len(validation_data["y"]),
+        training_positive_rate,
+        dtype=np.float64,
+    )
+
+    probability_metrics = calculate_metrics(
+        validation_data["y"],
+        constant_probabilities,
+    )
+
+    return {
+        "majority_class": majority_class,
+        "validation_accuracy": validation_accuracy,
+        "training_positive_rate": (
+            training_positive_rate
+        ),
+        "constant_probability_brier_score": (
+            probability_metrics["brier_score"]
+        ),
+        "constant_probability_log_loss": (
+            probability_metrics["log_loss"]
+        ),
+    }
+
+
+def assess_logistic(output_dir=OUTPUT_DIR):
+
+    output_dir = Path(output_dir)
+
+    before = snapshot_model_sources()
+
+    config = load_config()
+
+    require_valid_config(config)
+
+    parameter_path = (
+        output_dir / "model_parameters.json"
+    )
+
+    parameters = read_json(parameter_path)
+
+    manifest = read_json(
+        output_dir / "model_manifest.json"
+    )
+
+    body = dict(manifest)
+
+    digest = body.pop("manifest_digest", None)
+
+    require(
+        stable_digest(body) == digest,
+        "Model manifest digest mismatch.",
+    )
+
+    validate_model_parameters(parameters)
+
+    development, preprocessing = (
+        load_development_data()
+    )
+
+    expected_manifest = {
+        "dataset_id": "DS11",
+        "dataset_version": "1.0.0",
+        "split_version": "1.0.0",
+        "model_id": MODEL_ID,
+        "model_version": MODEL_VERSION,
+        "configuration_digest": stable_digest(config),
+        "source_digests": before,
+        "model_digest": parameters["model_digest"],
+        "model_file_digest": file_digest(
+            parameter_path
+        ),
+        "preprocessing_parameters_digest": (
+            preprocessing["parameters_digest"]
+        ),
+        "training_matrix_digest": matrix_digest(
+            development["train"]
+        ),
+        "validation_matrix_digest": matrix_digest(
+            development["validation"]
+        ),
+        "training_partition": "train",
+        "evaluation_partition": "validation",
+        "training_observation_count": 2453,
+        "validation_observation_count": 522,
+        "test_predictive_evaluation_performed": False,
+        "model_training_performed": True,
+        "data_origin": "synthetic",
+        "is_clinical_assessment": False,
+    }
+
+    require(
+        canonical_json_safe(body)
+        == canonical_json_safe(expected_manifest),
+        "Unexpected model manifest metadata.",
+    )
+
+    require(
+        parameters["training_matrix_digest"]
+        == matrix_digest(
+            development["train"]
+        ),
+        "Training matrix digest mismatch.",
+    )
+
+    require(
+        parameters["preprocessing_parameters_digest"]
+        == preprocessing["parameters_digest"],
+        "Model preprocessing identity mismatch.",
+    )
+
+    reconstructed, classifier = train_logistic(
+        development["train"],
+        preprocessing,
+        config,
+    )
+
+    reconstruction = verify_model_reconstruction(
+        parameters,
+        reconstructed,
+    )
+
+    equivalence = verify_probability_equivalence(
+        development,
+        parameters,
+        classifier,
+    )
+
+    isolation = verify_validation_isolation(
+        development,
+        preprocessing,
+        parameters,
+    )
+
+    metrics = {
+        partition: evaluate_development_partition(
+            development[partition],
+            parameters,
+        )
+        for partition in DEVELOPMENT_PARTITIONS
+    }
+
+    baseline = majority_baseline(
+        development["train"],
+        development["validation"],
+    )
+
+    coefficients = build_coefficient_summary(
+        parameters
+    )
+
+    require(
+        before == snapshot_model_sources(),
+        "Model source files changed during validation.",
+    )
+
+    report = {
+        "report_version": "1.0.0",
+        "dataset_id": "DS11",
+        "model_id": MODEL_ID,
+        "model_version": MODEL_VERSION,
+        "overall_status": "PASS_WITH_LIMITATIONS",
+        "manifest_integrity": "PASS",
+        "model_reconstruction": reconstruction,
+        "source_preservation": "PASS",
+        "model_digest": parameters["model_digest"],
+        "training_observation_count": 2453,
+        "training_participant_count": 210,
+        "validation_observation_count": 522,
+        "validation_participant_count": 45,
+        "feature_count": 12,
+        "iterations": parameters["iterations"],
+        "intercept": parameters["intercept"],
+        "classification_threshold": 0.5,
+        "probability_equivalence": equivalence,
+        "validation_isolation": isolation,
+        "metrics": metrics,
+        "majority_baseline": baseline,
+        "coefficient_summary": coefficients,
+        "verification_boundaries": {
+            "model_training_performed": True,
+            "test_predictive_evaluation_performed": False,
+            "hyperparameter_tuning_performed": False,
+            "probability_calibration": "NOT_EVALUATED",
+            "actual_shap_generated": False,
+            "actual_lime_generated": False,
+            "complete_target_leakage_prevention": (
+                "NOT_ESTABLISHED"
+            ),
+            "empirical_generalization": "NOT_EVALUATED",
+            "clinical_assessment": False,
+        },
+    }
+
+    report["report_digest"] = stable_digest(
+        report
+    )
+
+    return report
+
+
+def canonical_json_safe(value):
+
+    from reference_logistic import canonical_json
+
+    return canonical_json(value)
+
+
+def render_markdown(report):
+
+    lines = [
+        "# DS11 Logistic Regression Reference Model",
+        "",
+        f"Status: {report['overall_status']}",
+        "",
+        "## Model Information",
+        "",
+        f"- Model: {report['model_id']}",
+        f"- Version: {report['model_version']}",
+        f"- Training observations: "
+        f"{report['training_observation_count']}",
+        f"- Validation observations: "
+        f"{report['validation_observation_count']}",
+        f"- Features: {report['feature_count']}",
+        f"- Iterations: {report['iterations']}",
+        f"- Intercept: {report['intercept']:.6f}",
+        "",
+        "## Technical Verification",
+        "",
+        "- Manifest integrity: PASS",
+        "- Model reconstruction: PASS",
+        "- Source preservation: PASS",
+        "- Validation isolation: PASS",
+        "",
+        "## Performance Metrics",
+        "",
+        "| Metric | Train | Validation |",
+        "|---|---|---|",
+    ]
+
+    for name in (
+        "accuracy",
+        "precision",
+        "recall",
+        "specificity",
+        "f1",
+        "roc_auc",
+        "average_precision",
+        "brier_score",
+        "log_loss",
+    ):
+
+        lines.append(
+            f"| {name} | "
+            f"{report['metrics']['train'][name]:.6f} | "
+            f"{report['metrics']['validation'][name]:.6f} |"
+        )
+
+    lines.extend([
+        "",
+        "## Confusion Matrices",
+        "",
+        "| Partition | TN | FP | FN | TP |",
+        "|---|---|---|---|---|",
+    ])
+
+    for partition in DEVELOPMENT_PARTITIONS:
+
+        matrix = report["metrics"][
+            partition
+        ]["confusion_matrix"]
+
+        lines.append(
+            f"| {partition} | "
+            f"{matrix['tn']} | "
+            f"{matrix['fp']} | "
+            f"{matrix['fn']} | "
+            f"{matrix['tp']} |"
+        )
+
+    lines.extend([
+        "",
+        "## Majority-Class Baseline",
+        "",
+    ])
+
+    for key, value in report[
+        "majority_baseline"
+    ].items():
+
+        lines.append(f"- {key}: {value}")
+
+    lines.extend([
+        "",
+        "## Coefficient Summary",
+        "",
+        "| Feature | Coefficient | Absolute | Direction |",
+        "|---|---|---|---|",
+    ])
+
+    for row in report["coefficient_summary"]:
+
+        lines.append(
+            f"| {row['feature_name']} | "
+            f"{row['coefficient']:.6f} | "
+            f"{row['absolute_coefficient']:.6f} | "
+            f"{row['direction']} |"
+        )
+
+    lines.extend([
+        "",
+        "## Validation Isolation",
+        "",
+    ])
+
+    for key, value in report[
+        "validation_isolation"
+    ].items():
+
+        lines.append(f"- {key}: {value}")
+
+    lines.extend([
+        "",
+        "## Research Boundaries",
+        "",
+    ])
+
+    for key, value in report[
+        "verification_boundaries"
+    ].items():
+
+        lines.append(f"- {key}: {value}")
+
+    lines.extend([
+        "",
+        "Technical verification does not establish "
+        "predictive superiority or clinical validity.",
+        "",
+        "Coefficient values are not SHAP or LIME "
+        "attribution values.",
+    ])
+
+    return "\n".join(lines) + "\n"
+
+
+def write_reports(report, output_dir=REPORT_DIR):
+
+    output_dir = Path(output_dir)
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    write_json(
+        output_dir / "reference_logistic_report.json",
+        report,
+    )
+
+    (
+        output_dir / "reference_logistic_report.md"
+    ).write_text(
+        render_markdown(report),
+        encoding="utf-8",
+    )
+
+
+def main():
+
+    print("=" * 65)
+    print("C4 - LOGISTIC REGRESSION VALIDATION")
+    print("=" * 65)
+
+    try:
+
+        report = assess_logistic()
+
+        write_reports(report)
+
+        print("Manifest integrity: PASSED")
+        print("Model reconstruction: PASSED")
+        print("Source preservation: PASSED")
+        print("Validation isolation: PASSED")
+
+        print(
+            "Model iterations:",
+            report["iterations"],
+        )
+
+        for partition in DEVELOPMENT_PARTITIONS:
+
+            print(f"\nPARTITION: {partition}")
+
+            for key, value in report[
+                "metrics"
+            ][partition].items():
+
+                print(f"{key}: {value}")
+
+        print("\nMAJORITY BASELINE")
+
+        for key, value in report[
+            "majority_baseline"
+        ].items():
+
+            print(f"{key}: {value}")
+
+        print(
+            "\nOverall status:",
+            report["overall_status"],
+        )
+
+        print("Test predictive evaluation: false")
+        print("Clinical assessment: false")
+
+        return 0
+
+    except Exception as error:
+
+        print(
+            f"VALIDATION FAILED: "
+            f"{type(error).__name__}: {error}"
+        )
+
+        return 1
+
+
+if __name__ == "__main__":
+
+    sys.exit(main())
+
+=================================================================
+FILE: tests/modeling/test_reference_logistic.py
+=================================================================
+
+import sys
+
+from copy import deepcopy
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+
+sys.path.insert(
+    0,
+    str(ROOT_DIR / "scripts/modeling"),
+)
+
+import reference_features as rf
+
+from reference_logistic import (
+    load_config,
+    validate_config,
+    load_development_data,
+    train_logistic,
+    validate_model_parameters,
+    validate_development_matrix,
+    predict_probability,
+    classify_probabilities,
+    calculate_metrics,
+    evaluate_development_partition,
+    matrix_digest,
+    snapshot_model_sources,
+    write_model,
+    stable_digest,
+)
+
+from validate_reference_logistic import (
+    assess_logistic,
+    verify_model_reconstruction,
+    verify_probability_equivalence,
+    verify_validation_isolation,
+    build_coefficient_summary,
+    majority_baseline,
+    render_markdown,
+)
+
+
+@pytest.fixture(scope="module")
+def loaded():
+
+    return load_development_data()
+
+
+@pytest.fixture(scope="module")
+def development(loaded):
+
+    return loaded[0]
+
+
+@pytest.fixture(scope="module")
+def preprocessing(loaded):
+
+    return loaded[1]
+
+
+@pytest.fixture(scope="module")
+def fitted(development, preprocessing):
+
+    return train_logistic(
+        development["train"],
+        preprocessing,
+    )
+
+
+@pytest.fixture(scope="module")
+def parameters(fitted):
+
+    return fitted[0]
+
+
+@pytest.fixture(scope="module")
+def persisted(tmp_path_factory):
+
+    output = (
+        tmp_path_factory.mktemp("logistic")
+        / "artifacts"
+    )
+
+    write_model(output)
+
+    return output
+
+
+@pytest.fixture(scope="module")
+def report(persisted):
+
+    return assess_logistic(persisted)
+
+
+def test_valid_configuration():
+
+    assert validate_config(
+        load_config()
+    ) == []
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("training_partition", "test"),
+        ("evaluation_partition", "test"),
+        ("allow_test_evaluation", True),
+        ("classification_threshold", 0.6),
+        ("positive_class", 0),
+        ("preprocessing_profile", "random_forest"),
+        ("prediction_origin", "simulated"),
+        ("is_clinical_assessment", True),
+        ("calibration_status", "calibrated"),
+    ],
+)
+def test_invalid_configuration(field, value):
+
+    config = load_config()
+
+    config[field] = value
+
+    assert validate_config(config)
+
+
+def test_development_partition_inventory(
+    development,
+):
+
+    assert set(development) == {
+        "train",
+        "validation",
+    }
+
+
+@pytest.mark.parametrize(
+    "partition,count",
+    [
+        ("train", 2453),
+        ("validation", 522),
+    ],
+)
+def test_development_matrix_shape(
+    development,
+    partition,
+    count,
+):
+
+    data = development[partition]
+
+    assert data["X"].shape == (count, 12)
+
+    assert data["y"].shape == (count,)
+
+
+def test_training_class_counts(development):
+
+    counts = np.bincount(
+        development["train"]["y"]
+    )
+
+    assert counts.tolist() == [1439, 1014]
+
+
+def test_validation_class_counts(development):
+
+    counts = np.bincount(
+        development["validation"]["y"]
+    )
+
+    assert counts.tolist() == [336, 186]
+
+
+def test_model_parameters_valid(parameters):
+
+    validate_model_parameters(parameters)
+
+
+def test_model_feature_order(parameters):
+
+    assert parameters["feature_names"] == (
+        rf.get_feature_order()
+    )
+
+
+def test_model_dimensions(parameters):
+
+    assert len(parameters["coefficients"]) == 12
+
+    assert np.isfinite(
+        parameters["intercept"]
+    )
+
+
+def test_model_training_source(parameters):
+
+    assert parameters["training_partition"] == "train"
+
+    assert parameters[
+        "training_observation_count"
+    ] == 2453
+
+    assert parameters[
+        "training_participant_count"
+    ] == 210
+
+
+def test_trained_model_metadata(parameters):
+
+    assert parameters["is_trained_model"] is True
+
+    assert parameters["prediction_origin"] == (
+        "reference_model"
+    )
+
+    assert parameters["data_origin"] == "synthetic"
+
+    assert parameters[
+        "is_clinical_assessment"
+    ] is False
+
+
+def test_training_matrix_digest(
+    development,
+    parameters,
+):
+
+    assert parameters[
+        "training_matrix_digest"
+    ] == matrix_digest(
+        development["train"]
+    )
+
+
+def test_preprocessing_alignment(
+    preprocessing,
+    parameters,
+):
+
+    assert parameters[
+        "preprocessing_parameters_digest"
+    ] == preprocessing["parameters_digest"]
+
+
+def test_validation_cannot_train(
+    development,
+    preprocessing,
+):
+
+    with pytest.raises(ValueError):
+
+        train_logistic(
+            development["validation"],
+            preprocessing,
+        )
+
+
+def test_relabelled_validation_rejected(
+    development,
+    preprocessing,
+):
+
+    data = deepcopy(
+        development["validation"]
+    )
+
+    data["partition"] = "train"
+
+    with pytest.raises(ValueError):
+
+        train_logistic(
+            data,
+            preprocessing,
+        )
+
+
+def test_invalid_training_membership(
+    development,
+    preprocessing,
+):
+
+    data = deepcopy(
+        development["train"]
+    )
+
+    data["observation_ids"][0] = (
+        development["validation"][
+            "observation_ids"
+        ][0]
+    )
+
+    with pytest.raises(ValueError):
+
+        train_logistic(
+            data,
+            preprocessing,
+        )
+
+
+def test_invalid_participant_membership(
+    development,
+):
+
+    data = deepcopy(
+        development["train"]
+    )
+
+    data["participant_ids"][0] = "INVALID"
+
+    with pytest.raises(ValueError):
+
+        validate_development_matrix(
+            data,
+            "train",
+        )
+
+
+def test_nonfinite_training_rejected(
+    development,
+    preprocessing,
+):
+
+    data = deepcopy(
+        development["train"]
+    )
+
+    data["X"][0, 0] = np.nan
+
+    with pytest.raises(ValueError):
+
+        train_logistic(
+            data,
+            preprocessing,
+        )
+
+
+@pytest.mark.parametrize(
+    "partition",
+    ["train", "validation"],
+)
+def test_probability_range(
+    development,
+    parameters,
+    partition,
+):
+
+    probabilities = predict_probability(
+        development[partition]["X"],
+        parameters,
+    )
+
+    assert np.isfinite(probabilities).all()
+
+    assert np.all(probabilities >= 0)
+
+    assert np.all(probabilities <= 1)
+
+
+def test_sklearn_probability_equivalence(
+    development,
+    fitted,
+):
+
+    parameters, classifier = fitted
+
+    results = verify_probability_equivalence(
+        development,
+        parameters,
+        classifier,
+    )
+
+    assert results["train"]["status"] == "PASS"
+
+    assert results["validation"]["status"] == "PASS"
+
+
+def test_classification_threshold():
+
+    predictions = classify_probabilities(
+        [0.0, 0.49, 0.5, 0.51, 1.0]
+    )
+
+    assert predictions.tolist() == [
+        0, 0, 1, 1, 1
+    ]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [-0.1],
+        [1.1],
+        [np.nan],
+        [np.inf],
+        [],
+    ],
+)
+def test_invalid_probabilities(values):
+
+    with pytest.raises(ValueError):
+
+        classify_probabilities(values)
+
+
+@pytest.mark.parametrize(
+    "threshold",
+    [-0.1, 1.1, np.nan, True],
+)
+def test_invalid_threshold(threshold):
+
+    with pytest.raises(ValueError):
+
+        classify_probabilities(
+            [0.5],
+            threshold,
+        )
+
+
+def test_invalid_prediction_dimensions(
+    parameters,
+):
+
+    with pytest.raises(ValueError):
+
+        predict_probability(
+            np.zeros((2, 11)),
+            parameters,
+        )
+
+
+def test_nonfinite_prediction_rejected(
+    parameters,
+):
+
+    X = np.zeros((1, 12))
+
+    X[0, 0] = np.inf
+
+    with pytest.raises(ValueError):
+
+        predict_probability(
+            X,
+            parameters,
+        )
+
+
+def test_model_mutation_rejected(parameters):
+
+    invalid = deepcopy(parameters)
+
+    invalid["coefficients"][0] += 0.1
+
+    with pytest.raises(ValueError):
+
+        validate_model_parameters(invalid)
+
+
+def test_invalid_feature_order(parameters):
+
+    invalid = deepcopy(parameters)
+
+    invalid["feature_names"].reverse()
+
+    invalid.pop("model_digest")
+
+    invalid["model_digest"] = stable_digest(
+        invalid
+    )
+
+    with pytest.raises(ValueError):
+
+        validate_model_parameters(invalid)
+
+
+def test_perfect_classification_metrics():
+
+    metrics = calculate_metrics(
+        np.asarray([0, 0, 1, 1]),
+        np.asarray([0.1, 0.2, 0.8, 0.9]),
+    )
+
+    assert metrics["accuracy"] == 1.0
+
+    assert metrics["precision"] == 1.0
+
+    assert metrics["recall"] == 1.0
+
+    assert metrics["f1"] == 1.0
+
+    assert metrics["roc_auc"] == 1.0
+
+
+def test_confusion_matrix_accounting(
+    development,
+    parameters,
+):
+
+    metrics = evaluate_development_partition(
+        development["validation"],
+        parameters,
+    )
+
+    assert sum(
+        metrics["confusion_matrix"].values()
+    ) == 522
+
+
+def test_validation_metric_ranges(
+    development,
+    parameters,
+):
+
+    metrics = evaluate_development_partition(
+        development["validation"],
+        parameters,
+    )
+
+    for name in (
+        "accuracy",
+        "precision",
+        "recall",
+        "specificity",
+        "f1",
+        "roc_auc",
+        "average_precision",
+        "brier_score",
+    ):
+
+        assert 0 <= metrics[name] <= 1
+
+    assert metrics["log_loss"] >= 0
+
+
+def test_test_evaluation_rejected(
+    development,
+    parameters,
+):
+
+    data = deepcopy(
+        development["validation"]
+    )
+
+    data["partition"] = "test"
+
+    with pytest.raises(
+        ValueError,
+        match="reserved",
+    ):
+
+        evaluate_development_partition(
+            data,
+            parameters,
+        )
+
+
+def test_majority_baseline(development):
+
+    result = majority_baseline(
+        development["train"],
+        development["validation"],
+    )
+
+    assert result["majority_class"] == 0
+
+    assert result[
+        "validation_accuracy"
+    ] == pytest.approx(336 / 522)
+
+
+def test_model_reconstruction(
+    development,
+    preprocessing,
+    parameters,
+):
+
+    repeated, _ = train_logistic(
+        development["train"],
+        preprocessing,
+    )
+
+    assert verify_model_reconstruction(
+        parameters,
+        repeated,
+    ) == "PASS"
+
+
+def test_validation_isolation(
+    development,
+    preprocessing,
+    parameters,
+):
+
+    result = verify_validation_isolation(
+        development,
+        preprocessing,
+        parameters,
+    )
+
+    assert result["status"] == "PASS"
+
+    assert result[
+        "validation_labels_modified"
+    ] == 522
+
+
+def test_coefficient_summary(parameters):
+
+    rows = build_coefficient_summary(
+        parameters
+    )
+
+    assert len(rows) == 12
+
+    magnitudes = [
+        row["absolute_coefficient"]
+        for row in rows
+    ]
+
+    assert magnitudes == sorted(
+        magnitudes,
+        reverse=True,
+    )
+
+
+def test_source_preservation(
+    development,
+    preprocessing,
+):
+
+    before = snapshot_model_sources()
+
+    train_logistic(
+        development["train"],
+        preprocessing,
+    )
+
+    assert snapshot_model_sources() == before
+
+
+def test_manifest_integrity(report):
+
+    assert report["manifest_integrity"] == "PASS"
+
+
+def test_report_reconstruction(report):
+
+    assert report["model_reconstruction"] == "PASS"
+
+
+def test_report_digest(report):
+
+    body = deepcopy(report)
+
+    digest = body.pop("report_digest")
+
+    assert stable_digest(body) == digest
+
+
+def test_report_research_boundaries(report):
+
+    boundaries = report[
+        "verification_boundaries"
+    ]
+
+    assert boundaries[
+        "model_training_performed"
+    ] is True
+
+    assert boundaries[
+        "test_predictive_evaluation_performed"
+    ] is False
+
+    assert boundaries[
+        "actual_shap_generated"
+    ] is False
+
+    assert boundaries[
+        "clinical_assessment"
+    ] is False
+
+
+def test_report_partition_inventory(report):
+
+    assert set(report["metrics"]) == {
+        "train",
+        "validation",
+    }
+
+
+def test_markdown_report(report):
+
+    markdown = render_markdown(report)
+
+    assert "Performance Metrics" in markdown
+
+    assert "Coefficient Summary" in markdown
+
+    assert "Majority-Class Baseline" in markdown
+
+
+def test_existing_model_not_overwritten(
+    persisted,
+):
+
+    with pytest.raises(FileExistsError):
+
+        write_model(persisted)
+
+
+def test_logistic_constructor_api_compatibility():
+
+    import inspect
+
+    from sklearn.linear_model import LogisticRegression
+
+    config = load_config()
+
+    hyperparameters = config["hyperparameters"]
+
+    signature = inspect.signature(
+        LogisticRegression
+    )
+
+    unsupported = (
+        set(hyperparameters)
+        - set(signature.parameters)
+    )
+
+    assert not unsupported, (
+        f"Unsupported logistic parameters: "
+        f"{sorted(unsupported)}"
+    )
+
+
+def test_current_l2_regularization_configuration():
+
+    config = load_config()
+
+    hyperparameters = config["hyperparameters"]
+
+    assert hyperparameters["alpha"] == 1.0
+
+    assert hyperparameters["l1_ratio"] == 0.0
+
+    assert hyperparameters["solver"] == "lbfgs"
+
+    assert "penalty" not in hyperparameters
+
+    assert "C" not in hyperparameters
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("alpha", 0.0),
+        ("alpha", 2.0),
+        ("l1_ratio", 0.5),
+        ("l1_ratio", 1.0),
+        ("penalty", "l2"),
+        ("C", 1.0),
+    ],
+)
+def test_unapproved_regularization_rejected(
+    field,
+    value,
+):
+
+    config = load_config()
+
+    config["hyperparameters"][field] = value
+
+    assert validate_config(config)
+
+
+def test_logistic_api_minimal_fit():
+
+    from sklearn.linear_model import LogisticRegression
+
+    config = load_config()
+
+    classifier = LogisticRegression(
+        **config["hyperparameters"]
+    )
+
+    X = np.asarray([
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 0.0],
+        [1.0, 1.0],
+    ])
+
+    y = np.asarray([0, 0, 1, 1])
+
+    classifier.fit(X, y)
+
+    probabilities = classifier.predict_proba(X)
+
+    assert probabilities.shape == (4, 2)
+
+    assert np.isfinite(probabilities).all()
+
+    assert np.all(probabilities >= 0.0)
+
+    assert np.all(probabilities <= 1.0)
+
+    np.testing.assert_allclose(
+        probabilities.sum(axis=1),
+        np.ones(4),
+    )
+
+    assert classifier.classes_.tolist() == [0, 1]
+
+===== PREPROCESSING ARTIFACT INVENTORY =====
+
+Name                          Length
+----                          ------
+preprocessing_manifest.json     1893
+preprocessing_parameters.json   2767
+
+
+
+
+===== LOGISTIC ARTIFACT INVENTORY =====
+
+Name                  Length
+----                  ------
+model_manifest.json     2592
+model_parameters.json   2282
+
+
+
