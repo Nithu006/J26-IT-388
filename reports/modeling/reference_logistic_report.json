@@ -1,0 +1,169 @@
+{
+  "classification_threshold": 0.5,
+  "coefficient_summary": [
+    {
+      "absolute_coefficient": 0.7524519187666838,
+      "coefficient": -0.7524519187666838,
+      "direction": "negative",
+      "feature_name": "behavior_posting_regularity"
+    },
+    {
+      "absolute_coefficient": 0.6846297103783197,
+      "coefficient": 0.6846297103783197,
+      "direction": "positive",
+      "feature_name": "behavior_activity_variability"
+    },
+    {
+      "absolute_coefficient": 0.6487253329906569,
+      "coefficient": -0.6487253329906569,
+      "direction": "negative",
+      "feature_name": "text_positive_affect_score"
+    },
+    {
+      "absolute_coefficient": 0.6400595727769421,
+      "coefficient": 0.6400595727769421,
+      "direction": "positive",
+      "feature_name": "text_negative_affect_score"
+    },
+    {
+      "absolute_coefficient": 0.6047953045577953,
+      "coefficient": -0.6047953045577953,
+      "direction": "negative",
+      "feature_name": "text_sentiment_score"
+    },
+    {
+      "absolute_coefficient": 0.4627558601296971,
+      "coefficient": 0.4627558601296971,
+      "direction": "positive",
+      "feature_name": "image_visual_affect_score"
+    },
+    {
+      "absolute_coefficient": 0.37972397071939007,
+      "coefficient": -0.37972397071939007,
+      "direction": "negative",
+      "feature_name": "image_ocr_sentiment_score"
+    },
+    {
+      "absolute_coefficient": 0.29435594106547835,
+      "coefficient": -0.29435594106547835,
+      "direction": "negative",
+      "feature_name": "behavior_interaction_frequency"
+    },
+    {
+      "absolute_coefficient": 0.28427729880851454,
+      "coefficient": 0.28427729880851454,
+      "direction": "positive",
+      "feature_name": "text_topic_variability"
+    },
+    {
+      "absolute_coefficient": 0.2839091934022115,
+      "coefficient": 0.2839091934022115,
+      "direction": "positive",
+      "feature_name": "behavior_posting_frequency"
+    },
+    {
+      "absolute_coefficient": 0.18239047964357033,
+      "coefficient": 0.18239047964357033,
+      "direction": "positive",
+      "feature_name": "image_content_variability"
+    },
+    {
+      "absolute_coefficient": 0.029386940491816615,
+      "coefficient": 0.029386940491816615,
+      "direction": "positive",
+      "feature_name": "image_ocr_text_density"
+    }
+  ],
+  "dataset_id": "DS11",
+  "feature_count": 12,
+  "intercept": -0.7032253100884011,
+  "iterations": 7,
+  "majority_baseline": {
+    "constant_probability_brier_score": 0.23261123641996753,
+    "constant_probability_log_loss": 0.6580922017943792,
+    "majority_class": 0,
+    "training_positive_rate": 0.41337138198124745,
+    "validation_accuracy": 0.6436781609195402
+  },
+  "manifest_integrity": "PASS",
+  "metrics": {
+    "train": {
+      "accuracy": 0.8202201386057888,
+      "average_precision": 0.8615050287756111,
+      "brier_score": 0.12394775113376773,
+      "classification_threshold": 0.5,
+      "confusion_matrix": {
+        "fn": 238,
+        "fp": 203,
+        "tn": 1236,
+        "tp": 776
+      },
+      "f1": 0.7787255393878575,
+      "log_loss": 0.3853055333877431,
+      "observation_count": 2453,
+      "precision": 0.7926455566905005,
+      "recall": 0.7652859960552268,
+      "roc_auc": 0.9038972111084154,
+      "specificity": 0.8589298123697012
+    },
+    "validation": {
+      "accuracy": 0.789272030651341,
+      "average_precision": 0.7780523463511251,
+      "brier_score": 0.14281276723264735,
+      "classification_threshold": 0.5,
+      "confusion_matrix": {
+        "fn": 56,
+        "fp": 54,
+        "tn": 282,
+        "tp": 130
+      },
+      "f1": 0.7027027027027027,
+      "log_loss": 0.43135050145221826,
+      "observation_count": 522,
+      "precision": 0.7065217391304348,
+      "recall": 0.6989247311827957,
+      "roc_auc": 0.8697516641065028,
+      "specificity": 0.8392857142857143
+    }
+  },
+  "model_digest": "7db66fbb554171d4ed2d504434a4a5e738073cd51a02bca046680463cbb0c264",
+  "model_id": "c4-reference-logistic",
+  "model_reconstruction": "PASS",
+  "model_version": "1.0.0",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "probability_equivalence": {
+    "train": {
+      "maximum_absolute_difference": 0.0,
+      "status": "PASS"
+    },
+    "validation": {
+      "maximum_absolute_difference": 0.0,
+      "status": "PASS"
+    }
+  },
+  "report_digest": "85859a7f923c72b854f455b249517f89b89d73a3a621358c7e0d710da591d709",
+  "report_version": "1.0.0",
+  "source_preservation": "PASS",
+  "training_observation_count": 2453,
+  "training_participant_count": 210,
+  "validation_isolation": {
+    "model_parameters_unchanged_within_tolerance": true,
+    "status": "PASS",
+    "training_matrix_unchanged": true,
+    "validation_feature_cells_modified": 6264,
+    "validation_labels_modified": 522
+  },
+  "validation_observation_count": 522,
+  "validation_participant_count": 45,
+  "verification_boundaries": {
+    "actual_lime_generated": false,
+    "actual_shap_generated": false,
+    "clinical_assessment": false,
+    "complete_target_leakage_prevention": "NOT_ESTABLISHED",
+    "empirical_generalization": "NOT_EVALUATED",
+    "hyperparameter_tuning_performed": false,
+    "model_training_performed": true,
+    "probability_calibration": "NOT_EVALUATED",
+    "test_predictive_evaluation_performed": false
+  }
+}

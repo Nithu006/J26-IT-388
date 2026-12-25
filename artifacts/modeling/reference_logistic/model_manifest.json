@@ -1,0 +1,47 @@
+{
+  "configuration_digest": "fbce01dfc01865990e724e008192717c7762e4d51874d994834aaf8664a62083",
+  "data_origin": "synthetic",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "evaluation_partition": "validation",
+  "is_clinical_assessment": false,
+  "manifest_digest": "b0d5d023fff5b6943361b5a22e59c0e8a5011bf29238357536c8b9ab221d126b",
+  "model_digest": "7db66fbb554171d4ed2d504434a4a5e738073cd51a02bca046680463cbb0c264",
+  "model_file_digest": "35db78ced6c558e40086b94521bf5349b363f718373ee62c00e145df5a32b177",
+  "model_id": "c4-reference-logistic",
+  "model_training_performed": true,
+  "model_version": "1.0.0",
+  "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+  "source_digests": {
+    "dataset_sources": {
+      "benchmark": {
+        "feature_records.jsonl": "ccd3a046cf2e76f259a4b4ec8989212a5bb3adec972d8a2ad28936ddfc11fef6",
+        "generation_manifest.json": "17f6f101a0caee79174df958fd649e73a64fc61f0c57a3efff7ac897fecb3a69",
+        "label_records.jsonl": "22aef04229495db4ba178075e3f7a82490dcc49205cfce810dbbcfaf09a0e954",
+        "participants.jsonl": "284be4ed0b187b2fe65883fb77ee671e59a2fa6ef369354d9a546a03322afea3"
+      },
+      "configuration": {
+        "features": "105c5dd29a070ed0165418ca610aef0b75f825edd8d4f5aa7025cdad2726fc7d",
+        "preprocessing": "6fbcfd2bd050f50356050635514b844260eea603c9e0014660cbe6e6819f9bf6",
+        "target": "48f28e5635a53c342635265e3ce257cfc31a49155c030f895ddbc24b4880893c"
+      },
+      "partitions": {
+        "observation_assignments.jsonl": "763ddb86b47d8194a2f6225831299a859a75996291e9ce55a13f656a33ebacef",
+        "participant_assignments.jsonl": "840474ba9904c658e18ac92cf1d2dcbd43c13c54066e761e8389526ce17abb56",
+        "split_manifest.json": "eeae9d1d60dc5ed35b204d0a4f56828e246e0f76cc6d75c26683a5c640a05ddc"
+      }
+    },
+    "model_configuration": "649f756beb8ffa764327a2156834ad57711ae5f6c68fe611cbf78674355718b0",
+    "preprocessing_artifacts": {
+      "preprocessing_manifest.json": "fa44598915a6ba937cf0dfe4ff3109c8e2f8ec0f677b9497973d6e11a76e9dd0",
+      "preprocessing_parameters.json": "bc25bc82012472821a8d88b970641088a9d249b0c3a89636c78ce90da78e537a"
+    }
+  },
+  "split_version": "1.0.0",
+  "test_predictive_evaluation_performed": false,
+  "training_matrix_digest": "38b8bde1ac10c25cfd0330e519ee87a62660d03bb6e42c025b132903f4bb57a2",
+  "training_observation_count": 2453,
+  "training_partition": "train",
+  "validation_matrix_digest": "53be4277c1bb2534b4fb28903370773ddcd5b58012f8ab2e82302d638ce85d79",
+  "validation_observation_count": 522
+}

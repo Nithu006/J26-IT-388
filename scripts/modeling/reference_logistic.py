@@ -106,8 +106,8 @@ def expected_configuration():
         "allow_test_evaluation": False,
         "hyperparameters": {
             "solver": "lbfgs",
-            "penalty": "l2",
-            "C": 1.0,
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
             "max_iter": 1000,
             "tol": 0.0001,
             "random_state": 42,

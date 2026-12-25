@@ -6959,32 +6959,67 @@ Directory: reports/modeling
 - reference_logistic_report.json
 - reference_logistic_report.md
 
-### Implementation Verification
+### Model API Compatibility
 
-Status: PENDING LOCAL VALIDATION
+| Property                 | Value                      |
+| ------------------------ | -------------------------- |
+| Scikit-learn version     | 1.10.0                     |
+| NumPy version            | 2.5.5                      |
+| SciPy version            | 1.18.1                     |
+| Solver                   | lbfgs                      |
+| Regularization           | L2                         |
+| Alpha                    | 1.0                        |
+| L1 ratio                 | 0.0                        |
+| Legacy penalty parameter | Removed                    |
+| Legacy C parameter       | Removed from configuration |
+| Dependency downgrade     | Not required               |
 
-| Verification                 | Result        |
-| ---------------------------- | ------------- |
-| Model configuration          | Pending       |
-| Preprocessing alignment      | Pending       |
-| Training membership          | Pending       |
-| Model convergence            | Pending       |
-| Model parameter integrity    | Pending       |
-| Probability reconstruction   | Pending       |
-| Scikit-learn equivalence     | Pending       |
-| Model reconstruction         | Pending       |
-| Validation isolation         | Pending       |
-| Source preservation          | Pending       |
-| Training metrics             | Pending       |
-| Validation metrics           | Pending       |
-| Majority-class comparison    | Pending       |
-| Previous regression baseline | 1301          |
-| Additional modeling tests    | Pending       |
-| Cumulative regression tests  | Pending       |
-| Test predictive evaluation   | Not performed |
-| Actual SHAP generation       | Not performed |
-| Actual LIME generation       | Not performed |
-| Clinical assessment          | False         |
+### Regularization Parameter Fields
+
+| Field         | Type    | Description                      |
+| ------------- | ------- | -------------------------------- |
+| alpha         | number  | Regularization strength          |
+| l1_ratio      | number  | L1 and L2 mixing parameter       |
+| solver        | string  | Numerical optimization algorithm |
+| max_iter      | integer | Maximum solver iterations        |
+| tol           | number  | Convergence tolerance            |
+| random_state  | integer | Configured random seed           |
+| class_weight  | null    | No class reweighting             |
+| fit_intercept | boolean | Include model intercept          |
+
+### Compatibility Correction
+
+The initial model training attempt
+failed because the installed library
+did not accept the legacy penalty
+constructor parameter.
+
+The installed scikit-learn API
+documentation was inspected.
+
+The original C value of 1.0 was
+mapped to alpha equal to 1.0.
+
+An l1_ratio value of 0.0 preserves
+the intended L2 regularization.
+
+A minimal synthetic numerical fitting
+experiment completed successfully.
+
+The dependency integrity check
+reported no broken requirements.
+
+The configuration and strict
+configuration validator were updated.
+
+Additional API compatibility tests
+were introduced.
+
+Full DS11 model training and
+regression verification remain pending.
+
+No benchmark regeneration or
+preprocessing regeneration is required.
 
 ### Research Limitations
 

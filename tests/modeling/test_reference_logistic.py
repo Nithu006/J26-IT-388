@@ -709,3 +709,107 @@ def test_existing_model_not_overwritten(
     with pytest.raises(FileExistsError):
 
         write_model(persisted)
+
+
+def test_logistic_constructor_api_compatibility():
+
+    import inspect
+
+    from sklearn.linear_model import LogisticRegression
+
+    config = load_config()
+
+    hyperparameters = config["hyperparameters"]
+
+    signature = inspect.signature(
+        LogisticRegression
+    )
+
+    unsupported = (
+        set(hyperparameters)
+        - set(signature.parameters)
+    )
+
+    assert not unsupported, (
+        f"Unsupported logistic parameters: "
+        f"{sorted(unsupported)}"
+    )
+
+
+def test_current_l2_regularization_configuration():
+
+    config = load_config()
+
+    hyperparameters = config["hyperparameters"]
+
+    assert hyperparameters["alpha"] == 1.0
+
+    assert hyperparameters["l1_ratio"] == 0.0
+
+    assert hyperparameters["solver"] == "lbfgs"
+
+    assert "penalty" not in hyperparameters
+
+    assert "C" not in hyperparameters
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("alpha", 0.0),
+        ("alpha", 2.0),
+        ("l1_ratio", 0.5),
+        ("l1_ratio", 1.0),
+        ("penalty", "l2"),
+        ("C", 1.0),
+    ],
+)
+def test_unapproved_regularization_rejected(
+    field,
+    value,
+):
+
+    config = load_config()
+
+    config["hyperparameters"][field] = value
+
+    assert validate_config(config)
+
+
+def test_logistic_api_minimal_fit():
+
+    from sklearn.linear_model import LogisticRegression
+
+    config = load_config()
+
+    classifier = LogisticRegression(
+        **config["hyperparameters"]
+    )
+
+    X = np.asarray([
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 0.0],
+        [1.0, 1.0],
+    ])
+
+    y = np.asarray([0, 0, 1, 1])
+
+    classifier.fit(X, y)
+
+    probabilities = classifier.predict_proba(X)
+
+    assert probabilities.shape == (4, 2)
+
+    assert np.isfinite(probabilities).all()
+
+    assert np.all(probabilities >= 0.0)
+
+    assert np.all(probabilities <= 1.0)
+
+    np.testing.assert_allclose(
+        probabilities.sum(axis=1),
+        np.ones(4),
+    )
+
+    assert classifier.classes_.tolist() == [0, 1]
