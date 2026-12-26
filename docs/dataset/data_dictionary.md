@@ -7484,3 +7484,74 @@ and clinical assessment have not been established.
 Test predictive evaluation and actual explanation
 generation are excluded from this implementation
 step.
+
+## Comparative Reference Model Evaluation
+
+### Comparison assets
+
+| Asset                            | Description                                 |
+| -------------------------------- | ------------------------------------------- |
+| reference_comparison_config.json | Versioned comparative evaluation protocol   |
+| reference_comparison_report.json | Structured comparative experimental results |
+| reference_comparison_report.md   | Human-readable comparative research report  |
+
+### Comparative performance fields
+
+| Field                       | Type    | Description                            |
+| --------------------------- | ------- | -------------------------------------- |
+| model_results               | object  | Per-model development performance      |
+| generalization_gaps         | object  | Training-validation metric differences |
+| previous_report_equivalence | string  | Recomputed metric consistency status   |
+| candidate_model_count       | integer | Number of compared reference models    |
+
+### Participant bootstrap fields
+
+| Field                  | Type    | Description                                           |
+| ---------------------- | ------- | ----------------------------------------------------- |
+| unit                   | string  | Participant resampling unit                           |
+| participant_count      | integer | Number of unique validation participants              |
+| requested_repetitions  | integer | Configured bootstrap repetition count                 |
+| valid_repetitions      | integer | Successfully evaluated bootstrap samples              |
+| skipped_repetitions    | integer | Degenerate bootstrap samples excluded                 |
+| confidence_level       | number  | Nominal bootstrap confidence level                    |
+| point_estimate         | number  | ROC-AUC calculated on the original validation dataset |
+| lower                  | number  | Lower percentile interval boundary                    |
+| upper                  | number  | Upper percentile interval boundary                    |
+| paired_auc_differences | array   | Pairwise model comparison results                     |
+| interval_contains_zero | boolean | Whether a paired interval includes zero               |
+
+### Permutation importance fields
+
+| Field                 | Type            | Description                               |
+| --------------------- | --------------- | ----------------------------------------- |
+| feature_name          | string          | Canonical reference feature identifier    |
+| mean_auc_drop         | number          | Mean decrease in validation ROC-AUC       |
+| std_auc_drop          | number          | Dispersion across permutation repetitions |
+| repeated_auc_drops    | array of number | Individual permutation experiment results |
+| feature_space         | string          | Preprocessed feature representation       |
+| is_local_attribution  | boolean         | False for global permutation importance   |
+| is_causal_explanation | boolean         | False for this perturbation method        |
+
+### Model selection fields
+
+| Field                               | Type            | Description                          |
+| ----------------------------------- | --------------- | ------------------------------------ |
+| selection_status                    | string          | PROVISIONAL                          |
+| selection_partition                 | string          | Validation partition                 |
+| primary_metric                      | string          | ROC-AUC                              |
+| secondary_metric                    | string          | Brier score                          |
+| ranking                             | array of string | Deterministic candidate model order  |
+| selected_model_id                   | string          | Highest-ranked provisional candidate |
+| statistical_superiority_established | boolean         | False                                |
+| test_evaluation_performed           | boolean         | False                                |
+
+### Interpretation boundaries
+
+All comparative results refer to the DS11 synthetic
+reference benchmark.
+
+Confidence intervals describe conditional empirical
+uncertainty and do not establish clinical validity.
+
+Permutation importance does not represent clinical
+causality or individual prediction attribution.
