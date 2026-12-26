@@ -1,0 +1,53 @@
+{
+  "artifact_file_digests": {
+    "model.ubj": "e6a2e1d426d343c11028bc9933ff7c77b823a162b034f1c7c117f4943cea07a0",
+    "model_metadata.json": "1ad8dbfb1bdc5014fd37508d2c78fac28f6a47c2a4fd575050c94384a6bce39a"
+  },
+  "configuration_digest": "b873db03bdbd4fa42708aa0ef92c3ea807268426537d6bebcc35f1f584851572",
+  "data_origin": "synthetic",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "evaluation_partition": "validation",
+  "is_clinical_assessment": false,
+  "manifest_digest": "f7747fa74f220d818fcb3c02d688fbec7f0145dc21db6c7fa4922d9a2e00e20c",
+  "model_digest": "1b25c9905efed65b26ae2c8b258ccb5c1a213104fdadf756f42e9753ade1375d",
+  "model_id": "c4-reference-xgboost",
+  "model_training_performed": true,
+  "model_version": "1.0.0",
+  "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+  "source_digests": {
+    "existing_modeling_sources": {
+      "dataset_sources": {
+        "benchmark": {
+          "feature_records.jsonl": "ccd3a046cf2e76f259a4b4ec8989212a5bb3adec972d8a2ad28936ddfc11fef6",
+          "generation_manifest.json": "17f6f101a0caee79174df958fd649e73a64fc61f0c57a3efff7ac897fecb3a69",
+          "label_records.jsonl": "22aef04229495db4ba178075e3f7a82490dcc49205cfce810dbbcfaf09a0e954",
+          "participants.jsonl": "284be4ed0b187b2fe65883fb77ee671e59a2fa6ef369354d9a546a03322afea3"
+        },
+        "configuration": {
+          "features": "105c5dd29a070ed0165418ca610aef0b75f825edd8d4f5aa7025cdad2726fc7d",
+          "preprocessing": "6fbcfd2bd050f50356050635514b844260eea603c9e0014660cbe6e6819f9bf6",
+          "target": "48f28e5635a53c342635265e3ce257cfc31a49155c030f895ddbc24b4880893c"
+        },
+        "partitions": {
+          "observation_assignments.jsonl": "763ddb86b47d8194a2f6225831299a859a75996291e9ce55a13f656a33ebacef",
+          "participant_assignments.jsonl": "840474ba9904c658e18ac92cf1d2dcbd43c13c54066e761e8389526ce17abb56",
+          "split_manifest.json": "eeae9d1d60dc5ed35b204d0a4f56828e246e0f76cc6d75c26683a5c640a05ddc"
+        }
+      },
+      "model_configuration": "dba10be599bd1a845fe8696b390ce6eb4317c1768eae282f59efe49a81db63c9",
+      "preprocessing_artifacts": {
+        "preprocessing_manifest.json": "fa44598915a6ba937cf0dfe4ff3109c8e2f8ec0f677b9497973d6e11a76e9dd0",
+        "preprocessing_parameters.json": "bc25bc82012472821a8d88b970641088a9d249b0c3a89636c78ce90da78e537a"
+      }
+    },
+    "xgboost_configuration": "19cae4420a96cd668709bc817fd5008b44d74f1f4dce4347798bb31279c2ff68"
+  },
+  "split_version": "1.0.0",
+  "test_predictive_evaluation_performed": false,
+  "training_matrix_digest": "6725a81258ae5bf09ccc9c19e5dd64d999f208303127ac1902005ac65e83f4e9",
+  "training_observation_count": 2453,
+  "training_partition": "train",
+  "validation_matrix_digest": "5194dc3a4728ee76434f602a0ca0eb50d85e0f8374c953f1650dd24204f21023",
+  "validation_observation_count": 522
+}

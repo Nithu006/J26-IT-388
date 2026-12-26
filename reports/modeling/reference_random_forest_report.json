@@ -1,0 +1,155 @@
+{
+  "artifact_preservation": "PASS",
+  "classification_threshold": 0.5,
+  "dataset_id": "DS11",
+  "feature_count": 12,
+  "importance_summary": [
+    {
+      "feature_name": "behavior_posting_regularity",
+      "impurity_importance": 0.17168598103928223
+    },
+    {
+      "feature_name": "text_negative_affect_score",
+      "impurity_importance": 0.16838548679798312
+    },
+    {
+      "feature_name": "behavior_activity_variability",
+      "impurity_importance": 0.1378258838011996
+    },
+    {
+      "feature_name": "text_positive_affect_score",
+      "impurity_importance": 0.1367903799591695
+    },
+    {
+      "feature_name": "text_sentiment_score",
+      "impurity_importance": 0.12434077206107003
+    },
+    {
+      "feature_name": "image_visual_affect_score",
+      "impurity_importance": 0.06687635337461889
+    },
+    {
+      "feature_name": "image_ocr_sentiment_score",
+      "impurity_importance": 0.04603828180437661
+    },
+    {
+      "feature_name": "behavior_posting_frequency",
+      "impurity_importance": 0.04213504283417457
+    },
+    {
+      "feature_name": "behavior_interaction_frequency",
+      "impurity_importance": 0.03461835191807065
+    },
+    {
+      "feature_name": "text_topic_variability",
+      "impurity_importance": 0.03292994974867443
+    },
+    {
+      "feature_name": "image_content_variability",
+      "impurity_importance": 0.022918229073615452
+    },
+    {
+      "feature_name": "image_ocr_text_density",
+      "impurity_importance": 0.01545528758776494
+    }
+  ],
+  "majority_baseline": {
+    "constant_probability_brier_score": 0.23261123641996753,
+    "constant_probability_log_loss": 0.6580922017943792,
+    "majority_class": 0,
+    "training_positive_rate": 0.41337138198124745,
+    "validation_accuracy": 0.6436781609195402
+  },
+  "manifest_integrity": "PASS",
+  "metrics": {
+    "train": {
+      "accuracy": 0.9025682837342031,
+      "average_precision": 0.9566767226167928,
+      "brier_score": 0.08954437738238107,
+      "classification_threshold": 0.5,
+      "confusion_matrix": {
+        "fn": 141,
+        "fp": 98,
+        "tn": 1341,
+        "tp": 873
+      },
+      "f1": 0.8795969773299748,
+      "log_loss": 0.3131939098948495,
+      "observation_count": 2453,
+      "precision": 0.8990731204943357,
+      "recall": 0.8609467455621301,
+      "roc_auc": 0.9672328882784862,
+      "specificity": 0.9318971507991661
+    },
+    "validation": {
+      "accuracy": 0.7854406130268199,
+      "average_precision": 0.7557081588741885,
+      "brier_score": 0.1483525838970662,
+      "classification_threshold": 0.5,
+      "confusion_matrix": {
+        "fn": 58,
+        "fp": 54,
+        "tn": 282,
+        "tp": 128
+      },
+      "f1": 0.6956521739130435,
+      "log_loss": 0.4527752384905303,
+      "observation_count": 522,
+      "precision": 0.7032967032967034,
+      "recall": 0.6881720430107527,
+      "roc_auc": 0.8564708141321045,
+      "specificity": 0.8392857142857143
+    }
+  },
+  "model_digest": "63389ba98c973db5d0c1f2b2336e1044b618674426072273fd406e84774e16e2",
+  "model_id": "c4-reference-random-forest",
+  "model_reconstruction": "PASS",
+  "model_version": "1.0.0",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "probability_equivalence": {
+    "train": {
+      "reconstruction_max_difference": 0.0,
+      "status": "PASS",
+      "tree_average_max_difference": 0.0
+    },
+    "validation": {
+      "reconstruction_max_difference": 0.0,
+      "status": "PASS",
+      "tree_average_max_difference": 0.0
+    }
+  },
+  "report_digest": "b0b4472cdbde5ad93e1b235f6aa187aa6e0ea0c3c0ab4cd74f004184efe06f35",
+  "report_version": "1.0.0",
+  "source_preservation": "PASS",
+  "training_observation_count": 2453,
+  "training_participant_count": 210,
+  "tree_count": 200,
+  "tree_statistics": {
+    "maximum_depth": 8,
+    "mean_depth": 8.0,
+    "minimum_depth": 8,
+    "total_nodes": 37738
+  },
+  "validation_isolation": {
+    "model_structure_unchanged": true,
+    "status": "PASS",
+    "training_matrix_unchanged": true,
+    "validation_feature_cells_modified": 6264,
+    "validation_labels_modified": 522
+  },
+  "validation_observation_count": 522,
+  "validation_participant_count": 45,
+  "verification_boundaries": {
+    "actual_lime_generated": false,
+    "actual_shap_generated": false,
+    "clinical_assessment": false,
+    "complete_target_leakage_prevention": "NOT_ESTABLISHED",
+    "empirical_generalization": "NOT_EVALUATED",
+    "hyperparameter_tuning_performed": false,
+    "importance_is_local_attribution": false,
+    "model_training_performed": true,
+    "probability_calibration": "NOT_EVALUATED",
+    "test_predictive_evaluation_performed": false,
+    "tree_shap_runtime_verified": false
+  }
+}

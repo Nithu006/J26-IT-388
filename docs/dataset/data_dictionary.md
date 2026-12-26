@@ -7041,3 +7041,276 @@ unestablished.
 
 Phase 2 Step 7 - Random Forest
 Reference Model Training.
+
+## Phase 2 Step 8 - XGBoost Reference Model
+
+### Model Registry
+
+| Field                 | Value                |
+| --------------------- | -------------------- |
+| Implementation ID     | C4-P2-S08            |
+| Model ID              | c4-reference-xgboost |
+| Model version         | 1.0.0                |
+| Model family          | tree                 |
+| Algorithm             | xgboost              |
+| Dataset               | DS11                 |
+| Target                | REF-TARGET001        |
+| Feature count         | 12                   |
+| Preprocessing profile | random_forest        |
+| Training partition    | train                |
+| Evaluation partition  | validation           |
+| Data origin           | synthetic            |
+| Clinical assessment   | False                |
+
+### XGBoost Configuration Fields
+
+| Field            | Type    | Description                          |
+| ---------------- | ------- | ------------------------------------ |
+| objective        | String  | Binary logistic objective            |
+| n_estimators     | Integer | Number of boosting rounds            |
+| learning_rate    | Number  | Boosting contribution shrinkage      |
+| max_depth        | Integer | Maximum tree depth                   |
+| min_child_weight | Number  | Minimum child Hessian weight         |
+| subsample        | Number  | Training row sampling ratio          |
+| colsample_bytree | Number  | Feature sampling ratio per tree      |
+| gamma            | Number  | Minimum loss reduction for splitting |
+| reg_alpha        | Number  | L1 regularization coefficient        |
+| reg_lambda       | Number  | L2 regularization coefficient        |
+| tree_method      | String  | Tree construction algorithm          |
+| eval_metric      | String  | Configured evaluation metric         |
+| random_state     | Integer | Random seed                          |
+| n_jobs           | Integer | CPU execution configuration          |
+
+### Planned Model Artifacts
+
+| Artifact                      | Format   | Purpose                            |
+| ----------------------------- | -------- | ---------------------------------- |
+| model.ubj                     | UBJSON   | Native XGBoost model               |
+| model_metadata.json           | JSON     | Model configuration and provenance |
+| model_manifest.json           | JSON     | Artifact integrity manifest        |
+| reference_xgboost_report.json | JSON     | Structured evaluation              |
+| reference_xgboost_report.md   | Markdown | Human-readable evaluation          |
+
+### Prediction Semantics
+
+Raw prediction margins are transformed
+into positive-class probabilities
+using the logistic function.
+
+Probability calibration remains
+not evaluated.
+
+### Explainability Boundary
+
+Gain importance is a global model
+statistic and must not be represented
+as an individual SHAP attribution.
+
+Future SHAP explanations must record
+their model output space.
+
+### Verification Status
+
+Status: IMPLEMENTATION_IN_PROGRESS
+
+- Configuration: Prepared
+- Compatibility verification: Pending
+- Native model serialization: Pending
+- DS11 training: Pending
+- Model evaluation: Pending
+- Regression verification: Pending
+- Test predictive evaluation: Not performed
+- Actual SHAP generation: Not performed
+- Clinical assessment: False
+
+### Artifact Integrity Incident
+
+Random Forest report generation failed
+because the existing model artifacts
+contained zero bytes.
+
+Affected artifacts:
+
+- model.joblib
+- model_metadata.json
+- model_manifest.json
+
+The validator raised a JSONDecodeError
+while reading the empty model metadata.
+
+Modeling configuration files and
+preprocessing JSON artifacts passed
+JSON readability verification.
+
+File existence alone was insufficient
+to establish artifact validity.
+
+### Recovery Procedure
+
+1. Preserve invalid artifacts in a
+   separate backup location.
+2. Regenerate the Random Forest model
+   using the existing training pipeline.
+3. Verify artifact existence and size.
+4. Verify JSON readability.
+5. Execute full model validation.
+6. Generate evaluation reports.
+7. Revalidate dependent implementations.
+
+### Artifact Recovery Verification
+
+Recovery date: 2026-12-26
+
+The invalid zero-byte Random Forest artifacts
+were preserved in a backup location outside
+the project repository.
+
+The Random Forest model was regenerated using
+the existing DS11 dataset, participant split,
+preprocessing pipeline and model configuration.
+
+| Artifact                            | Recovered size (bytes) |
+| ----------------------------------- | ---------------------: |
+| model.joblib                        |                 947268 |
+| model_metadata.json                 |                   6458 |
+| model_manifest.json                 |                   2722 |
+| reference_random_forest_report.json |                   4664 |
+| reference_random_forest_report.md   |                   3055 |
+
+### Recovery Validation
+
+| Verification                  | Status |
+| ----------------------------- | ------ |
+| Invalid artifact preservation | PASS   |
+| Model regeneration            | PASS   |
+| Artifact preflight            | PASS   |
+| JSON readability              | PASS   |
+| Manifest integrity            | PASS   |
+| Model reconstruction          | PASS   |
+| Source preservation           | PASS   |
+| Artifact preservation         | PASS   |
+| Validation isolation          | PASS   |
+| Probability equivalence       | PASS   |
+| Report generation             | PASS   |
+| XGBoost revalidation          | PASS   |
+
+### Random Forest Evaluation Results
+
+| Metric            | Training | Validation |
+| ----------------- | -------: | ---------: |
+| Accuracy          | 0.902568 |   0.785441 |
+| Precision         | 0.899073 |   0.703297 |
+| Recall            | 0.860947 |   0.688172 |
+| Specificity       | 0.931897 |   0.839286 |
+| F1-score          | 0.879597 |   0.695652 |
+| ROC-AUC           | 0.967233 |   0.856471 |
+| Average precision | 0.956677 |   0.755708 |
+| Brier score       | 0.089544 |   0.148353 |
+| Log loss          | 0.313194 |   0.452775 |
+
+### Model Structure Statistics
+
+| Field                   | Value |
+| ----------------------- | ----: |
+| Training observations   |  2453 |
+| Validation observations |   522 |
+| Numerical features      |    12 |
+| Decision trees          |   200 |
+| Minimum tree depth      |     8 |
+| Maximum tree depth      |     8 |
+| Mean tree depth         |   8.0 |
+| Total tree nodes        | 37738 |
+
+### Validation Confusion Matrix
+
+| Field           | Count |
+| --------------- | ----: |
+| True negatives  |   282 |
+| False positives |    54 |
+| False negatives |    58 |
+| True positives  |   128 |
+
+### Derived Modality Impurity Importance
+
+| Modality | Aggregated importance |
+| -------- | --------------------: |
+| Text     |              0.462446 |
+| Behavior |              0.386265 |
+| Image    |              0.151287 |
+
+These values were calculated from rounded
+feature importance values in the generated
+Random Forest report.
+
+They are descriptive global statistics,
+not local SHAP attributions or causal effects.
+
+### Reproducibility Results
+
+- Training reconstruction difference: 0.0
+- Validation reconstruction difference: 0.0
+- Training tree-average difference: 0.0
+- Validation tree-average difference: 0.0
+- Validation labels modified: 522
+- Validation feature cells modified: 6264
+- Training matrix unchanged: True
+- Model structure unchanged: True
+
+### Development Status
+
+Artifact recovery: RESOLVED
+
+Model evaluation: PASS_WITH_LIMITATIONS
+
+XGBoost revalidation: PASS_WITH_LIMITATIONS
+
+### Final Regression Verification
+
+Verification date: 2026-12-26
+
+| Verification                   | Result                |
+| ------------------------------ | --------------------- |
+| Artifact recovery              | RESOLVED              |
+| Model training                 | PASS                  |
+| Model evaluation               | PASS_WITH_LIMITATIONS |
+| Targeted automated tests       | 76 passed             |
+| Targeted test failures         | 0                     |
+| Targeted execution duration    | 159.25 seconds        |
+| Cumulative tests after Step 7  | 1446                  |
+| XGBoost dependent revalidation | PASS                  |
+
+### Development Status
+
+COMPLETED_WITH_LIMITATIONS
+
+The Random Forest reference model has
+been successfully generated, persisted,
+reconstructed and evaluated.
+
+The zero-byte artifact incident has
+been resolved through controlled
+regeneration and integrity verification.
+
+The original cause of empty artifact
+creation remains unconfirmed.
+
+### Outstanding Research Limitations
+
+- Permutation importance is not verified.
+- Actual SHAP generation is pending.
+- Actual LIME generation is pending.
+- Probability calibration is not evaluated.
+- Complete target leakage prevention
+  has not been established.
+- Empirical generalization is not evaluated.
+- Clinical assessment is false.
+
+Permutation importance evaluation:
+Not verified in the current report.
+
+Original cause of empty artifact creation:
+Unconfirmed.
+
+Test predictive evaluation: Not performed
+
+Clinical assessment: False
