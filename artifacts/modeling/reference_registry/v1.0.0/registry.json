@@ -1,0 +1,223 @@
+{
+  "registry_schema_version": "reference-registry-v1.0.0",
+  "release_version": "1.0.0",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "split_version": "1.0.0",
+  "target_id": "REF-TARGET001",
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false,
+  "integrity_algorithm": "sha256",
+  "publication_policy": "staged_no_overwrite",
+  "automatic_model_fallback": false,
+  "trusted_local_artifacts_only": true,
+  "allow_test_evaluation": false,
+  "comparison_report_digest": "39992642c2b973e05b257a14d8b13a2568ab75be73243d999c93ce9aa5e510b8",
+  "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+  "selection": {
+    "final_tie_breaker": "model_id",
+    "primary_metric": "roc_auc",
+    "ranking": [
+      "c4-reference-logistic",
+      "c4-reference-random-forest",
+      "c4-reference-xgboost",
+      "c4-reference-mlp"
+    ],
+    "secondary_metric": "brier_score",
+    "selected_model_id": "c4-reference-logistic",
+    "selection_partition": "validation",
+    "selection_status": "PROVISIONAL",
+    "statistical_superiority_established": false,
+    "test_evaluation_performed": false
+  },
+  "runtime_versions": {
+    "python": "3.12.0",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "xgboost": "3.5.0",
+    "threadpoolctl": "3.8.0"
+  },
+  "models": {
+    "c4-reference-logistic": {
+      "model_id": "c4-reference-logistic",
+      "model_version": "1.0.0",
+      "format": "json_parameters",
+      "preprocessing_profile": "logistic_regression",
+      "model_digest": "7db66fbb554171d4ed2d504434a4a5e738073cd51a02bca046680463cbb0c264",
+      "manifest_digest": "b0d5d023fff5b6943361b5a22e59c0e8a5011bf29238357536c8b9ab221d126b",
+      "validation_report_digest": "85859a7f923c72b854f455b249517f89b89d73a3a621358c7e0d710da591d709",
+      "paths": {
+        "model": "models/c4-reference-logistic/1.0.0/model_parameters.json",
+        "metadata": "models/c4-reference-logistic/1.0.0/model_parameters.json",
+        "manifest": "models/c4-reference-logistic/1.0.0/model_manifest.json",
+        "configuration": "models/c4-reference-logistic/1.0.0/model_config.json",
+        "validation_report": "models/c4-reference-logistic/1.0.0/validation_report.json"
+      }
+    },
+    "c4-reference-random-forest": {
+      "model_id": "c4-reference-random-forest",
+      "model_version": "1.0.0",
+      "format": "joblib",
+      "preprocessing_profile": "random_forest",
+      "model_digest": "63389ba98c973db5d0c1f2b2336e1044b618674426072273fd406e84774e16e2",
+      "manifest_digest": "1837d62421785ce5d86afb5ed820a9e20cd8cfde453826d3b17614f6cdc9a866",
+      "validation_report_digest": "b0b4472cdbde5ad93e1b235f6aa187aa6e0ea0c3c0ab4cd74f004184efe06f35",
+      "paths": {
+        "model": "models/c4-reference-random-forest/1.0.0/model.joblib",
+        "metadata": "models/c4-reference-random-forest/1.0.0/model_metadata.json",
+        "manifest": "models/c4-reference-random-forest/1.0.0/model_manifest.json",
+        "configuration": "models/c4-reference-random-forest/1.0.0/model_config.json",
+        "validation_report": "models/c4-reference-random-forest/1.0.0/validation_report.json"
+      }
+    },
+    "c4-reference-xgboost": {
+      "model_id": "c4-reference-xgboost",
+      "model_version": "1.0.0",
+      "format": "ubjson",
+      "preprocessing_profile": "random_forest",
+      "model_digest": "1b25c9905efed65b26ae2c8b258ccb5c1a213104fdadf756f42e9753ade1375d",
+      "manifest_digest": "f7747fa74f220d818fcb3c02d688fbec7f0145dc21db6c7fa4922d9a2e00e20c",
+      "validation_report_digest": "6fab7376c2bfc50720b3e384aff6ff10a42a99756d2c5febe60f3fe5716af37d",
+      "paths": {
+        "model": "models/c4-reference-xgboost/1.0.0/model.ubj",
+        "metadata": "models/c4-reference-xgboost/1.0.0/model_metadata.json",
+        "manifest": "models/c4-reference-xgboost/1.0.0/model_manifest.json",
+        "configuration": "models/c4-reference-xgboost/1.0.0/model_config.json",
+        "validation_report": "models/c4-reference-xgboost/1.0.0/validation_report.json"
+      }
+    },
+    "c4-reference-mlp": {
+      "model_id": "c4-reference-mlp",
+      "model_version": "1.0.0",
+      "format": "joblib",
+      "preprocessing_profile": "logistic_regression",
+      "model_digest": "988260ca4103caf33e88f0680cca98d4d93cdb7c8ee6f0ab657a562879745ad6",
+      "manifest_digest": "3ff9431f54eb4a3e1e8724c2ff0ea5347ccebcc44a25a856ef38fe2ecb7809d7",
+      "validation_report_digest": "b5ba5e1fe8233a033417e35b4e21196921fe4d052f15e6d7cd844ab9721e0b13",
+      "paths": {
+        "model": "models/c4-reference-mlp/1.0.0/model.joblib",
+        "metadata": "models/c4-reference-mlp/1.0.0/model_metadata.json",
+        "manifest": "models/c4-reference-mlp/1.0.0/model_manifest.json",
+        "configuration": "models/c4-reference-mlp/1.0.0/model_config.json",
+        "validation_report": "models/c4-reference-mlp/1.0.0/validation_report.json"
+      }
+    }
+  },
+  "files": {
+    "preprocessing/preprocessing_parameters.json": {
+      "sha256": "bc25bc82012472821a8d88b970641088a9d249b0c3a89636c78ce90da78e537a",
+      "size_bytes": 2767
+    },
+    "preprocessing/preprocessing_manifest.json": {
+      "sha256": "fa44598915a6ba937cf0dfe4ff3109c8e2f8ec0f677b9497973d6e11a76e9dd0",
+      "size_bytes": 1893
+    },
+    "preprocessing/preprocessing_config.json": {
+      "sha256": "6fbcfd2bd050f50356050635514b844260eea603c9e0014660cbe6e6819f9bf6",
+      "size_bytes": 981
+    },
+    "preprocessing/feature_config.json": {
+      "sha256": "105c5dd29a070ed0165418ca610aef0b75f825edd8d4f5aa7025cdad2726fc7d",
+      "size_bytes": 3455
+    },
+    "preprocessing/target_config.json": {
+      "sha256": "48f28e5635a53c342635265e3ce257cfc31a49155c030f895ddbc24b4880893c",
+      "size_bytes": 1716
+    },
+    "comparison/comparison_config.json": {
+      "sha256": "762854e76d65fcd887a78e572aa8b301963cd5d4c9babad369fb4546417f5c5d",
+      "size_bytes": 1100
+    },
+    "comparison/comparison_report.json": {
+      "sha256": "acf9a1f9ede300b28e576275deb3461a4a9ff910342d6eb13a689fd0ff41580f",
+      "size_bytes": 49023
+    },
+    "runtime/requirements-lock.txt": {
+      "sha256": "a152acc53abf8b00eef044ce5575c00fc73650f1cedd9f28a3dcf99676d1f1c6",
+      "size_bytes": 503
+    },
+    "runtime/registry_config.json": {
+      "sha256": "b236476fe15bee9619c62eef4507f3b5ab05fdb42a76c5e0106ab3553b3debf7",
+      "size_bytes": 647
+    },
+    "models/c4-reference-logistic/1.0.0/model_parameters.json": {
+      "sha256": "35db78ced6c558e40086b94521bf5349b363f718373ee62c00e145df5a32b177",
+      "size_bytes": 2282
+    },
+    "models/c4-reference-logistic/1.0.0/model_manifest.json": {
+      "sha256": "5e9f6e290b8b0e1f7912b421895542fba76cba44318632e3f7ff4958069175ae",
+      "size_bytes": 2592
+    },
+    "models/c4-reference-logistic/1.0.0/model_config.json": {
+      "sha256": "649f756beb8ffa764327a2156834ad57711ae5f6c68fe611cbf78674355718b0",
+      "size_bytes": 1197
+    },
+    "models/c4-reference-logistic/1.0.0/validation_report.json": {
+      "sha256": "5a9090c5b1acef650373853530772937f171420668911151e2e23cb405fb76d2",
+      "size_bytes": 5262
+    },
+    "models/c4-reference-random-forest/1.0.0/model.joblib": {
+      "sha256": "91c09bd85ad721797a0a126f195d30f6c29d06726787a89856eb931fbb2c995c",
+      "size_bytes": 947268
+    },
+    "models/c4-reference-random-forest/1.0.0/model_metadata.json": {
+      "sha256": "f1f071f90fae5f574bd02ee0dbb32491e3fdbb846678147c3f130f829277bee6",
+      "size_bytes": 6458
+    },
+    "models/c4-reference-random-forest/1.0.0/model_manifest.json": {
+      "sha256": "e7d3c382e52104a4e9dd10eb355fb986ff723f6af9724dedc6b39f2d37f016d6",
+      "size_bytes": 2722
+    },
+    "models/c4-reference-random-forest/1.0.0/model_config.json": {
+      "sha256": "dba10be599bd1a845fe8696b390ce6eb4317c1768eae282f59efe49a81db63c9",
+      "size_bytes": 1259
+    },
+    "models/c4-reference-random-forest/1.0.0/validation_report.json": {
+      "sha256": "1e2ef2c697de96fd41b9a6af694ca1fdc54a2aa5c54b1a25f23753e86d6d8c4b",
+      "size_bytes": 4664
+    },
+    "models/c4-reference-xgboost/1.0.0/model.ubj": {
+      "sha256": "e6a2e1d426d343c11028bc9933ff7c77b823a162b034f1c7c117f4943cea07a0",
+      "size_bytes": 268636
+    },
+    "models/c4-reference-xgboost/1.0.0/model_metadata.json": {
+      "sha256": "1ad8dbfb1bdc5014fd37508d2c78fac28f6a47c2a4fd575050c94384a6bce39a",
+      "size_bytes": 3842
+    },
+    "models/c4-reference-xgboost/1.0.0/model_manifest.json": {
+      "sha256": "a2a6f149d7aadb6f0dcd2b65ba6025eed2488e077ee99f20e999e3cc31f51f01",
+      "size_bytes": 2897
+    },
+    "models/c4-reference-xgboost/1.0.0/model_config.json": {
+      "sha256": "19cae4420a96cd668709bc817fd5008b44d74f1f4dce4347798bb31279c2ff68",
+      "size_bytes": 1348
+    },
+    "models/c4-reference-xgboost/1.0.0/validation_report.json": {
+      "sha256": "136c29c75f373b7dcaa5c3c6aa8be13f57478851e7ec5f016de8bd952e08bb50",
+      "size_bytes": 5929
+    },
+    "models/c4-reference-mlp/1.0.0/model.joblib": {
+      "sha256": "ff9bdbe7aea8059fb88d406dde12f52342a527d1f2dc08ccbb1b8744299bfd39",
+      "size_bytes": 36258
+    },
+    "models/c4-reference-mlp/1.0.0/model_metadata.json": {
+      "sha256": "df4a2d96195bd764db8d6cfb700c3ae96384cc3cc83815f7aba53974881ffb34",
+      "size_bytes": 41893
+    },
+    "models/c4-reference-mlp/1.0.0/model_manifest.json": {
+      "sha256": "a337d90b68807630bf1475956d483df6ba719dda765c07d8a2c1342ca34f3eeb",
+      "size_bytes": 3146
+    },
+    "models/c4-reference-mlp/1.0.0/model_config.json": {
+      "sha256": "c08e16eac23e2e08a6b59646e03ccfc7859e81dc1aad973b75a04bc116912cc2",
+      "size_bytes": 1438
+    },
+    "models/c4-reference-mlp/1.0.0/validation_report.json": {
+      "sha256": "3a1b5a951a74f8c5151736cc84f76aabd228ed4e5341b1401835271c2fb9941f",
+      "size_bytes": 12347
+    }
+  },
+  "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5"
+}

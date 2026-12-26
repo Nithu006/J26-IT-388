@@ -7555,3 +7555,74 @@ uncertainty and do not establish clinical validity.
 
 Permutation importance does not represent clinical
 causality or individual prediction attribution.
+
+## Reference Model Artifact Registry
+
+### Registry assets
+
+| Asset                          | Description                                |
+| ------------------------------ | ------------------------------------------ |
+| registry.json                  | Versioned model registry index             |
+| reference_registry_config.json | Registry publication configuration         |
+| reference_registry_report.json | Structured registry validation results     |
+| reference_registry_report.md   | Human-readable registry validation results |
+
+### Registry identity fields
+
+| Field                   | Type   | Description                               |
+| ----------------------- | ------ | ----------------------------------------- |
+| registry_schema_version | string | Registry interface and schema version     |
+| release_version         | string | Published registry release version        |
+| registry_digest         | string | Canonical JSON SHA-256 registry identity  |
+| integrity_algorithm     | string | SHA-256 file integrity algorithm          |
+| publication_policy      | string | staged_no_overwrite                       |
+| runtime_versions        | object | Publication Python and package versions   |
+| selection               | object | Provisional comparative model selection   |
+| models                  | object | Registered model entries                  |
+| files                   | object | Release-relative file integrity inventory |
+
+### Model entry fields
+
+| Field                    | Type   | Description                          |
+| ------------------------ | ------ | ------------------------------------ |
+| model_id                 | string | Canonical reference model identifier |
+| model_version            | string | Registered trained model version     |
+| format                   | string | json_parameters, joblib or ubjson    |
+| preprocessing_profile    | string | Model-specific preprocessing profile |
+| model_digest             | string | Original trained model identity      |
+| manifest_digest          | string | Original artifact manifest identity  |
+| validation_report_digest | string | Original validation report identity  |
+| paths                    | object | Release-relative artifact locations  |
+
+### File inventory fields
+
+| Field      | Type    | Description                           |
+| ---------- | ------- | ------------------------------------- |
+| sha256     | string  | SHA-256 digest of file contents       |
+| size_bytes | integer | Nonzero artifact file length in bytes |
+
+### Registry validation fields
+
+| Field                     | Type    | Description                                         |
+| ------------------------- | ------- | --------------------------------------------------- |
+| registered_model_count    | integer | Number of registered reference models               |
+| registered_file_count     | integer | Number of registered payload files                  |
+| registered_file_bytes     | integer | Total registered payload file size                  |
+| registry_integrity        | string  | Registry index integrity status                     |
+| artifact_integrity        | string  | Registered file verification status                 |
+| provenance_linkage        | string  | Model and preprocessing linkage status              |
+| runtime_compatibility     | string  | Runtime version verification status                 |
+| explicit_model_resolution | string  | Model and version resolution status                 |
+| offline_resolution        | string  | Registry resolution without training dataset access |
+| registry_preservation     | string  | Registry preservation during validation             |
+
+### Interpretation boundaries
+
+Registry publication does not create a new trained model.
+
+Registry resolution does not execute predictions.
+
+Registry integrity does not establish external artifact
+authenticity or clinical validity.
+
+Automatic model fallback remains disabled.

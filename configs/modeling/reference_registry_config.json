@@ -1,0 +1,18 @@
+{
+  "config_version": "reference-registry-config-v1.0.0",
+  "registry_schema_version": "reference-registry-v1.0.0",
+  "release_version": "1.0.0",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "split_version": "1.0.0",
+  "target_id": "REF-TARGET001",
+  "selection_source": "reports/modeling/reference_comparison_report.json",
+  "publication_policy": "staged_no_overwrite",
+  "integrity_algorithm": "sha256",
+  "automatic_model_fallback": false,
+  "trusted_local_artifacts_only": true,
+  "allow_test_evaluation": false,
+  "allow_model_retraining": false,
+  "data_origin": "synthetic",
+  "is_clinical_assessment": false
+}

@@ -1,0 +1,126 @@
+{
+  "data_origin": "synthetic",
+  "feature_count": 12,
+  "feature_names": [
+    "text_sentiment_score",
+    "text_negative_affect_score",
+    "text_positive_affect_score",
+    "text_topic_variability",
+    "image_ocr_sentiment_score",
+    "image_visual_affect_score",
+    "image_content_variability",
+    "image_ocr_text_density",
+    "behavior_posting_frequency",
+    "behavior_activity_variability",
+    "behavior_interaction_frequency",
+    "behavior_posting_regularity"
+  ],
+  "feature_schema_id": "c4-reference-features",
+  "feature_schema_version": "1.0.0",
+  "fit_observation_count": 2453,
+  "fit_participant_count": 210,
+  "fit_partition": "train",
+  "fit_source_digest": "072c7c91f0330fafc69980e76b68713b705ec133cf8d9a2faa9dca134a6d0082",
+  "imputation_medians": [
+    -0.0039675000000000005,
+    0.5036935,
+    0.5021260000000001,
+    0.4620295,
+    -0.077924,
+    0.438987,
+    0.474996,
+    0.512197,
+    35.022527999999994,
+    0.4671885,
+    45.3460545,
+    0.47835300000000003
+  ],
+  "imputation_strategy": "median",
+  "include_missingness_indicators": false,
+  "is_clinical_assessment": false,
+  "library_versions": {
+    "numpy": "2.5.5",
+    "scikit_learn": "1.10.0"
+  },
+  "parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+  "preprocessing_id": "c4-reference-preprocessor",
+  "preprocessing_version": "1.0.0",
+  "profiles": {
+    "logistic_regression": {
+      "scaling": "standard"
+    },
+    "random_forest": {
+      "scaling": "none"
+    }
+  },
+  "scaling_mean": [
+    -0.010071559111292417,
+    0.502646354871589,
+    0.5056691153689358,
+    0.45813217998369277,
+    -0.07541142723195993,
+    0.4361147207501012,
+    0.47555240236445157,
+    0.5121485784753395,
+    35.6614592837343,
+    0.4690956810028549,
+    44.98016802466357,
+    0.48061652221769213
+  ],
+  "scaling_scale": [
+    0.4092184883756604,
+    0.2185542164089077,
+    0.2012234182749821,
+    0.18838549596588935,
+    0.3468051951039952,
+    0.1730185905064956,
+    0.16312073355658935,
+    0.16358287474798058,
+    18.759462659354046,
+    0.2116515213867516,
+    19.248992294695366,
+    0.2089299862962639
+  ],
+  "scaling_variance": [
+    0.16745977122846048,
+    0.04776594551011166,
+    0.04049086406226841,
+    0.035489095090314116,
+    0.12027384335112018,
+    0.029935432660854407,
+    0.026608373716039815,
+    0.026759356910813503,
+    351.9174392676988,
+    0.04479636650532657,
+    370.52370436124164,
+    0.04365173917375701
+  ],
+  "training_missing_counts": [
+    257,
+    257,
+    257,
+    257,
+    764,
+    764,
+    764,
+    764,
+    223,
+    223,
+    223,
+    223
+  ],
+  "training_observed_counts": [
+    2196,
+    2196,
+    2196,
+    2196,
+    1689,
+    1689,
+    1689,
+    1689,
+    2230,
+    2230,
+    2230,
+    2230
+  ]
+}

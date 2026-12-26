@@ -1,0 +1,62 @@
+{
+  "report_version": "1.0.0",
+  "registry_schema_version": "reference-registry-v1.0.0",
+  "release_version": "1.0.0",
+  "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+  "dataset_id": "DS11",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "registered_model_count": 4,
+  "registered_file_count": 28,
+  "registered_file_bytes": 1413523,
+  "registry_integrity": "PASS",
+  "artifact_integrity": "PASS",
+  "provenance_linkage": "PASS",
+  "runtime_compatibility": "PASS",
+  "explicit_model_resolution": "PASS",
+  "registry_preservation": "PASS",
+  "offline_resolution": "PASS",
+  "models": {
+    "c4-reference-logistic": {
+      "model_version": "1.0.0",
+      "format": "json_parameters",
+      "preprocessing_profile": "logistic_regression",
+      "model_digest": "7db66fbb554171d4ed2d504434a4a5e738073cd51a02bca046680463cbb0c264",
+      "resolution_status": "PASS"
+    },
+    "c4-reference-random-forest": {
+      "model_version": "1.0.0",
+      "format": "joblib",
+      "preprocessing_profile": "random_forest",
+      "model_digest": "63389ba98c973db5d0c1f2b2336e1044b618674426072273fd406e84774e16e2",
+      "resolution_status": "PASS"
+    },
+    "c4-reference-xgboost": {
+      "model_version": "1.0.0",
+      "format": "ubjson",
+      "preprocessing_profile": "random_forest",
+      "model_digest": "1b25c9905efed65b26ae2c8b258ccb5c1a213104fdadf756f42e9753ade1375d",
+      "resolution_status": "PASS"
+    },
+    "c4-reference-mlp": {
+      "model_version": "1.0.0",
+      "format": "joblib",
+      "preprocessing_profile": "logistic_regression",
+      "model_digest": "988260ca4103caf33e88f0680cca98d4d93cdb7c8ee6f0ab657a562879745ad6",
+      "resolution_status": "PASS"
+    }
+  },
+  "selected_model_id": "c4-reference-logistic",
+  "selected_model_version": "1.0.0",
+  "selection_status": "PROVISIONAL",
+  "verification_boundaries": {
+    "data_origin": "synthetic",
+    "automatic_model_fallback": false,
+    "new_model_training_performed": false,
+    "prediction_execution_performed": false,
+    "test_predictive_evaluation_performed": false,
+    "clinical_assessment": false,
+    "model_deserialization_performed": false,
+    "external_authenticity_verified": false
+  },
+  "report_digest": "2de489cefdd934278cdb76b1b0821e3e60ff7258cc7289eb75a75d6b3b0e215d"
+}
