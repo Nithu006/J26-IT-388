@@ -1,0 +1,56 @@
+{
+  "artifact_file_digests": {
+    "model.joblib": "ff9bdbe7aea8059fb88d406dde12f52342a527d1f2dc08ccbb1b8744299bfd39",
+    "model_metadata.json": "df4a2d96195bd764db8d6cfb700c3ae96384cc3cc83815f7aba53974881ffb34"
+  },
+  "configuration_digest": "1b22c6a7a47c9878ec5a1f74f03c2a10ab9147bc1cf0a833877e831ace95e868",
+  "data_origin": "synthetic",
+  "dataset_id": "DS11",
+  "dataset_version": "1.0.0",
+  "evaluation_partition": "validation",
+  "is_clinical_assessment": false,
+  "manifest_digest": "3ff9431f54eb4a3e1e8724c2ff0ea5347ccebcc44a25a856ef38fe2ecb7809d7",
+  "model_digest": "988260ca4103caf33e88f0680cca98d4d93cdb7c8ee6f0ab657a562879745ad6",
+  "model_id": "c4-reference-mlp",
+  "model_training_performed": true,
+  "model_version": "1.0.0",
+  "network_parameters_digest": "0a14939a9a1606e02b49a383ba4381fb49b38219d9686b5fb43a3976f65a315d",
+  "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+  "source_digests": {
+    "dataset_sources": {
+      "benchmark": {
+        "feature_records.jsonl": "ccd3a046cf2e76f259a4b4ec8989212a5bb3adec972d8a2ad28936ddfc11fef6",
+        "generation_manifest.json": "17f6f101a0caee79174df958fd649e73a64fc61f0c57a3efff7ac897fecb3a69",
+        "label_records.jsonl": "22aef04229495db4ba178075e3f7a82490dcc49205cfce810dbbcfaf09a0e954",
+        "participants.jsonl": "284be4ed0b187b2fe65883fb77ee671e59a2fa6ef369354d9a546a03322afea3"
+      },
+      "configuration": {
+        "features": "105c5dd29a070ed0165418ca610aef0b75f825edd8d4f5aa7025cdad2726fc7d",
+        "preprocessing": "6fbcfd2bd050f50356050635514b844260eea603c9e0014660cbe6e6819f9bf6",
+        "target": "48f28e5635a53c342635265e3ce257cfc31a49155c030f895ddbc24b4880893c"
+      },
+      "partitions": {
+        "observation_assignments.jsonl": "763ddb86b47d8194a2f6225831299a859a75996291e9ce55a13f656a33ebacef",
+        "participant_assignments.jsonl": "840474ba9904c658e18ac92cf1d2dcbd43c13c54066e761e8389526ce17abb56",
+        "split_manifest.json": "eeae9d1d60dc5ed35b204d0a4f56828e246e0f76cc6d75c26683a5c640a05ddc"
+      }
+    },
+    "implementation_digests": {
+      "reference_logistic.py": "a34e8a3796529dba2dde5c7c55ad4b1a4ba308f3b292f258ef5d67b0c45a5563",
+      "reference_mlp.py": "0155caa82a4d6a1e927c7d4368b1ad301c79660205563551cab485ee2f360c5e",
+      "reference_preprocessing.py": "36bfcb3b633e12396bbcf32ca3b3e0f796a2207b515c287a514d819c73fede63"
+    },
+    "model_configuration": "c08e16eac23e2e08a6b59646e03ccfc7859e81dc1aad973b75a04bc116912cc2",
+    "preprocessing_artifacts": {
+      "preprocessing_manifest.json": "fa44598915a6ba937cf0dfe4ff3109c8e2f8ec0f677b9497973d6e11a76e9dd0",
+      "preprocessing_parameters.json": "bc25bc82012472821a8d88b970641088a9d249b0c3a89636c78ce90da78e537a"
+    }
+  },
+  "split_version": "1.0.0",
+  "test_predictive_evaluation_performed": false,
+  "training_matrix_digest": "90aebe073ea2b569a55cf5220ae639681a2e0d2e9c729797959887c3e1e494a0",
+  "training_observation_count": 2453,
+  "training_partition": "train",
+  "validation_matrix_digest": "57bdce2e2892660bbf9da6d6d3f9ece246d839d80f681f231c1436855a556106",
+  "validation_observation_count": 522
+}
