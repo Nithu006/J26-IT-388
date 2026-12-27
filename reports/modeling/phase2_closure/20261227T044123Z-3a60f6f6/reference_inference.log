@@ -1,0 +1,60 @@
+=================================================================
+C4 - REFERENCE INFERENCE VALIDATION
+=================================================================
+
+MODEL: c4-reference-logistic
+Complete input probability: 0.4108248088755934
+Partial input probability: 0.37963654509681793
+Imputed features: 3
+All-missing input: insufficient_input
+Deterministic execution: PASS
+Input preservation: PASS
+Schema enforcement: PASS
+Status: PASS
+
+MODEL: c4-reference-random-forest
+Complete input probability: 0.4628438663006152
+Partial input probability: 0.4511869269669024
+Imputed features: 3
+All-missing input: insufficient_input
+Deterministic execution: PASS
+Input preservation: PASS
+Schema enforcement: PASS
+Status: PASS
+
+MODEL: c4-reference-xgboost
+Complete input probability: 0.5235296487808228
+Partial input probability: 0.5208585262298584
+Imputed features: 3
+All-missing input: insufficient_input
+Deterministic execution: PASS
+Input preservation: PASS
+Schema enforcement: PASS
+Status: PASS
+
+MODEL: c4-reference-mlp
+Complete input probability: 0.2240004370802612
+Partial input probability: 0.21206721810368628
+Imputed features: 3
+All-missing input: insufficient_input
+Deterministic execution: PASS
+Input preservation: PASS
+Schema enforcement: PASS
+Status: PASS
+
+=================================================================
+Registered models executed: 4
+Selected model: c4-reference-logistic
+Input conditions per model: 3
+Registry preservation: PASS
+Automatic fallback: disabled
+New model training: false
+Trained-model execution: true
+Test predictive evaluation: false
+Canonical provider integration: pending
+Actual explanation generation: false
+Clinical assessment: false
+Overall status: PASS_WITH_LIMITATIONS
+
+JSON report: E:\DevPlux\Campus - Research Projects\J26-IT-388_G41\J26-IT-388\reports\modeling\reference_inference_report.json
+Markdown report: E:\DevPlux\Campus - Research Projects\J26-IT-388_G41\J26-IT-388\reports\modeling\reference_inference_report.md
