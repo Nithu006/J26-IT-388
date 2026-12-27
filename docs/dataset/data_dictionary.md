@@ -7820,3 +7820,81 @@ must not be directly combined.
 - Imputed features remain distinguishable from available
   source features.
 - All-missing inputs are not eligible for explanation.
+
+## Reference Explanation Sample Artifact
+
+### Artifact location
+
+artifacts/explainability/reference_explanation_samples/v1.0.0/samples.json
+
+### Artifact purpose
+
+Provides deterministic participant-disjoint background and
+evaluation collections derived from the existing synthetic
+DS11 reference benchmark.
+
+This artifact is a derived research asset, not a new
+independent dataset.
+
+### Artifact-level fields
+
+| Field                           | Type           | Description                             |
+| ------------------------------- | -------------- | --------------------------------------- |
+| interface_version               | string         | Explanation sample interface version    |
+| dataset_id                      | string         | DS11 reference benchmark identifier     |
+| dataset_version                 | string         | Source dataset version                  |
+| split_version                   | string         | Participant split version               |
+| execution_mode                  | string         | Standalone execution mode               |
+| data_origin                     | string         | Synthetic data provenance               |
+| feature_schema_id               | string         | Reference numerical feature schema      |
+| feature_schema_version          | string         | Feature schema version                  |
+| feature_names                   | array[string]  | Ordered reference feature names         |
+| registry_release                | string         | Frozen reference registry release       |
+| registry_digest                 | string         | Registry integrity digest               |
+| protocol_file_digest            | string         | SHA-256 of explanation protocol file    |
+| preprocessing_parameters_digest | string         | Frozen preprocessing parameter identity |
+| split_manifest_digest           | string         | Verified split manifest identity        |
+| source_file_digests             | object         | Source file SHA-256 digests             |
+| selection_algorithm             | string         | Deterministic sampling algorithm        |
+| selection_seed                  | integer        | Primary sampling seed                   |
+| background_partition            | string         | Training partition                      |
+| evaluation_partition            | string         | Validation partition                    |
+| background                      | array[object]  | 64 training reference observations      |
+| evaluation                      | array[object]  | 32 explanation evaluation observations  |
+| stability_observation_ids       | array[string]  | 8 fixed evaluation observation IDs      |
+| stability_seeds                 | array[integer] | Prespecified experiment seeds           |
+| research_boundaries             | object         | Research scope and limitations          |
+| sample_digest                   | string         | Canonical artifact integrity digest     |
+
+### Observation-level fields
+
+| Field                 | Type                  | Description                                |
+| --------------------- | --------------------- | ------------------------------------------ |
+| observation_id        | string                | Source synthetic observation identifier    |
+| participant_id        | string                | Source synthetic participant identifier    |
+| partition             | string                | Assigned development partition             |
+| raw_values            | array[number or null] | Original values in reference feature order |
+| availability_mask     | array[integer]        | 1 for available, 0 for originally missing  |
+| imputed_feature_names | array[string]         | Features requiring median imputation       |
+| transformed_values    | object                | Model-compatible numerical representations |
+
+### Transformed representations
+
+| Profile             | Dimensions | Transformation                            |
+| ------------------- | ---------- | ----------------------------------------- |
+| logistic_regression | 12         | Median imputation and standardization     |
+| random_forest       | 12         | Median imputation without standardization |
+
+### Data access and research restrictions
+
+- Only selected training and validation feature records
+  become explanation inputs.
+- Source-byte integrity verification accesses the shared
+  DS11 feature file.
+- Physical test-file isolation is not established.
+- Target label values are not loaded.
+- No test predictive evaluation is performed.
+- No preprocessing parameters are refitted.
+- No predictive models are retrained.
+- No explanation algorithms are executed during preparation.
+- No clinical assessment is performed.
