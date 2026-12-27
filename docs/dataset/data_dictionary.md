@@ -7626,3 +7626,197 @@ Registry integrity does not establish external artifact
 authenticity or clinical validity.
 
 Automatic model fallback remains disabled.
+
+## Reference Inference Result
+
+The reference inference result is an internal runtime
+record. It is not an additional training dataset and
+does not define a clinical outcome.
+
+| Field                  | Type              | Description                                                     |
+| ---------------------- | ----------------- | --------------------------------------------------------------- |
+| model_id               | string            | Explicitly resolved reference model identifier                  |
+| model_version          | string            | Registered model version                                        |
+| registry_digest        | string            | SHA-256 identity of the verified registry release               |
+| model_digest           | string            | Registered model metadata identity digest                       |
+| preprocessing_profile  | string            | Frozen preprocessing transformation profile                     |
+| preprocessing_version  | string            | Registered preprocessing version                                |
+| target_schema_id       | string            | Reference target schema identifier                              |
+| target_schema_version  | string            | Reference target schema version                                 |
+| target_id              | string            | Synthetic supervised learning target identifier                 |
+| target_name            | string            | Synthetic elevated-state target name                            |
+| prediction_status      | string            | generated or insufficient_input                                 |
+| probability            | number or null    | Model-estimated probability for synthetic class 1               |
+| feature_names          | array of strings  | Ordered reference model feature names                           |
+| availability_mask      | array of integers | Original feature availability before imputation                 |
+| imputed_feature_names  | array of strings  | Features replaced with stored training medians during inference |
+| score_semantics        | string            | probability                                                     |
+| calibration_status     | string            | not_evaluated                                                   |
+| prediction_origin      | string            | reference_model                                                 |
+| data_origin            | string            | synthetic                                                       |
+| trained_model_executed | boolean           | Whether numerical model execution occurred for this result      |
+| is_clinical_assessment | boolean           | Always false                                                    |
+
+### Reference inference constraints
+
+- Feature schema: c4-reference-features.
+- Feature schema version: 1.0.0.
+- Required feature records: 12.
+- Missing feature values must be null.
+- Available feature values must satisfy their registered
+  numeric ranges and units.
+- Imputation does not change the original availability mask.
+- All-missing input must not generate a probability.
+- Reference inference results are not canonical prediction
+  records until processed through the provider interface.
+- No new model training or preprocessing fitting is
+  performed during inference.
+
+## Reference Prediction Provider Integration
+
+Canonical reference predictions reuse prediction-v1.0.0
+and model-capability-v1.0.0.
+
+The provider introduces no new mandatory fields to these
+existing canonical contracts.
+
+### Reference prediction field interpretation
+
+| Field                              | Expected value or interpretation |
+| ---------------------------------- | -------------------------------- |
+| prediction_origin                  | reference_model                  |
+| execution_mode                     | standalone                       |
+| feature_schema_id                  | c4-reference-features            |
+| feature_schema_version             | 1.0.0                            |
+| target_schema_id                   | c4-reference-targets             |
+| target_schema_version              | 1.0.0                            |
+| target_id                          | REF-TARGET001                    |
+| target_name                        | synthetic_elevated_state         |
+| score_semantics                    | probability                      |
+| calibration_status                 | not_evaluated                    |
+| uncertainty.status                 | not_estimated                    |
+| model_information.source_component | C4                               |
+| model_information.is_trained_model | true                             |
+| preprocessing_version              | 1.0.0                            |
+| data_origin                        | synthetic                        |
+| is_clinical_assessment             | false                            |
+
+### Provider identifiers
+
+| Identifier                          | Meaning                                        |
+| ----------------------------------- | ---------------------------------------------- |
+| c4-reference-logistic-provider      | Logistic Regression reference prediction route |
+| c4-reference-random-forest-provider | Random Forest reference prediction route       |
+| c4-reference-xgboost-provider       | XGBoost reference prediction route             |
+| c4-reference-mlp-provider           | MLP reference prediction route                 |
+
+### Internal execution accounting
+
+| Field                         | Type    | Description                              |
+| ----------------------------- | ------- | ---------------------------------------- |
+| execution_count               | integer | Successfully processed provider requests |
+| trained_model_execution_count | integer | Successful numerical model executions    |
+
+Internal execution counters are not additional canonical
+schema fields and must not be inserted into prediction
+records.
+
+### Additional constraints
+
+- All-missing inputs return insufficient_input.
+- An insufficient-input result contains a null probability.
+- The original feature availability mask is preserved.
+- Model identity remains present for unavailable predictions.
+- Gateway completion does not necessarily imply numerical
+  model execution.
+- Explanation capability verification remains
+  not_runtime_verified.
+- Reference prediction timestamps represent logical
+  benchmark chronology rather than measured latency.
+
+## Phase 2 Closure Evidence Record
+
+The closure evidence record is a research validation
+artifact rather than a training dataset.
+
+| Field                 | Type            | Description                                             |
+| --------------------- | --------------- | ------------------------------------------------------- |
+| run_id                | string          | Unique identifier of the closure validation run         |
+| closure_version       | string          | Closure validation interface version                    |
+| registry_digest       | string          | Verified reference model registry identity              |
+| source_file_count     | integer         | Number of fingerprinted source files                    |
+| source_digest         | string          | Combined source snapshot SHA-256 digest                 |
+| regression            | object          | Automated test inventory and execution outcomes         |
+| dataset_audit         | object          | Dataset quality checks and evaluation outcomes          |
+| reference_evidence    | object          | Numerical and canonical inference consistency results   |
+| selected_model_id     | string          | Provisionally selected reference model                  |
+| selection_status      | string          | PROVISIONAL                                             |
+| registry_preservation | boolean         | Whether registered artifacts remained unchanged         |
+| source_preservation   | boolean         | Whether fingerprinted source files remained unchanged   |
+| evidence_files        | object          | Evidence filenames and SHA-256 checksums                |
+| phase2_closed         | boolean         | Whether all closure acceptance criteria were satisfied  |
+| overall_status        | string          | PASS_WITH_LIMITATIONS or FAIL                           |
+| failure_reason        | optional string | Reason that successful closure could not be established |
+
+### Closure record constraints
+
+- Closure reports must not be used as model training data.
+- Closure validation does not establish clinical readiness.
+- Unassessed dataset quality checks remain explicitly
+  recorded.
+- Successful closure does not establish explanation
+  correctness.
+- The published reference model registry and its
+  preprocessing parameters remain unchanged.
+
+## Reference Explainability Experimental Protocol
+
+The reference explainability protocol defines the
+experimental conditions used to investigate synthetic
+reference model behavior.
+
+| Field                           | Type              | Description                                                 |
+| ------------------------------- | ----------------- | ----------------------------------------------------------- |
+| protocol_version                | string            | Versioned explanation experimental configuration            |
+| protocol_digest                 | string            | SHA-256 identity of the protocol configuration              |
+| protocol_status                 | string            | Proposed or subsequently verified protocol state            |
+| registry_release                | string            | Associated reference model registry release                 |
+| registry_digest                 | string            | Verified model registry identity                            |
+| background_sampling.partition   | string            | Training partition used for reference background            |
+| background_sampling.sample_size | integer           | Planned background observation count                        |
+| evaluation_sampling.partition   | string            | Validation partition used for explanation evaluation        |
+| evaluation_sampling.sample_size | integer           | Planned evaluation observation count                        |
+| model_specific_methods          | object            | Proposed explanation method for each registered model       |
+| comparative_methods             | object            | Proposed model-agnostic comparative methods                 |
+| method_id                       | string            | Experimental explanation algorithm identifier               |
+| output_space                    | string            | Model output domain explained by an attribution method      |
+| baseline                        | string            | Reference value or background definition                    |
+| additivity_atol                 | number            | Absolute reconstruction tolerance for additive explanations |
+| completeness_atol               | number            | Absolute completeness tolerance for gradient attribution    |
+| perturbation_samples            | integer           | Planned local surrogate sampling budget                     |
+| coalition_sample_budget         | integer           | Planned model-agnostic SHAP sampling budget                 |
+| stability.seeds                 | array of integers | Seeds used for repeated stochastic explanation experiments  |
+| stability.top_k                 | integer           | Feature ranking comparison size                             |
+
+### Explanation output spaces
+
+| Output space | Interpretation                             |
+| ------------ | ------------------------------------------ |
+| log_odds     | Logarithm of positive-class odds           |
+| raw_margin   | Native untransformed model output          |
+| probability  | Model-estimated positive-class probability |
+
+Attribution magnitudes from incompatible output spaces
+must not be directly combined.
+
+### Background and evaluation data constraints
+
+- Background selection must use training observations.
+- Explanation evaluation uses validation observations.
+- The held-out predictive test partition is excluded.
+- Participant isolation must be preserved.
+- Target labels must not control observation selection.
+- Frozen reference preprocessing must be reused.
+- Imputed features remain distinguishable from available
+  source features.
+- All-missing inputs are not eligible for explanation.
