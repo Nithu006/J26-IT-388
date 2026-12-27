@@ -1,0 +1,61 @@
+=================================================================
+C4 - REFERENCE PREDICTION PROVIDER VALIDATION
+=================================================================
+
+MODEL: c4-reference-logistic
+Provider: c4-reference-logistic-provider
+  complete: generated (score=0.4108248088755934)
+  partial: generated (score=0.37963654509681793)
+  all_missing: insufficient_input (score=None)
+Canonical contracts: PASS
+Numerical equivalence: PASS
+Receipt and mode context: PASS
+
+MODEL: c4-reference-random-forest
+Provider: c4-reference-random-forest-provider
+  complete: generated (score=0.4628438663006152)
+  partial: generated (score=0.4511869269669024)
+  all_missing: insufficient_input (score=None)
+Canonical contracts: PASS
+Numerical equivalence: PASS
+Receipt and mode context: PASS
+
+MODEL: c4-reference-xgboost
+Provider: c4-reference-xgboost-provider
+  complete: generated (score=0.5235296487808228)
+  partial: generated (score=0.5208585262298584)
+  all_missing: insufficient_input (score=None)
+Canonical contracts: PASS
+Numerical equivalence: PASS
+Receipt and mode context: PASS
+
+MODEL: c4-reference-mlp
+Provider: c4-reference-mlp-provider
+  complete: generated (score=0.2240004370802612)
+  partial: generated (score=0.21206721810368628)
+  all_missing: insufficient_input (score=None)
+Canonical contracts: PASS
+Numerical equivalence: PASS
+Receipt and mode context: PASS
+
+=================================================================
+Registered providers: 5
+Reference providers: 4
+Mock providers: 1
+Canonical reference cases: 12
+Canonical trained-model executions: 8
+Insufficient-input results: 4
+Explicit mock execution: PASS
+Default standalone mode: PASS
+Upstream dependency independence: PASS
+Registry preservation: PASS
+Automatic fallback: disabled
+Automatic retry: disabled
+Actual upstream readiness: NOT VERIFIED
+Actual explanation generation: false
+Clinical assessment: false
+
+Overall status: PASS_WITH_LIMITATIONS
+
+JSON report: E:\DevPlux\Campus - Research Projects\J26-IT-388_G41\J26-IT-388\reports\architecture\reference_prediction_provider_report.json
+Markdown report: E:\DevPlux\Campus - Research Projects\J26-IT-388_G41\J26-IT-388\reports\architecture\reference_prediction_provider_report.md
