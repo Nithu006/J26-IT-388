@@ -7898,3 +7898,63 @@ independent dataset.
 - No predictive models are retrained.
 - No explanation algorithms are executed during preparation.
 - No clinical assessment is performed.
+
+## Reference Explanation Model Numerical Interface
+
+### Interface identity
+
+reference-explanation-model-v1.0.0
+
+The interface provides numerical execution representations
+for existing DS11-trained synthetic reference models.
+
+It does not introduce a new dataset.
+
+### Numerical representation dictionary
+
+| Representation       | Type            | Shape   | Description                                                      |
+| -------------------- | --------------- | ------- | ---------------------------------------------------------------- |
+| Input matrix         | float64 ndarray | (n, 12) | Ordered preprocessed reference features                          |
+| Probability matrix   | float64 ndarray | (n, 2)  | Binary class probabilities                                       |
+| Positive probability | float64 ndarray | (n,)    | Class 1 probability                                              |
+| Log-odds output      | float64 ndarray | (n,)    | Logistic Regression linear output                                |
+| Raw margin           | float64 ndarray | (n,)    | XGBoost binary classification margin                             |
+| Linear coefficients  | float64 ndarray | (12,)   | Frozen Logistic Regression weights                               |
+| Linear intercept     | float           | scalar  | Frozen Logistic Regression intercept                             |
+| Input gradient       | float64 ndarray | (n, 12) | Derivative of MLP probability with respect to transformed inputs |
+
+### Model interface metadata
+
+| Field                           | Type           | Description                             |
+| ------------------------------- | -------------- | --------------------------------------- |
+| interface_version               | string         | Explanation model interface version     |
+| model_id                        | string         | Registered reference model identifier   |
+| model_version                   | string         | Existing trained model version          |
+| model_digest                    | string         | Verified model identity                 |
+| registry_digest                 | string         | Frozen registry identity                |
+| sample_digest                   | string         | Explanation sample identity             |
+| preprocessing_profile           | string         | Required model input profile            |
+| preprocessing_parameters_digest | string         | Frozen preprocessing identity           |
+| feature_names                   | array[string]  | Ordered reference feature names         |
+| classes                         | array[integer] | Binary class ordering                   |
+| positive_class                  | integer        | Class 1                                 |
+| output_spaces                   | array[string]  | Supported numerical output spaces       |
+| tree_access                     | boolean        | Detached tree estimator availability    |
+| gradient_access                 | boolean        | Analytical neural gradient availability |
+| input_space                     | string         | Preprocessed numerical representation   |
+| data_origin                     | string         | Synthetic experiment provenance         |
+| clinical_assessment             | boolean        | Always false in current implementation  |
+
+### Interpretation restrictions
+
+Probability, log-odds and raw-margin values occupy different
+numerical output spaces.
+
+Contribution magnitudes must not be directly compared across
+different output spaces.
+
+Input gradients describe local model sensitivity and do not
+by themselves constitute complete feature attributions.
+
+Representations are derived from synthetic reference models
+and do not establish real-world or clinical validity.

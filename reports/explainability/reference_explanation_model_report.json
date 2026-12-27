@@ -1,0 +1,309 @@
+{
+  "interface_version": "reference-explanation-model-v1.0.0",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+  "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+  "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+  "model_count": 4,
+  "models": [
+    {
+      "model": {
+        "interface_version": "reference-explanation-model-v1.0.0",
+        "model_id": "c4-reference-logistic",
+        "model_version": "1.0.0",
+        "model_digest": "7db66fbb554171d4ed2d504434a4a5e738073cd51a02bca046680463cbb0c264",
+        "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+        "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+        "preprocessing_profile": "logistic_regression",
+        "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+        "feature_names": [
+          "text_sentiment_score",
+          "text_negative_affect_score",
+          "text_positive_affect_score",
+          "text_topic_variability",
+          "image_ocr_sentiment_score",
+          "image_visual_affect_score",
+          "image_content_variability",
+          "image_ocr_text_density",
+          "behavior_posting_frequency",
+          "behavior_activity_variability",
+          "behavior_interaction_frequency",
+          "behavior_posting_regularity"
+        ],
+        "classes": [
+          0,
+          1
+        ],
+        "positive_class": 1,
+        "output_spaces": [
+          "probability",
+          "log_odds"
+        ],
+        "tree_access": false,
+        "gradient_access": false,
+        "input_space": "preprocessed_numerical",
+        "data_origin": "synthetic",
+        "clinical_assessment": false
+      },
+      "background_shape": [
+        64,
+        12
+      ],
+      "evaluation_shape": [
+        32,
+        12
+      ],
+      "stability_shape": [
+        8,
+        12
+      ],
+      "total_development_sample_count": 96,
+      "probability_shape": [
+        96,
+        2
+      ],
+      "deterministic_execution": "PASS",
+      "input_preservation": "PASS",
+      "batch_consistency": "PASS",
+      "batch_single_max_difference": 2.220446049250313e-16,
+      "output_validation": {
+        "phase2_probability_equivalence": "PASS",
+        "log_odds_link": "PASS",
+        "log_odds_probability_max_difference": 0.0
+      },
+      "gradient_validation": null,
+      "status": "PASS"
+    },
+    {
+      "model": {
+        "interface_version": "reference-explanation-model-v1.0.0",
+        "model_id": "c4-reference-random-forest",
+        "model_version": "1.0.0",
+        "model_digest": "63389ba98c973db5d0c1f2b2336e1044b618674426072273fd406e84774e16e2",
+        "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+        "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+        "preprocessing_profile": "random_forest",
+        "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+        "feature_names": [
+          "text_sentiment_score",
+          "text_negative_affect_score",
+          "text_positive_affect_score",
+          "text_topic_variability",
+          "image_ocr_sentiment_score",
+          "image_visual_affect_score",
+          "image_content_variability",
+          "image_ocr_text_density",
+          "behavior_posting_frequency",
+          "behavior_activity_variability",
+          "behavior_interaction_frequency",
+          "behavior_posting_regularity"
+        ],
+        "classes": [
+          0,
+          1
+        ],
+        "positive_class": 1,
+        "output_spaces": [
+          "probability"
+        ],
+        "tree_access": true,
+        "gradient_access": false,
+        "input_space": "preprocessed_numerical",
+        "data_origin": "synthetic",
+        "clinical_assessment": false
+      },
+      "background_shape": [
+        64,
+        12
+      ],
+      "evaluation_shape": [
+        32,
+        12
+      ],
+      "stability_shape": [
+        8,
+        12
+      ],
+      "total_development_sample_count": 96,
+      "probability_shape": [
+        96,
+        2
+      ],
+      "deterministic_execution": "PASS",
+      "input_preservation": "PASS",
+      "batch_consistency": "PASS",
+      "batch_single_max_difference": 0.0,
+      "output_validation": {
+        "detached_tree_probability_equivalence": "PASS",
+        "tree_probability_max_difference": 0.0
+      },
+      "gradient_validation": null,
+      "status": "PASS"
+    },
+    {
+      "model": {
+        "interface_version": "reference-explanation-model-v1.0.0",
+        "model_id": "c4-reference-xgboost",
+        "model_version": "1.0.0",
+        "model_digest": "1b25c9905efed65b26ae2c8b258ccb5c1a213104fdadf756f42e9753ade1375d",
+        "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+        "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+        "preprocessing_profile": "random_forest",
+        "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+        "feature_names": [
+          "text_sentiment_score",
+          "text_negative_affect_score",
+          "text_positive_affect_score",
+          "text_topic_variability",
+          "image_ocr_sentiment_score",
+          "image_visual_affect_score",
+          "image_content_variability",
+          "image_ocr_text_density",
+          "behavior_posting_frequency",
+          "behavior_activity_variability",
+          "behavior_interaction_frequency",
+          "behavior_posting_regularity"
+        ],
+        "classes": [
+          0,
+          1
+        ],
+        "positive_class": 1,
+        "output_spaces": [
+          "probability",
+          "raw_margin"
+        ],
+        "tree_access": true,
+        "gradient_access": false,
+        "input_space": "preprocessed_numerical",
+        "data_origin": "synthetic",
+        "clinical_assessment": false
+      },
+      "background_shape": [
+        64,
+        12
+      ],
+      "evaluation_shape": [
+        32,
+        12
+      ],
+      "stability_shape": [
+        8,
+        12
+      ],
+      "total_development_sample_count": 96,
+      "probability_shape": [
+        96,
+        2
+      ],
+      "deterministic_execution": "PASS",
+      "input_preservation": "PASS",
+      "batch_consistency": "PASS",
+      "batch_single_max_difference": 0.0,
+      "output_validation": {
+        "detached_tree_probability_equivalence": "PASS",
+        "tree_probability_max_difference": 0.0,
+        "raw_margin_link": "PASS",
+        "margin_probability_max_difference": 5.420322179983117e-08
+      },
+      "gradient_validation": null,
+      "status": "PASS"
+    },
+    {
+      "model": {
+        "interface_version": "reference-explanation-model-v1.0.0",
+        "model_id": "c4-reference-mlp",
+        "model_version": "1.0.0",
+        "model_digest": "988260ca4103caf33e88f0680cca98d4d93cdb7c8ee6f0ab657a562879745ad6",
+        "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+        "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+        "preprocessing_profile": "logistic_regression",
+        "preprocessing_parameters_digest": "4d61aab596e8fb2b1fc5b17db2737be2f279202515fd13dd37719e63b9692d8a",
+        "feature_names": [
+          "text_sentiment_score",
+          "text_negative_affect_score",
+          "text_positive_affect_score",
+          "text_topic_variability",
+          "image_ocr_sentiment_score",
+          "image_visual_affect_score",
+          "image_content_variability",
+          "image_ocr_text_density",
+          "behavior_posting_frequency",
+          "behavior_activity_variability",
+          "behavior_interaction_frequency",
+          "behavior_posting_regularity"
+        ],
+        "classes": [
+          0,
+          1
+        ],
+        "positive_class": 1,
+        "output_spaces": [
+          "probability"
+        ],
+        "tree_access": false,
+        "gradient_access": true,
+        "input_space": "preprocessed_numerical",
+        "data_origin": "synthetic",
+        "clinical_assessment": false
+      },
+      "background_shape": [
+        64,
+        12
+      ],
+      "evaluation_shape": [
+        32,
+        12
+      ],
+      "stability_shape": [
+        8,
+        12
+      ],
+      "total_development_sample_count": 96,
+      "probability_shape": [
+        96,
+        2
+      ],
+      "deterministic_execution": "PASS",
+      "input_preservation": "PASS",
+      "batch_consistency": "PASS",
+      "batch_single_max_difference": 1.5543122344752192e-15,
+      "output_validation": {
+        "independent_forward_propagation": "PASS",
+        "forward_probability_max_difference": 0.0
+      },
+      "gradient_validation": {
+        "gradient_validation": "PASS",
+        "finite_difference_step": 1e-05,
+        "gradient_shape": [
+          8,
+          12
+        ],
+        "compared_gradient_components": 96,
+        "skipped_relu_boundary_components": 0,
+        "maximum_gradient_difference": 6.441498445752813e-10
+      },
+      "status": "PASS"
+    }
+  ],
+  "source_preservation": "PASS",
+  "artifact_preservation": "PASS",
+  "research_boundaries": {
+    "data_origin": "synthetic",
+    "execution_mode": "standalone",
+    "original_ds11_feature_file_loaded": false,
+    "target_labels_loaded": false,
+    "test_predictive_evaluation": false,
+    "model_training_performed": false,
+    "preprocessing_refitted": false,
+    "trained_model_execution": true,
+    "input_gradient_validation": true,
+    "actual_explanation_generation": false,
+    "shap_executed": false,
+    "lime_executed": false,
+    "integrated_gradients_executed": false,
+    "automatic_model_fallback": false,
+    "clinical_assessment": false
+  },
+  "report_digest": "fb7cd21991a2e5247cc06dc977133ce4e7c98708960673f007e98325d78f8305"
+}
