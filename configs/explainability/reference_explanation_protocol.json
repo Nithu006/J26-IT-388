@@ -1,0 +1,121 @@
+{
+  "protocol_version": "reference-explanation-protocol-v1.0.0",
+  "protocol_status": "PROPOSED_NOT_RUNTIME_VERIFIED",
+  "research_component": "C4",
+  "dataset_id": "DS11",
+  "registry_release": "1.0.0",
+  "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+  "feature_schema_id": "c4-reference-features",
+  "feature_schema_version": "1.0.0",
+  "feature_count": 12,
+  "target_id": "REF-TARGET001",
+  "positive_class": 1,
+  "execution_mode": "standalone",
+  "data_origin": "synthetic",
+  "background_sampling": {
+    "partition": "train",
+    "sample_size": 64,
+    "unit": "participant",
+    "maximum_observations_per_participant": 1,
+    "minimum_available_features": 1,
+    "selection_algorithm": "sha256_rank_v1",
+    "seed": 42,
+    "use_target_labels_for_selection": false,
+    "allow_replacement": false
+  },
+  "evaluation_sampling": {
+    "partition": "validation",
+    "sample_size": 32,
+    "unit": "participant",
+    "maximum_observations_per_participant": 1,
+    "minimum_available_features": 1,
+    "selection_algorithm": "sha256_rank_v1",
+    "seed": 42,
+    "use_target_labels_for_selection": false,
+    "allow_replacement": false
+  },
+  "model_specific_methods": {
+    "c4-reference-logistic": {
+      "method_id": "linear_exact_attribution",
+      "output_space": "log_odds",
+      "baseline": "transformed_background_mean",
+      "additivity_atol": 1e-10
+    },
+    "c4-reference-random-forest": {
+      "method_id": "shap_tree",
+      "output_space": "probability",
+      "baseline": "transformed_training_background",
+      "feature_perturbation": "interventional",
+      "additivity_atol": 1e-5
+    },
+    "c4-reference-xgboost": {
+      "method_id": "shap_tree",
+      "output_space": "raw_margin",
+      "baseline": "transformed_training_background",
+      "feature_perturbation": "interventional",
+      "additivity_atol": 1e-4
+    },
+    "c4-reference-mlp": {
+      "method_id": "integrated_gradients",
+      "output_space": "probability",
+      "baseline": "transformed_background_mean",
+      "integration_steps": 256,
+      "maximum_integration_steps": 2048,
+      "completeness_atol": 0.001
+    }
+  },
+  "comparative_methods": {
+    "shap_model_agnostic": {
+      "enabled_for_experiment": true,
+      "algorithm": "kernel_shap",
+      "output_space": "probability",
+      "link": "identity",
+      "background_size": 64,
+      "coalition_sample_budget": 512,
+      "additivity_atol": 0.0001
+    },
+    "lime_tabular": {
+      "enabled_for_experiment": true,
+      "output_space": "probability",
+      "perturbation_samples": 2048,
+      "discretize_continuous": false,
+      "maximum_features": 12,
+      "local_surrogate": "weighted_linear",
+      "weighted_r2_reference_threshold": 0.8,
+      "local_prediction_error_reference_threshold": 0.05
+    }
+  },
+  "stability": {
+    "seeds": [42, 43, 44, 45, 46],
+    "evaluation_subset_size": 8,
+    "top_k": 3,
+    "report_top_k_jaccard": true,
+    "report_rank_correlation": true,
+    "report_attribution_dispersion": true
+  },
+  "missing_feature_policy": {
+    "allow_partial_input": true,
+    "allow_all_missing_explanation": false,
+    "preserve_original_availability_mask": true,
+    "identify_imputed_feature_attributions": true,
+    "treat_imputed_values_as_observed_evidence": false
+  },
+  "aggregation_policy": {
+    "modalities": ["text", "image", "behavior"],
+    "signed_contribution_sum": true,
+    "absolute_contribution_sum": true,
+    "allow_cross_output_space_magnitude_comparison": false,
+    "allow_causal_interpretation": false
+  },
+  "research_boundaries": {
+    "allow_new_model_training": false,
+    "allow_preprocessing_refit": false,
+    "allow_test_partition_access": false,
+    "allow_automatic_model_fallback": false,
+    "allow_automatic_explanation_fallback": false,
+    "allow_automatic_retry": false,
+    "allow_unverified_capability_declaration": false,
+    "allow_real_person_assessment": false,
+    "is_clinical_assessment": false
+  }
+}
