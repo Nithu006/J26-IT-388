@@ -8066,3 +8066,104 @@ observed information.
 
 Cross-method attribution magnitudes must not be compared
 without considering their numerical output spaces.
+
+## Reference TreeSHAP Attribution Artifact
+
+### Artifact location
+
+artifacts/explainability/reference_tree_shap/v1.0.0/attributions.json
+
+### Purpose
+
+Stores local TreeSHAP explanations for the trained Random Forest
+and XGBoost synthetic reference models.
+
+This is a derived DS11 research artifact, not a new dataset.
+
+### Artifact-level dictionary
+
+| Field                              | Type          | Description                                |
+| ---------------------------------- | ------------- | ------------------------------------------ |
+| interface_version                  | string        | TreeSHAP artifact interface identity       |
+| method                             | string        | tree_shap                                  |
+| dataset_id                         | string        | DS11 reference benchmark                   |
+| dataset_version                    | string        | Source dataset version                     |
+| split_version                      | string        | Verified participant split version         |
+| registry_digest                    | string        | Frozen reference registry identity         |
+| sample_digest                      | string        | Explanation sample artifact identity       |
+| preprocessing_parameters_digest    | string        | Frozen preprocessing identity              |
+| model_interface_report_digest      | string        | Step 3.3 validation report identity        |
+| model_interface_report_file_digest | string        | Step 3.3 report file checksum              |
+| xai_lock_digest                    | string        | Explainability environment lock checksum   |
+| runtime_versions                   | object        | Actual library versions                    |
+| feature_names                      | array[string] | Ordered reference feature identities       |
+| background_partition               | string        | Training partition                         |
+| background_count                   | integer       | 64 reference observations                  |
+| background_observation_ids         | array[string] | Fixed training-background observation IDs  |
+| evaluation_partition               | string        | Validation partition                       |
+| evaluation_count_per_model         | integer       | 32 observations                            |
+| model_count                        | integer       | Two tree-based reference models            |
+| model_experiments                  | array[object] | Model-specific TreeSHAP experiment records |
+| research_boundaries                | object        | Experimental scope and restrictions        |
+| artifact_digest                    | string        | Derived artifact integrity digest          |
+
+### Model experiment dictionary
+
+| Field                         | Type           | Description                               |
+| ----------------------------- | -------------- | ----------------------------------------- |
+| model                         | object         | Verified model interface description      |
+| method                        | string         | TreeSHAP                                  |
+| shap_model_output             | string         | probability or raw                        |
+| output_space                  | string         | probability or raw_margin                 |
+| feature_perturbation          | string         | interventional                            |
+| approximate                   | boolean        | False for this experiment                 |
+| positive_class                | integer        | Class 1                                   |
+| original_shap_shape           | array[integer] | Library output dimensions                 |
+| original_baseline_shape       | array[integer] | Library expected-value dimensions         |
+| normalized_attribution_shape  | array[integer] | 32 by 12                                  |
+| reference_baseline            | object         | Expected model output over the background |
+| additivity_absolute_tolerance | number         | Model-specific numerical tolerance        |
+| explanations                  | array[object]  | Individual synthetic explanation records  |
+
+### Reference baseline dictionary
+
+| Field                        | Type   | Description                                     |
+| ---------------------------- | ------ | ----------------------------------------------- |
+| strategy                     | string | interventional_background_expectation           |
+| baseline_output              | number | SHAP expected output in the selected space      |
+| mean_background_model_output | number | Independently calculated mean background output |
+
+### Local explanation representation
+
+The observation-level representation follows the existing
+reference attribution records, including model output, probability,
+baseline, attribution sum, reconstructed output, additivity
+residual and feature attribution records.
+
+### Feature attribution dictionary
+
+| Field                      | Type           | Description                                    |
+| -------------------------- | -------------- | ---------------------------------------------- |
+| feature_index              | integer        | Ordered reference feature index                |
+| feature_name               | string         | Reference numerical feature name               |
+| raw_value                  | number or null | Original numerical input                       |
+| preprocessed_value         | number         | Model-compatible numerical input               |
+| attribution_value          | number         | Signed TreeSHAP contribution                   |
+| absolute_attribution_value | number         | Contribution magnitude                         |
+| direction                  | string         | Direction relative to the reference output     |
+| source_value_available     | boolean        | Original synthetic feature availability        |
+| is_imputed                 | boolean        | Original missingness indicator                 |
+| input_provenance           | string         | Available synthetic value or median imputation |
+| real_world_evidence        | boolean        | Always false                                   |
+
+### Interpretation restrictions
+
+Random Forest attributions use probability units.
+
+XGBoost attributions use raw-margin units.
+
+Cross-output-space attribution magnitudes are not directly
+comparable.
+
+Missingness-aware attributions describe model behavior, not
+causal or clinical evidence.
