@@ -7958,3 +7958,111 @@ by themselves constitute complete feature attributions.
 
 Representations are derived from synthetic reference models
 and do not establish real-world or clinical validity.
+
+## Reference Exact Linear Attribution Artifact
+
+### Artifact location
+
+artifacts/explainability/reference_linear_attributions/v1.0.0/attributions.json
+
+### Purpose
+
+Stores exact local mathematical feature attributions generated
+from the trained Logistic Regression synthetic reference model.
+
+The artifact is derived from DS11 and does not introduce a
+new independently collected dataset.
+
+### Artifact-level fields
+
+| Field                              | Type          | Description                             |
+| ---------------------------------- | ------------- | --------------------------------------- |
+| interface_version                  | string        | Attribution interface version           |
+| method                             | string        | Exact linear attribution method         |
+| output_space                       | string        | Log-odds                                |
+| dataset_id                         | string        | DS11 source benchmark                   |
+| dataset_version                    | string        | Source dataset version                  |
+| split_version                      | string        | Verified participant split version      |
+| model_id                           | string        | Registered Logistic Regression model    |
+| model_version                      | string        | Frozen reference model version          |
+| model_digest                       | string        | Reference model integrity identity      |
+| registry_digest                    | string        | Frozen model registry identity          |
+| sample_digest                      | string        | Explanation sample artifact identity    |
+| preprocessing_parameters_digest    | string        | Frozen preprocessing identity           |
+| model_interface_report_digest      | string        | Step 3.3 report identity                |
+| model_interface_report_file_digest | string        | Step 3.3 report file SHA-256            |
+| feature_names                      | array[string] | Ordered reference features              |
+| positive_class                     | integer       | Positive synthetic target class         |
+| background_partition               | string        | Training partition                      |
+| background_count                   | integer       | 64 background observations              |
+| background_observation_ids         | array[string] | Fixed background observation IDs        |
+| evaluation_partition               | string        | Validation partition                    |
+| evaluation_count                   | integer       | 32 evaluation observations              |
+| reference_baseline                 | object        | Background reference values and outputs |
+| linear_parameters                  | object        | Frozen coefficients and intercept       |
+| additivity_absolute_tolerance      | number        | Maximum permitted additivity error      |
+| explanations                       | array[object] | Local explanation records               |
+| research_boundaries                | object        | Disclosed experimental restrictions     |
+| artifact_digest                    | string        | Attribution artifact integrity identity |
+
+### Reference baseline fields
+
+| Field                       | Type          | Description                                   |
+| --------------------------- | ------------- | --------------------------------------------- |
+| strategy                    | string        | Transformed background mean                   |
+| reference_mean              | array[number] | 12 transformed reference values               |
+| baseline_output             | number        | Reference output in log-odds space            |
+| sigmoid_of_baseline_output  | number        | Probability at the reference mean             |
+| mean_background_probability | number        | Mean probability over background observations |
+
+### Local explanation fields
+
+| Field                     | Type          | Description                             |
+| ------------------------- | ------------- | --------------------------------------- |
+| observation_id            | string        | Synthetic source observation identity   |
+| participant_id            | string        | Synthetic participant identity          |
+| partition                 | string        | Validation partition                    |
+| method                    | string        | Exact linear attribution                |
+| output_space              | string        | Log-odds                                |
+| baseline_output           | number        | Reference model output                  |
+| model_output              | number        | Actual model log-odds                   |
+| model_probability         | number        | Positive-class model probability        |
+| attribution_sum           | number        | Sum of signed feature contributions     |
+| reconstructed_output      | number        | Baseline plus attribution sum           |
+| additivity_residual       | number        | Model output minus reconstructed output |
+| additivity_absolute_error | number        | Absolute reconstruction error           |
+| additivity_passed         | boolean       | Result of additivity validation         |
+| feature_attributions      | array[object] | Ordered individual feature records      |
+| data_origin               | string        | Synthetic provenance                    |
+| clinical_assessment       | boolean       | Always false during this experiment     |
+
+### Feature attribution fields
+
+| Field                      | Type           | Description                                            |
+| -------------------------- | -------------- | ------------------------------------------------------ |
+| feature_index              | integer        | Zero-based feature position                            |
+| feature_name               | string         | Reference feature identifier                           |
+| raw_value                  | number or null | Original numerical feature value                       |
+| preprocessed_value         | number         | Model-compatible feature representation                |
+| reference_value            | number         | Mean transformed background feature value              |
+| coefficient                | number         | Trained model coefficient                              |
+| attribution_value          | number         | Signed contribution in log-odds                        |
+| absolute_attribution_value | number         | Magnitude of contribution                              |
+| direction                  | string         | increases_output, decreases_output or no_change        |
+| source_value_available     | boolean        | Original synthetic feature availability                |
+| input_provenance           | string         | Observed synthetic value or training-median imputation |
+| is_imputed                 | boolean        | Whether the source feature was missing                 |
+| real_world_evidence        | boolean        | Always false for synthetic observations                |
+
+### Interpretation restrictions
+
+Attributions represent numerical model contributions.
+
+They are not causal effects, real-world evidence or clinical
+interpretations.
+
+Imputed feature contributions do not represent originally
+observed information.
+
+Cross-method attribution magnitudes must not be compared
+without considering their numerical output spaces.

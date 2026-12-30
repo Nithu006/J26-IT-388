@@ -1,0 +1,164 @@
+{
+  "interface_version": "reference-linear-attributions-v1.0.0",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "method": "exact_linear_attribution",
+  "model_id": "c4-reference-logistic",
+  "model_version": "1.0.0",
+  "output_space": "log_odds",
+  "dataset_id": "DS11",
+  "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+  "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+  "artifact_digest": "12719c344eec7fea1441e98e90f5e5693793fc3fdf63193fd03b67b94b43e567",
+  "background_count": 64,
+  "reference_baseline": {
+    "strategy": "transformed_background_mean",
+    "reference_mean": [
+      0.12160789688126009,
+      0.022695905093546388,
+      -0.1428337248980585,
+      0.04845122215756957,
+      -0.06983421812864612,
+      0.05270657172274464,
+      -0.07155079391181468,
+      -0.014153951652375128,
+      -0.11894916194449986,
+      0.051802199378526974,
+      -0.1939292712548799,
+      -0.012215173192388084
+    ],
+    "baseline_output": -0.5504010211381059,
+    "sigmoid_of_baseline_output": 0.36577137402577414,
+    "mean_background_probability": 0.42592532434065045
+  },
+  "additivity_absolute_tolerance": 1e-10,
+  "summary": {
+    "explanation_count": 32,
+    "participant_count": 32,
+    "total_feature_attributions": 384,
+    "observed_feature_attributions": 296,
+    "imputed_feature_attributions": 88,
+    "positive_attributions": 177,
+    "negative_attributions": 207,
+    "zero_attributions": 0,
+    "additivity_passed_count": 32,
+    "maximum_additivity_error": 8.881784197001252e-16,
+    "mean_additivity_error": 2.0469737016526324e-16,
+    "feature_summary": [
+      {
+        "feature_name": "text_sentiment_score",
+        "attribution_count": 32,
+        "mean_signed_attribution": 0.0942509309969543,
+        "mean_absolute_attribution": 0.2964498653049381,
+        "imputed_count": 6
+      },
+      {
+        "feature_name": "text_negative_affect_score",
+        "attribution_count": 32,
+        "mean_signed_attribution": 0.03141220100659124,
+        "mean_absolute_attribution": 0.48906917807793654,
+        "imputed_count": 6
+      },
+      {
+        "feature_name": "text_positive_affect_score",
+        "attribution_count": 32,
+        "mean_signed_attribution": -0.14928497018381226,
+        "mean_absolute_attribution": 0.4318100857974122,
+        "imputed_count": 6
+      },
+      {
+        "feature_name": "text_topic_variability",
+        "attribution_count": 32,
+        "mean_signed_attribution": -0.08999629174944368,
+        "mean_absolute_attribution": 0.18080269093497078,
+        "imputed_count": 6
+      },
+      {
+        "feature_name": "image_ocr_sentiment_score",
+        "attribution_count": 32,
+        "mean_signed_attribution": -0.09796655386146925,
+        "mean_absolute_attribution": 0.17108357260388718,
+        "imputed_count": 13
+      },
+      {
+        "feature_name": "image_visual_affect_score",
+        "attribution_count": 32,
+        "mean_signed_attribution": -0.17111585093225878,
+        "mean_absolute_attribution": 0.2814985959160128,
+        "imputed_count": 13
+      },
+      {
+        "feature_name": "image_content_variability",
+        "attribution_count": 32,
+        "mean_signed_attribution": 0.040355875035227765,
+        "mean_absolute_attribution": 0.0941239605042806,
+        "imputed_count": 13
+      },
+      {
+        "feature_name": "image_ocr_text_density",
+        "attribution_count": 32,
+        "mean_signed_attribution": 0.00661984701118978,
+        "mean_absolute_attribution": 0.018876914970768578,
+        "imputed_count": 13
+      },
+      {
+        "feature_name": "behavior_posting_frequency",
+        "attribution_count": 32,
+        "mean_signed_attribution": 0.06468094888640752,
+        "mean_absolute_attribution": 0.25032151620252446,
+        "imputed_count": 3
+      },
+      {
+        "feature_name": "behavior_activity_variability",
+        "attribution_count": 32,
+        "mean_signed_attribution": -0.1195887465508826,
+        "mean_absolute_attribution": 0.610975756930748,
+        "imputed_count": 3
+      },
+      {
+        "feature_name": "behavior_interaction_frequency",
+        "attribution_count": 32,
+        "mean_signed_attribution": -0.17466063350767225,
+        "mean_absolute_attribution": 0.3001457220472278,
+        "imputed_count": 3
+      },
+      {
+        "feature_name": "behavior_posting_regularity",
+        "attribution_count": 32,
+        "mean_signed_attribution": 0.02586351058575732,
+        "mean_absolute_attribution": 0.5316977736129654,
+        "imputed_count": 3
+      }
+    ]
+  },
+  "checks": {
+    "artifact_integrity": "PASS",
+    "deterministic_reconstruction": "PASS",
+    "reference_baseline": "PASS",
+    "model_output_equivalence": "PASS",
+    "feature_attribution_formula": "PASS",
+    "additivity": "PASS",
+    "probability_link": "PASS",
+    "missingness_preservation": "PASS",
+    "feature_order": "PASS",
+    "source_preservation": "PASS",
+    "artifact_preservation": "PASS"
+  },
+  "research_boundaries": {
+    "data_origin": "synthetic",
+    "execution_mode": "standalone",
+    "original_ds11_feature_file_loaded": false,
+    "target_labels_loaded": false,
+    "test_predictive_evaluation": false,
+    "model_training_performed": false,
+    "preprocessing_refitted": false,
+    "trained_model_execution": true,
+    "actual_explanation_generation": true,
+    "canonical_explanation_integration": false,
+    "causal_interpretation_established": false,
+    "shap_library_executed": false,
+    "lime_executed": false,
+    "integrated_gradients_executed": false,
+    "clinical_assessment": false
+  },
+  "report_digest": "2a25d4a8c86c177ad64b2b0b0b2a607aa849c2cf2c83e57a88db2ccee3cccaa4"
+}
