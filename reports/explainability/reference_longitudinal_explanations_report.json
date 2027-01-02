@@ -1,0 +1,476 @@
+{
+  "interface_version": "reference-longitudinal-explanations-v1.0.0",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "artifact_digest": "566f9470546517c573a9e6e74ed66bddce2b4a7969e178f1786c31158384467b",
+  "artifact_file_digest": "13bf17d71fbf2d159bbffc9c70839c575468f8fe5540385650623045c4a6eaf6",
+  "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+  "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+  "source": {
+    "artifact_path": "artifacts/explainability/reference_modality_aggregation/v1.0.0/aggregations.json",
+    "report_path": "reports/explainability/reference_modality_aggregation_report.json",
+    "artifact_digest": "d4d053b5308806abf2ad3f7d0dd5a258ffa8c9e1ccde0241ad2935800f970c72",
+    "report_digest": "ca3b7bf4d6df50eabae6e9d46e8b92b715266c2285bac4a89bf2829ddebe0105",
+    "source_artifact_file_digest": "1c42dfd0887d8a6215f0d04b7b6fb98323f88dd1f8711860a3ab674deb5513d9",
+    "source_report_file_digest": "1de1f371fd7c8579b6a1dc03e28d590d6ee4219a5288dbc49fef574d5ae7dd8e"
+  },
+  "temporal_coverage_status": "NO_REPEATED_PARTICIPANTS",
+  "route_count": 12,
+  "participant_count": 32,
+  "repeated_participant_count": 0,
+  "singleton_participant_count": 32,
+  "observation_count_per_route": 32,
+  "comparison_count_per_route": 0,
+  "consecutive_comparison_count_per_route": 0,
+  "gapped_comparison_count_per_route": 0,
+  "total_timeline_points": 384,
+  "total_route_comparisons": 0,
+  "route_summaries": [
+    {
+      "model_id": "c4-reference-logistic",
+      "method": "exact_linear_attribution",
+      "output_space": "log_odds",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-random-forest",
+      "method": "tree_shap",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-xgboost",
+      "method": "tree_shap",
+      "output_space": "raw_margin",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-mlp",
+      "method": "integrated_gradients",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-logistic",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-logistic",
+      "method": "lime",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-random-forest",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-random-forest",
+      "method": "lime",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-xgboost",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-xgboost",
+      "method": "lime",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-mlp",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    },
+    {
+      "model_id": "c4-reference-mlp",
+      "method": "lime",
+      "output_space": "probability",
+      "participant_count": 32,
+      "repeated_participant_count": 0,
+      "singleton_participant_count": 32,
+      "observation_count": 32,
+      "all_available_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "consecutive_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "gapped_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "lime_both_endpoints_passed_comparisons": {
+        "comparison_count": 0,
+        "defined_share_comparison_count": 0,
+        "mean_share_redistribution": null,
+        "dominant_modality_set_change_count": 0
+      },
+      "maximum_delta_reconstruction_error": null
+    }
+  ],
+  "checks": {
+    "artifact_integrity": "PASS",
+    "source_report_linkage": "PASS",
+    "participant_alignment": "PASS",
+    "window_order": "PASS",
+    "transition_gap_accounting": "NOT_EVALUATED",
+    "signed_delta_conservation": "NOT_EVALUATED",
+    "share_redistribution": "NOT_EVALUATED",
+    "missing_feature_provenance": "PASS",
+    "source_output_preservation": "PASS",
+    "deterministic_reconstruction": "PASS",
+    "source_preservation": "PASS",
+    "artifact_preservation": "PASS"
+  },
+  "boundaries": {
+    "data_origin": "synthetic",
+    "execution_mode": "standalone",
+    "source_explanations_reused": true,
+    "new_trained_model_execution": false,
+    "new_feature_explanation_generation": false,
+    "target_labels_loaded": false,
+    "test_predictive_evaluation": false,
+    "timestamps_inferred": false,
+    "missing_windows_interpolated": false,
+    "cross_route_attributions_pooled": false,
+    "canonical_explanation_integration": false,
+    "is_clinical_assessment": false
+  },
+  "limitations": [
+    "Synthetic frozen validation sample; not necessarily complete participant trajectories.",
+    "Window ordinals are derived from DS11 IDs, not verified calendar timestamps.",
+    "Adjacent available observations can have gaps. No missing windows were reconstructed.",
+    "All route comparison counts repeat the same participant-window pairs; not independent samples.",
+    "Attribution changes describe model explanations, not causal or clinical changes.",
+    "Output spaces are kept separate; LIME reconstructed outputs are local surrogate values.",
+    "LIME fidelity failures are retained; both-endpoint fidelity is reported separately.",
+    "No held-out test evaluation, new training, new inference, or clinical validation."
+  ],
+  "report_digest": "f5caab7d96cfaa191c5fd27a3159431676cfaa77f63069e3959d9a582e31ddef"
+}

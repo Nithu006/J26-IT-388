@@ -1,0 +1,648 @@
+{
+  "interface_version": "reference-modality-aggregation-v1.0.0",
+  "overall_status": "PASS_WITH_LIMITATIONS",
+  "artifact_digest": "d4d053b5308806abf2ad3f7d0dd5a258ffa8c9e1ccde0241ad2935800f970c72",
+  "artifact_file_digest": "1c42dfd0887d8a6215f0d04b7b6fb98323f88dd1f8711860a3ab674deb5513d9",
+  "registry_digest": "82b51cbd30d0b830d9312d9b04f2c54716eb91776d99007c9d0086274cd25cb5",
+  "sample_digest": "c2c1df4da957cddc03cd0aca19e302e0006c7b995ef56f336c26848e097ed5ef",
+  "sources": [
+    {
+      "source_name": "reference_linear_attributions",
+      "artifact_path": "artifacts/explainability/reference_linear_attributions/v1.0.0/attributions.json",
+      "report_path": "reports/explainability/reference_linear_attributions_report.json",
+      "artifact_digest": "12719c344eec7fea1441e98e90f5e5693793fc3fdf63193fd03b67b94b43e567",
+      "artifact_file_digest": "e08411acab84e8005a607ac9ce8e6af55a3c17d2629410a6a47738c186948b4f",
+      "report_digest": "2a25d4a8c86c177ad64b2b0b0b2a607aa849c2cf2c83e57a88db2ccee3cccaa4",
+      "report_file_digest": "1467a20eca7821c310a5602dd1ae8abe37ef92028b3d81e8a797f2eec4016bb6",
+      "report_status": "PASS_WITH_LIMITATIONS",
+      "report_artifact_linkage": "declared_digest_verified"
+    },
+    {
+      "source_name": "reference_tree_shap",
+      "artifact_path": "artifacts/explainability/reference_tree_shap/v1.0.0/attributions.json",
+      "report_path": "reports/explainability/reference_tree_shap_report.json",
+      "artifact_digest": "f1e1419714775a14a2e781259e4bf2603695197f956df4c67af09f4160b21d5a",
+      "artifact_file_digest": "d5cf712fb12f0014f3809f0b5bd6b985acd6624866ecdd424d9fef25799f2983",
+      "report_digest": "e919a40ad6a01ce3fcbe58a869917b9f16c883a07bdd94c2bc35497530e9224d",
+      "report_file_digest": "3fb6e6ba770fe2b74f831e93de7142148e1ffa7442a6fe337f7d6711b214b595",
+      "report_status": "PASS_WITH_LIMITATIONS",
+      "report_artifact_linkage": "declared_digest_verified"
+    },
+    {
+      "source_name": "reference_integrated_gradients",
+      "artifact_path": "artifacts/explainability/reference_integrated_gradients/v1.0.0/attributions.json",
+      "report_path": "reports/explainability/reference_integrated_gradients_report.json",
+      "artifact_digest": "299f2b876353bdffe63fff80b8c3d2de64908ade3c729023d20273945dfacf11",
+      "artifact_file_digest": "ddd60a172a753e5647045aa328f000e55d16c288e054c616be95d57e84d8ba83",
+      "report_digest": "edbcbcbe5b5e8809ae97311d6336679e53f5fe882f05f73159c3ee6753befb1f",
+      "report_file_digest": "3f0d80e995e3ada24da74af7320ca27b0d6ccc38167359e635e7353b8556b636",
+      "report_status": "PASS_WITH_LIMITATIONS",
+      "report_artifact_linkage": "declared_digest_verified"
+    },
+    {
+      "source_name": "reference_model_agnostic",
+      "artifact_path": "artifacts/explainability/reference_model_agnostic/v1.0.0/attributions.json",
+      "report_path": "reports/explainability/reference_model_agnostic_report.json",
+      "artifact_digest": "6b3f44fbce1f534b17f6f4cbb7052d9db9e6dccfe8bc2e973f7a616353e84a4a",
+      "artifact_file_digest": "9b7e5890df1dd946bf783d2c59ce6ea0e18d357df54227da5b4443d9ef519c88",
+      "report_digest": "713a6563d43df6f1401e5b4b03d40060cfac76fa15fdc098e3c3ccc5df45a169",
+      "report_file_digest": "2aea946ae03c2a91d96afd9bc5e5925ce640fb39e578aab7a59c9a8f84bb833f",
+      "report_status": "PASS_WITH_LIMITATIONS",
+      "report_artifact_linkage": "declared_digest_verified"
+    }
+  ],
+  "route_count": 12,
+  "total_explanations": 384,
+  "total_source_feature_attributions": 4608,
+  "total_modality_records": 1152,
+  "zero_total_mass_explanations": 0,
+  "maximum_aggregation_reconstruction_error": 4.440892098500626e-16,
+  "route_summaries": [
+    {
+      "model_id": "c4-reference-logistic",
+      "method": "exact_linear_attribution",
+      "output_space": "log_odds",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.36143513422620577,
+          "mean_signed_contribution": -0.1136181299297104,
+          "mean_absolute_attribution_mass": 1.3981318201152575,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 10,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.16826226952556206,
+          "mean_signed_contribution": -0.2221066827473105,
+          "mean_absolute_attribution_mass": 0.5655830439949492,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 2,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4703025962482322,
+          "mean_signed_contribution": -0.20370492058639,
+          "mean_absolute_attribution_mass": 1.6931407687934656,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 20,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-random-forest",
+      "method": "tree_shap",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.40688988638584117,
+          "mean_signed_contribution": -0.01336850036330367,
+          "mean_absolute_attribution_mass": 0.17901532843584067,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 14,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.12950783059102008,
+          "mean_signed_contribution": -0.017682958172099722,
+          "mean_absolute_attribution_mass": 0.05118453593499192,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 1,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4636022830231388,
+          "mean_signed_contribution": -0.006002932930394417,
+          "mean_absolute_attribution_mass": 0.19188474021429644,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 17,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-xgboost",
+      "method": "tree_shap",
+      "output_space": "raw_margin",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.37443901495584025,
+          "mean_signed_contribution": 0.03152652711813175,
+          "mean_absolute_attribution_mass": 1.393213665340113,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 12,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.1750634578338675,
+          "mean_signed_contribution": -0.20871642766066856,
+          "mean_absolute_attribution_mass": 0.5951139937741274,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 2,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.45049752721029224,
+          "mean_signed_contribution": -0.10802856800634686,
+          "mean_absolute_attribution_mass": 1.6370894823915876,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 18,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-mlp",
+      "method": "integrated_gradients",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.381955186691833,
+          "mean_signed_contribution": -0.09941939301357938,
+          "mean_absolute_attribution_mass": 0.5219336413702086,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 14,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.26929767898782475,
+          "mean_signed_contribution": -0.11502622496546872,
+          "mean_absolute_attribution_mass": 0.3482250529818577,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 9,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.34874713432034227,
+          "mean_signed_contribution": 0.08244511145919206,
+          "mean_absolute_attribution_mass": 0.4630748665283745,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 9,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-logistic",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.3635395504825661,
+          "mean_signed_contribution": -0.023488598985041846,
+          "mean_absolute_attribution_mass": 0.2007115651010111,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 8,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.157892792068904,
+          "mean_signed_contribution": -0.027413132866660153,
+          "mean_absolute_attribution_mass": 0.07791755797552255,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 2,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4785676574485299,
+          "mean_signed_contribution": -0.022138752020557175,
+          "mean_absolute_attribution_mass": 0.24567527288833693,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 22,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-logistic",
+      "method": "lime",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.3633362472627875,
+          "mean_signed_contribution": 0.004441818796108486,
+          "mean_absolute_attribution_mass": 0.15802567328803663,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 9,
+          "lime_fidelity_passed_share_count": 10,
+          "lime_fidelity_passed_mean_share": 0.358009720917054
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.16795173168673955,
+          "mean_signed_contribution": -0.016959670964650835,
+          "mean_absolute_attribution_mass": 0.06257522113618298,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 2,
+          "lime_fidelity_passed_share_count": 10,
+          "lime_fidelity_passed_mean_share": 0.11711811328394561
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.46871202105047294,
+          "mean_signed_contribution": 0.018561243915577036,
+          "mean_absolute_attribution_mass": 0.1916128266731728,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 21,
+          "lime_fidelity_passed_share_count": 10,
+          "lime_fidelity_passed_mean_share": 0.5248721657990003
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-random-forest",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4069692590171979,
+          "mean_signed_contribution": -0.013208929207798462,
+          "mean_absolute_attribution_mass": 0.17935730218723833,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 14,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.13038013384242472,
+          "mean_signed_contribution": -0.017790194793718062,
+          "mean_absolute_attribution_mass": 0.051654549924716776,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 1,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4626506071403774,
+          "mean_signed_contribution": -0.006055267167891862,
+          "mean_absolute_attribution_mass": 0.19212095048596786,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 17,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-random-forest",
+      "method": "lime",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4078288139951234,
+          "mean_signed_contribution": 0.009098480847120909,
+          "mean_absolute_attribution_mass": 0.08466302062523856,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 18,
+          "lime_fidelity_passed_share_count": 8,
+          "lime_fidelity_passed_mean_share": 0.3881857379546573
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.15510834170436869,
+          "mean_signed_contribution": -0.0051452385440420995,
+          "mean_absolute_attribution_mass": 0.02864795763049586,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 1,
+          "lime_fidelity_passed_share_count": 8,
+          "lime_fidelity_passed_mean_share": 0.15880169649907944
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.43706284430050796,
+          "mean_signed_contribution": 0.016858805002916664,
+          "mean_absolute_attribution_mass": 0.09007157589922532,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 13,
+          "lime_fidelity_passed_share_count": 8,
+          "lime_fidelity_passed_mean_share": 0.4530125655462633
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-xgboost",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.36736029505249274,
+          "mean_signed_contribution": -0.003738065605154427,
+          "mean_absolute_attribution_mass": 0.2031260047898982,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 11,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.1710121044362302,
+          "mean_signed_contribution": -0.02545817452517044,
+          "mean_absolute_attribution_mass": 0.08536711284160955,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 2,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.46162760051127705,
+          "mean_signed_contribution": -0.007913098660872057,
+          "mean_absolute_attribution_mass": 0.2442822085874277,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 19,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-xgboost",
+      "method": "lime",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.3697763912062898,
+          "mean_signed_contribution": 0.023685248411324404,
+          "mean_absolute_attribution_mass": 0.12887097336357903,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 11,
+          "lime_fidelity_passed_share_count": 4,
+          "lime_fidelity_passed_mean_share": 0.32539698513100745
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.18623116388606492,
+          "mean_signed_contribution": -0.01967156126544419,
+          "mean_absolute_attribution_mass": 0.05526297912361533,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 2,
+          "lime_fidelity_passed_share_count": 4,
+          "lime_fidelity_passed_mean_share": 0.20540441978987883
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4439924449076453,
+          "mean_signed_contribution": 0.012517107240091618,
+          "mean_absolute_attribution_mass": 0.1466453204036199,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 19,
+          "lime_fidelity_passed_share_count": 4,
+          "lime_fidelity_passed_mean_share": 0.46919859507911377
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-mlp",
+      "method": "kernel_shap",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.35458403558280727,
+          "mean_signed_contribution": 0.001982040838556665,
+          "mean_absolute_attribution_mass": 0.2376819805836905,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 10,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.23200474738417104,
+          "mean_signed_contribution": -0.03721999542457791,
+          "mean_absolute_attribution_mass": 0.1538587175714281,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 7,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4134112170330217,
+          "mean_signed_contribution": -0.020438860251846862,
+          "mean_absolute_attribution_mass": 0.2663782058334436,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 15,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    },
+    {
+      "model_id": "c4-reference-mlp",
+      "method": "lime",
+      "output_space": "probability",
+      "modality_summary": [
+        {
+          "modality": "text",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.3513557018824189,
+          "mean_signed_contribution": 0.010304138474427767,
+          "mean_absolute_attribution_mass": 0.15503485750653867,
+          "mean_feature_availability_fraction": 0.8125,
+          "all_imputed_observation_count": 6,
+          "dominant_or_tied_observation_count": 10,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "image",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.19640201997065124,
+          "mean_signed_contribution": -0.025661614866156784,
+          "mean_absolute_attribution_mass": 0.07944642931013624,
+          "mean_feature_availability_fraction": 0.59375,
+          "all_imputed_observation_count": 13,
+          "dominant_or_tied_observation_count": 4,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        },
+        {
+          "modality": "behavior",
+          "observation_count": 32,
+          "share_defined_count": 32,
+          "mean_normalized_attribution_share": 0.4522422781469299,
+          "mean_signed_contribution": 0.02987951445371075,
+          "mean_absolute_attribution_mass": 0.1790889307519389,
+          "mean_feature_availability_fraction": 0.90625,
+          "all_imputed_observation_count": 3,
+          "dominant_or_tied_observation_count": 18,
+          "lime_fidelity_passed_share_count": 0,
+          "lime_fidelity_passed_mean_share": null
+        }
+      ]
+    }
+  ],
+  "signed_conservation": "PASS",
+  "absolute_conservation": "PASS",
+  "normalized_share_validation": "PASS",
+  "availability_provenance": "PASS",
+  "source_reconstruction_preservation": "PASS",
+  "deterministic_aggregation_reproduction": "PASS",
+  "source_preservation": "PASS",
+  "artifact_preservation": "PASS",
+  "boundaries": {
+    "data_origin": "synthetic",
+    "execution_mode": "standalone",
+    "source_explanations_reused": true,
+    "modality_aggregation_performed": true,
+    "new_trained_model_execution": false,
+    "new_feature_explanation_generation": false,
+    "model_training_performed": false,
+    "preprocessing_refitted": false,
+    "target_labels_loaded": false,
+    "original_ds11_feature_file_loaded": false,
+    "test_predictive_evaluation": false,
+    "canonical_explanation_integration": false,
+    "is_clinical_assessment": false
+  },
+  "limitations": [
+    "Synthetic numerical explanation experiment only.",
+    "Grouping features does not produce game-theoretic group Shapley values.",
+    "Normalized shares are descriptive attribution proportions, not probabilities or causal effects.",
+    "Different output spaces and method-specific baseline semantics are not pooled.",
+    "Imputed input contributions are retained but are not observed evidence.",
+    "LIME fidelity failures remain present in all-observation summaries.",
+    "Dominance counts include ties and need not sum to the number of observations.",
+    "No new predictive evaluation, explanation generation or clinical validation."
+  ],
+  "report_digest": "ca3b7bf4d6df50eabae6e9d46e8b92b715266c2285bac4a89bf2829ddebe0105"
+}

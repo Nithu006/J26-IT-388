@@ -8167,3 +8167,373 @@ comparable.
 
 Missingness-aware attributions describe model behavior, not
 causal or clinical evidence.
+
+## Reference Integrated Gradients Explanation Artifact
+
+### Asset identity
+
+- Asset: Reference Integrated Gradients attributions
+- Version: 1.0.0
+- Interface: reference-integrated-gradients-v1.0.0
+- Source dataset: DS11 synthetic reference dataset
+- Source model: c4-reference-mlp
+- Method: integrated_gradients
+- Output space: probability
+- Background partition: train
+- Evaluation partition: validation
+- Background observations: 64
+- Evaluation observations: 32
+- Expected feature attributions: 384
+
+### Artifact location
+
+artifacts/explainability/reference_integrated_gradients/
+v1.0.0/attributions.json
+
+### Experiment-level fields
+
+| Field                           | Type    | Description                                      |
+| ------------------------------- | ------- | ------------------------------------------------ |
+| interface_version               | string  | Explanation interface identity                   |
+| method                          | string  | Integrated Gradients method identifier           |
+| model_id                        | string  | Explained model identity                         |
+| model_version                   | string  | Explained model version                          |
+| model_digest                    | string  | Verified model digest                            |
+| registry_digest                 | string  | Frozen model registry digest                     |
+| sample_digest                   | string  | Frozen explanation sample digest                 |
+| preprocessing_digest            | string  | Frozen preprocessing parameter digest            |
+| model_report_file_digest        | string  | Previously validated model-access report digest  |
+| xai_lock_file_digest            | string  | XAI dependency lock file digest                  |
+| preprocessing_profile           | string  | Model-specific preprocessing profile             |
+| feature_names                   | array   | Ordered reference feature identifiers            |
+| background_count                | integer | Number of training background observations       |
+| evaluation_count                | integer | Number of validation observations explained      |
+| reference_baseline              | object  | Training-background mean baseline and its output |
+| integration_rule                | string  | Composite trapezoidal integration rule           |
+| integration_schedule            | array   | Permitted adaptive interval counts               |
+| completeness_absolute_tolerance | number  | Maximum accepted absolute completeness error     |
+| total_explanations              | integer | Number of generated explanations                 |
+| total_feature_attributions      | integer | Number of feature-level attribution records      |
+| explanations                    | array   | Observation-level explanations                   |
+| artifact_digest                 | string  | Digest of the artifact without its digest field  |
+
+### Observation-level explanation fields
+
+| Field                            | Type    | Description                                         |
+| -------------------------------- | ------- | --------------------------------------------------- |
+| observation_id                   | string  | Explained synthetic observation identifier          |
+| participant_id                   | string  | Associated synthetic participant identifier         |
+| partition                        | string  | Validation partition                                |
+| baseline_output                  | number  | MLP probability evaluated at the reference baseline |
+| model_output                     | number  | Explained positive-class model probability          |
+| model_probability                | number  | Probability associated with the explanation         |
+| output_difference                | number  | Model output minus baseline output                  |
+| attribution_sum                  | number  | Sum of signed feature attributions                  |
+| reconstructed_output             | number  | Baseline output plus attribution sum                |
+| completeness_residual            | number  | Model output minus reconstructed output             |
+| completeness_absolute_error      | number  | Absolute completeness residual                      |
+| completeness_passed              | boolean | Whether the predefined tolerance was satisfied      |
+| additivity_residual              | number  | Common alias of completeness residual               |
+| additivity_absolute_error        | number  | Common alias of completeness absolute error         |
+| additivity_passed                | boolean | Common additive reconstruction status               |
+| integration_intervals            | integer | Final accepted integration interval count           |
+| gradient_evaluation_points       | integer | Number of path points at the accepted resolution    |
+| total_gradient_evaluation_points | integer | Gradient path points evaluated across all attempts  |
+| integration_history              | array   | Adaptive numerical integration diagnostics          |
+| feature_attributions             | array   | Ordered feature contribution records                |
+
+### Integration history fields
+
+| Field                       | Type           | Description                                                  |
+| --------------------------- | -------------- | ------------------------------------------------------------ |
+| integration_intervals       | integer        | Attempted integration resolution                             |
+| gradient_evaluation_points  | integer        | Integration intervals plus one                               |
+| completeness_absolute_error | number         | Reconstruction error at the attempted resolution             |
+| maximum_attribution_change  | number or null | Maximum per-feature difference from the preceding resolution |
+
+The attribution-change field is null for the first attempt.
+
+It is a diagnostic measure and is not a separate
+convergence acceptance criterion.
+
+### Feature-level attribution fields
+
+| Field                      | Type           | Description                                         |
+| -------------------------- | -------------- | --------------------------------------------------- |
+| feature_index              | integer        | Position in the frozen feature schema               |
+| feature_name               | string         | Canonical feature identifier                        |
+| raw_value                  | number or null | Original synthetic feature value                    |
+| preprocessed_value         | number         | Feature value supplied to the MLP                   |
+| reference_value            | number         | Feature value in the reference baseline             |
+| attribution_value          | number         | Signed Integrated Gradients contribution            |
+| absolute_attribution_value | number         | Magnitude of the contribution                       |
+| direction                  | string         | Direction of change relative to baseline output     |
+| source_value_available     | boolean        | Whether the original feature value was available    |
+| is_imputed                 | boolean        | Whether preprocessing imputed the feature           |
+| input_provenance           | string         | Observed synthetic or training-median-imputed input |
+| real_world_evidence        | boolean        | False for this synthetic experiment                 |
+
+### Attribution direction semantics
+
+- increases_output: positive contribution relative to baseline.
+- decreases_output: negative contribution relative to baseline.
+- no_change: exactly zero attribution.
+
+### Research constraints
+
+Integrated Gradients contributions explain the trained model
+relative to a selected baseline.
+
+They are not causal effects or clinical indicators.
+
+The artifact does not contain held-out test evaluation results,
+newly trained models, or real-world clinical validation.
+
+## Reference Model-Agnostic Explanation Artifact
+
+### Asset identity
+
+- Interface: reference-model-agnostic-v1.0.0
+- Dataset: DS11
+- Data origin: synthetic
+- Execution mode: standalone
+- Methods: kernel_shap, lime
+- Reference models: 4
+- Output being explained: positive-class probability
+- Background observations per model: 64
+- Evaluation observations per model: 32
+- Expected explanations: 256
+- Expected feature attribution records: 3072
+
+### Artifact location
+
+artifacts/explainability/reference_model_agnostic/
+v1.0.0/attributions.json
+
+### Experiment-level fields
+
+| Field                      | Type    | Description                                             |
+| -------------------------- | ------- | ------------------------------------------------------- |
+| interface_version          | string  | Model-agnostic explanation interface identity           |
+| dataset_id                 | string  | Reference dataset identity                              |
+| registry_digest            | string  | Verified frozen model registry digest                   |
+| sample_digest              | string  | Frozen explanation sample digest                        |
+| source_file_digests        | object  | Protocol, model report and dependency lock file digests |
+| runtime_versions           | object  | Verified dependency versions                            |
+| feature_names              | array   | Ordered feature schema                                  |
+| positive_class             | integer | Explained class identifier                              |
+| background_count           | integer | Training background observation count                   |
+| evaluation_count           | integer | Evaluation observation count                            |
+| method_parameters          | object  | Kernel SHAP and LIME experiment settings                |
+| model_experiments          | array   | Model-method experiment results                         |
+| total_explanations         | integer | Total observation-level explanations                    |
+| total_feature_attributions | integer | Total feature contribution records                      |
+| boundaries                 | object  | Research execution and provenance constraints           |
+| artifact_digest            | string  | Artifact integrity digest                               |
+
+### Common observation-level fields
+
+| Field                 | Type    | Description                                 |
+| --------------------- | ------- | ------------------------------------------- |
+| model_id              | string  | Explained reference model                   |
+| method                | string  | Explanation method identifier               |
+| observation_id        | string  | Explained synthetic observation             |
+| participant_id        | string  | Associated synthetic participant            |
+| partition             | string  | Validation partition                        |
+| output_space          | string  | Probability                                 |
+| attribution_semantics | string  | Method-specific contribution interpretation |
+| seed                  | integer | Explanation random seed                     |
+| model_probability     | number  | Original model positive-class probability   |
+| model_output          | number  | Original model output being explained       |
+| baseline_output       | number  | Method-specific reference output            |
+| baseline_semantics    | string  | Meaning of the reference output             |
+| attribution_sum       | number  | Sum of signed feature contributions         |
+| reconstructed_output  | number  | Method-specific reconstructed output        |
+| feature_attributions  | array   | Ordered feature contribution records        |
+
+### Kernel SHAP-specific fields
+
+| Field                     | Type    | Description                                      |
+| ------------------------- | ------- | ------------------------------------------------ |
+| coalition_sampling_budget | integer | Requested coalition sampling budget              |
+| additivity_residual       | number  | Original model output minus reconstructed output |
+| additivity_absolute_error | number  | Absolute additive reconstruction error           |
+| additivity_passed         | boolean | Whether the predefined tolerance is satisfied    |
+
+The Kernel SHAP baseline is the mean model probability
+over the frozen training background observations.
+
+### LIME-specific fields
+
+| Field                             | Type    | Description                                                |
+| --------------------------------- | ------- | ---------------------------------------------------------- |
+| neighborhood_sample_count         | integer | Number of perturbed neighborhood samples                   |
+| local_surrogate_output            | number  | Prediction of the locally fitted surrogate                 |
+| local_r2                          | number  | Weighted coefficient of determination                      |
+| local_prediction_absolute_error   | number  | Absolute original-model versus surrogate output difference |
+| surrogate_reconstruction_error    | number  | Error reconstructing the surrogate output                  |
+| surrogate_center                  | array   | Background-fitted scaler means                             |
+| surrogate_scale                   | array   | Background-fitted scaler scales                            |
+| r2_reference_passed               | boolean | Whether the R-squared reference is satisfied               |
+| prediction_error_reference_passed | boolean | Whether the local prediction error reference is satisfied  |
+| quality_reference_passed          | boolean | Whether both quality references are satisfied              |
+
+The LIME baseline is the local surrogate intercept,
+not the original model's background probability.
+
+The reconstructed LIME output is not guaranteed to lie
+between zero and one and must not be represented as the
+original model probability.
+
+### Feature-level fields
+
+| Field                      | Type           | Description                                   |
+| -------------------------- | -------------- | --------------------------------------------- |
+| feature_index              | integer        | Position in the frozen feature schema         |
+| feature_name               | string         | Reference feature identifier                  |
+| raw_value                  | number or null | Original synthetic value                      |
+| preprocessed_value         | number         | Numerical value presented to the model        |
+| source_value_available     | boolean        | Original value availability                   |
+| is_imputed                 | boolean        | Whether the feature was imputed               |
+| input_provenance           | string         | Observed synthetic or training-median-imputed |
+| attribution_value          | number         | Signed method-specific contribution           |
+| absolute_attribution_value | number         | Attribution magnitude                         |
+| direction                  | string         | Sign of the contribution                      |
+| local_coefficient          | number         | LIME-only standardized surrogate coefficient  |
+| standardized_value         | number         | LIME-only standardized observation value      |
+| real_world_evidence        | boolean        | False in this synthetic experiment            |
+
+### Attribution semantics
+
+Kernel SHAP:
+
+    attribution_value = estimated Shapley contribution
+
+LIME:
+
+    attribution_value = local_coefficient * standardized_value
+
+These quantities have different baseline and reconstruction
+semantics. A common probability output does not make them
+mathematically interchangeable.
+
+### Research constraints
+
+Low-fidelity LIME results are retained rather than discarded.
+
+The experiment does not perform reference model retraining,
+preprocessing refitting, test predictive evaluation or
+clinical assessment.
+
+Full multi-seed explanation stability evaluation is pending.
+
+## Reference Multimodal Attribution Aggregation
+
+### Asset identity
+
+- Interface: reference-modality-aggregation-v1.0.0
+- Dataset: DS11
+- Data origin: synthetic
+- Execution mode: standalone
+- Source explanation methods: 5
+- Model-method routes: 12
+- Expected observation-level aggregations: 384
+- Expected modality-level records: 1152
+- Modalities: text, image, behavior
+
+### Artifact location
+
+artifacts/explainability/reference_modality_aggregation/
+v1.0.0/aggregations.json
+
+### Experiment-level fields
+
+| Field                             | Type    | Description                                         |
+| --------------------------------- | ------- | --------------------------------------------------- |
+| interface_version                 | string  | Aggregation interface identity                      |
+| dataset_id                        | string  | Reference dataset identity                          |
+| registry_digest                   | string  | Frozen model registry digest                        |
+| sample_digest                     | string  | Frozen explanation sample digest                    |
+| feature_names                     | array   | Ordered reference feature identifiers               |
+| modality_feature_mapping          | object  | Feature identifiers grouped by modality             |
+| sources                           | array   | Verified explanation artifact and report identities |
+| model_method_experiments          | array   | Model-method aggregation results                    |
+| route_count                       | integer | Number of model-method routes                       |
+| total_explanations                | integer | Number of aggregated source explanations            |
+| total_source_feature_attributions | integer | Number of feature contributions processed           |
+| total_modality_records            | integer | Number of generated modality records                |
+| boundaries                        | object  | Research execution constraints                      |
+| artifact_digest                   | string  | Aggregation artifact integrity digest               |
+
+### Observation-level fields
+
+| Field                                     | Type            | Description                                |
+| ----------------------------------------- | --------------- | ------------------------------------------ |
+| observation_id                            | string          | Frozen synthetic observation               |
+| participant_id                            | string          | Associated synthetic participant           |
+| model_id                                  | string          | Reference model                            |
+| method                                    | string          | Source explanation method                  |
+| output_space                              | string          | Original explanation output space          |
+| source_name                               | string          | Source explanation asset                   |
+| source_record_digest                      | string          | Digest of original explanation             |
+| attribution_semantics                     | string          | Method-specific attribution interpretation |
+| baseline_semantics                        | string          | Meaning of original baseline               |
+| model_output                              | number          | Original explained model output            |
+| model_probability                         | number          | Original positive-class probability        |
+| baseline_output                           | number          | Original method-specific baseline          |
+| total_signed_contribution                 | number          | Sum of signed feature contributions        |
+| total_absolute_attribution_mass           | number          | Sum of absolute feature contributions      |
+| source_reconstructed_output               | number          | Original explanation reconstructed output  |
+| modality_reconstructed_output             | number          | Reconstruction using modality signed sums  |
+| aggregation_reconstruction_absolute_error | number          | Difference between the two reconstructions |
+| share_defined                             | boolean         | Whether total attribution mass is nonzero  |
+| dominant_modalities_by_absolute_share     | array           | Modalities tied for largest share          |
+| source_local_r2                           | number or null  | Original LIME local fit score              |
+| source_local_prediction_absolute_error    | number or null  | Original LIME fidelity error               |
+| source_quality_reference_passed           | boolean or null | Original LIME fidelity-reference status    |
+| modality_records                          | array           | Three ordered modality records             |
+
+### Modality-level fields
+
+| Field                         | Type           | Description                                              |
+| ----------------------------- | -------------- | -------------------------------------------------------- |
+| modality                      | string         | Text, image or behavior                                  |
+| feature_names                 | array          | Four mapped feature identities                           |
+| feature_count                 | integer        | Number of mapped features                                |
+| observed_feature_names        | array          | Available source features                                |
+| imputed_feature_names         | array          | Features imputed during preprocessing                    |
+| observed_feature_count        | integer        | Number of available features                             |
+| imputed_feature_count         | integer        | Number of imputed features                               |
+| feature_availability_fraction | number         | Observed feature count divided by total feature count    |
+| availability_status           | string         | all_observed, partially_imputed or all_imputed           |
+| signed_contribution           | number         | Net signed modality contribution                         |
+| direction                     | string         | Sign of modality contribution                            |
+| absolute_attribution_mass     | number         | Sum of absolute feature contributions                    |
+| absolute_net_contribution     | number         | Absolute value of signed modality contribution           |
+| positive_attribution_mass     | number         | Sum of positive contributions                            |
+| negative_attribution_mass     | number         | Magnitudes of negative contributions                     |
+| normalized_attribution_share  | number or null | Modality mass divided by total explanation mass          |
+| cancellation_fraction         | number or null | Fraction of modality mass cancelled by opposite signs    |
+| observed_signed_contribution  | number         | Signed contribution of observed features                 |
+| imputed_signed_contribution   | number         | Signed contribution of imputed features                  |
+| observed_absolute_mass        | number         | Absolute mass of observed features                       |
+| imputed_absolute_mass         | number         | Absolute mass of imputed features                        |
+| imputed_mass_fraction         | number or null | Fraction of modality mass attributable to imputed inputs |
+| real_world_evidence           | boolean        | False in this synthetic experiment                       |
+
+### Research constraints
+
+No new prediction model execution or feature explanation
+generation is performed during aggregation.
+
+Original model-specific output spaces and method-specific
+baseline semantics are preserved.
+
+Normalized shares are descriptive contribution proportions,
+not model probabilities or clinical indicators.
+
+Feature-wise aggregation does not constitute an independently
+computed group Shapley-value explanation.
+
+Missing-feature provenance and LIME fidelity limitations
+are retained.
